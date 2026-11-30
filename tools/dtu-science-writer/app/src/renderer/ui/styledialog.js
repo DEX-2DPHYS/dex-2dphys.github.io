@@ -3,7 +3,7 @@
 import { STYLES as CITE_STYLES, citeStyleLabel } from '../../core/references.js';
 import { journalById, describeJournal } from '../../core/journalstyles.js';
 import { openJournalDialog } from './journaldialog.js';
-import { SPACINGS, FIG_LABELS, LANGS, FONTS, LEVELS, LEVEL_LABEL, SIZES, DELTAS, SWATCHES, NUMBERINGS, AFFIL_MARKERS, AFFIL_FIELDS, DEFAULT_STYLE, styleOf, resolveStyle, levelSize, headingLabel } from '../../core/style.js';
+import { SPACINGS, MARGIN_RANGE, FIG_LABELS, LANGS, FONTS, LEVELS, LEVEL_LABEL, SIZES, DELTAS, SWATCHES, NUMBERINGS, AFFIL_MARKERS, AFFIL_FIELDS, DEFAULT_STYLE, styleOf, resolveStyle, levelSize, headingLabel } from '../../core/style.js';
 
 /** Put the document style on the editor page (CSS variables used by style.css). */
 export function applyStyleToPage(doc, page) {
@@ -62,6 +62,7 @@ export function openStyleDialog(view) {
       + '<select data-affil="fields">' + AFFIL_FIELDS.map(([f, l]) => opt(f, st.affil.fields, l)).join('') + '</select></div>'
       + '<div class="row"><span class="lab">Journal</span><span class="jname">' + (journalById(st.journal) ? '<b>' + journalById(st.journal).name + '</b> <small>' + describeJournal(journalById(st.journal)) + '</small>' : '<span class="muted">none chosen</span>') + '</span><button data-act="journal">Choose journal…</button></div>'
       + '<div class="row"><span class="lab">Layout</span><label>Line spacing <select data-lay="spacing">' + SPACINGS.map(([v, l]) => opt(v, st.spacing, l)).join('') + '</select></label>'
+      + '<label>Margins (cm) ' + ['top', 'bottom', 'left', 'right'].map(k => '<input type="number" class="mg" data-mar="' + k + '" min="' + MARGIN_RANGE[0] + '" max="' + MARGIN_RANGE[1] + '" step="0.1" value="' + st.margin[k] + '" title="' + k + '" style="width:4.2em">').join('') + '</label>'
       + '<label><input type="checkbox" data-lay="lineNumbers"' + (st.lineNumbers ? ' checked' : '') + '> Line numbers <small>(PDF, Word, LaTeX)</small></label>'
       + '<label>Figures <select data-lay="figLabel">' + FIG_LABELS.map(v => opt(v, st.figLabel, '“' + v + ' 1”')).join('') + '</select></label></div>'
       + '<div class="row"><span class="lab">Citations</span><select data-cite="style">' + CITE_STYLES.map(([k, l]) => opt(k, st.cite, l)).join('') + (st.csl ? opt('csl:' + st.csl.name, st.cite, citeStyleLabel(view.state.doc, 'csl:' + st.csl.name) + ' (stored in the document)') : '') + '</select>'
@@ -78,6 +79,7 @@ export function openStyleDialog(view) {
     if (el.dataset.affil) return update((st) => { st.affil[el.dataset.affil] = el.value; });
     if (el.dataset.cite) return update((st) => { st.cite = el.value; st.journal = ''; });
     if (el.dataset.lay === 'spacing') return update((st) => { st.spacing = +el.value; st.journal = ''; });
+    if (el.dataset.mar) { const v = +el.value; if (!(v >= MARGIN_RANGE[0] && v <= MARGIN_RANGE[1])) return render(); return update((st) => { st.margin[el.dataset.mar] = v; st.journal = ''; }); }
     if (el.dataset.lay === 'lineNumbers') return update((st) => { st.lineNumbers = el.checked; st.journal = ''; });
     if (el.dataset.lay === 'figLabel') return update((st) => { st.figLabel = el.value; st.journal = ''; });
     if (el.dataset.lang) return update((st) => { st.lang = el.value; });

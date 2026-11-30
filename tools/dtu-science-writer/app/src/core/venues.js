@@ -33,6 +33,23 @@ const para = () => ({ type: 'paragraph' });
 const heading = (level, title, numbered) => ({ type: 'heading', attrs: { level, numbered }, content: txt(title) });
 const sameTitle = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
+/** Line spacing from a call's wording: "1.5 (main text); …" → 1.5, "single (minimum)" → 1, "1.15" → 1.15. */
+export function formatSpacing(s) {
+  if (s === null || s === undefined) return null;
+  const t = String(s).trim().toLowerCase();
+  const n = /^(\d+(?:\.\d+)?)/.exec(t);
+  const v = n ? Number(n[1]) : /^single/.test(t) ? 1 : /^(double)/.test(t) ? 2 : /^one[- ]and[- ]a[- ]half/.test(t) ? 1.5 : null;
+  return [1, 1.15, 1.5, 2].includes(v) ? v : null;
+}
+
+/** Margins from a call: a number (all sides) or {top, bottom, left, right} in cm; the stated minimum is used. */
+export function formatMargins(m) {
+  const ok = (v) => typeof v === 'number' && v >= 1 && v <= 5;
+  if (ok(m)) return { top: m, bottom: m, left: m, right: m };
+  if (m && typeof m === 'object' && ['top', 'bottom', 'left', 'right'].every(k => ok(m[k]))) return { top: m.top, bottom: m.bottom, left: m.left, right: m.right };
+  return null;
+}
+
 /** The style a venue's document starts with: the journal style, or for a funder the format it requires. */
 export function venueStyle(venue, type) {
   let st = JSON.parse(JSON.stringify(DEFAULT_STYLE));
@@ -45,7 +62,10 @@ export function venueStyle(venue, type) {
     st.figLabel = 'Figure';
     for (const k of ['h1', 'h2', 'h3', 'h4']) st[k].num = '1';
   }
-  if (venue.format && venue.format.spacing && [1, 1.5, 2].includes(Number(venue.format.spacing))) st.spacing = Number(venue.format.spacing);
+  const sp = formatSpacing(venue.format && venue.format.spacing);
+  if (sp) st.spacing = sp;
+  const mg = formatMargins(venue.format && venue.format.margins_cm);
+  if (mg) st.margin = mg;
   if (venue.format && venue.format.lineNumbers === true) st.lineNumbers = true;
   st.venue = venue.id + '/' + type.id;
   return st;

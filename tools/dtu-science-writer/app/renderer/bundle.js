@@ -37716,6 +37716,17 @@
       parseDOM: [{ tag: "span.fgc", getAttrs: (d) => ({ color: /^[0-9A-F]{6}$/i.test(d.getAttribute("data-color") || "") ? d.getAttribute("data-color").toUpperCase() : "C00000" }) }],
       toDOM: (m) => ["span", { class: "fgc", "data-color": m.attrs.color, style: "color:#" + m.attrs.color }, 0]
     },
+    /* A hyperlink (href: http(s), mailto or doi). From Word and from pasted web text; written to PDF, Word and LaTeX.
+       Drawn as a span (not <a>), so clicking in the editor never navigates. */
+    link: {
+      attrs: { href: {} },
+      inclusive: false,
+      parseDOM: [
+        { tag: "a[href]", getAttrs: (d) => safeHref(d.getAttribute("href")) ? { href: d.getAttribute("href") } : false },
+        { tag: "span.lnk", getAttrs: (d) => safeHref(d.getAttribute("data-href")) ? { href: d.getAttribute("data-href") } : false }
+      ],
+      toDOM: (m) => ["span", { class: "lnk", "data-href": m.attrs.href, title: m.attrs.href }, 0]
+    },
     sup: { excludes: "sub", parseDOM: [{ tag: "sup" }], toDOM: () => ["sup", 0] },
     sub: { excludes: "sup", parseDOM: [{ tag: "sub" }], toDOM: () => ["sub", 0] },
     /* Anchor of a comment thread (comments.js). Several may overlap; typing next to one does not extend it. */
@@ -37749,6 +37760,9 @@
     black: "000000",
     white: "FFFFFF"
   };
+  function safeHref(h3) {
+    return typeof h3 === "string" && h3.length < 2e3 && /^(https?:\/\/|mailto:|doi:)/i.test(h3.trim());
+  }
   function highlightHex(name) {
     return HIGHLIGHT[name] || HIGHLIGHT.yellow;
   }
@@ -37942,7 +37956,9 @@
     // citation style (references.js STYLES, or 'csl:<id>' for a style stored in the document)
     lang: "en-GB",
     spacing: 1,
-    // line spacing: 1, 1.5 or 2 (journals ask for double-spaced submissions)
+    // line spacing: 1, 1.15, 1.5 or 2 (journals ask for double-spaced submissions, some funders 1.15)
+    margin: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5 },
+    // page margins in cm (A4); funders set their own
     lineNumbers: false,
     // continuous line numbers in the margin (PDF, Word, LaTeX; not shown while editing)
     figLabel: "Fig.",
@@ -37952,7 +37968,14 @@
     venue: ""
     // journal or funding call + type whose limits the status bar checks (venues.js): 'nature-communications/article'
   };
-  var SPACINGS = [[1, "single"], [1.5, "1.5 lines"], [2, "double"]];
+  var SPACINGS = [[1, "single"], [1.15, "1.15 lines"], [1.5, "1.5 lines"], [2, "double"]];
+  var MARGIN_RANGE = [1, 5];
+  var MARGIN_SIDES = ["top", "bottom", "left", "right"];
+  var CM = 72 / 2.54;
+  function pageGeometry(st2) {
+    const m = st2 && st2.margin || DEFAULT_STYLE.margin, height = 841.89;
+    return { height, width: 595.28, top: m.top * CM, bottom: height - m.bottom * CM, left: m.left * CM, right: m.right * CM };
+  }
   var FIG_LABELS = ["Fig.", "Figure"];
   var isCslKey = (k) => typeof k === "string" && /^csl:[A-Za-z0-9._-]{1,120}$/.test(k);
   var CITE_KEYS = ["aps", "nature", "acs", "ieee", "vancouver", "apa", "harvard", "aip", "science", "advmat", "afm", "small", "iop", "elsevier", "rsc", "pnas"];
@@ -37983,6 +38006,12 @@
     out.cite = CITE_KEYS.includes(s.cite) || isCslKey(s.cite) ? s.cite : DEFAULT_STYLE.cite;
     out.spacing = oneOf(s.spacing, SPACINGS, DEFAULT_STYLE.spacing);
     out.lineNumbers = s.lineNumbers === true;
+    const mg2 = s.margin && typeof s.margin === "object" ? s.margin : {};
+    out.margin = {};
+    for (const k of MARGIN_SIDES) {
+      const v = mg2[k];
+      out.margin[k] = typeof v === "number" && v >= MARGIN_RANGE[0] && v <= MARGIN_RANGE[1] ? Math.round(v * 100) / 100 : DEFAULT_STYLE.margin[k];
+    }
     out.figLabel = oneOf(s.figLabel, FIG_LABELS, DEFAULT_STYLE.figLabel);
     if (s.csl && typeof s.csl === "object" && typeof s.csl.xml === "string" && typeof s.csl.name === "string" && isCslKey("csl:" + s.csl.name)) out.csl = { name: s.csl.name, title: String(s.csl.title || s.csl.name), xml: s.csl.xml };
     if (isCslKey(out.cite) && !(out.csl && "csl:" + out.csl.name === out.cite)) out.cite = DEFAULT_STYLE.cite;
@@ -77678,6 +77707,12 @@ Waals I Si Ge GaAs`.split(/\s+/));
     colorBlue: textColor("1F5FBF"),
     colorGreen: textColor("2E7D32"),
     colorNone: textColor(null),
+    removeLink: (state2, dispatch) => {
+      const { from: from2, to: to2, empty: empty2 } = state2.selection;
+      if (empty2) return false;
+      if (dispatch) dispatch(state2.tr.removeMark(from2, to2, M2.link));
+      return true;
+    },
     removeHighlight: (state2, dispatch) => {
       const { from: from2, to: to2, empty: empty2 } = state2.selection;
       if (empty2) return false;
@@ -84212,6 +84247,19 @@ Waals I Si Ge GaAs`.split(/\s+/));
   var para = () => ({ type: "paragraph" });
   var heading = (level, title2, numbered) => ({ type: "heading", attrs: { level, numbered }, content: txt(title2) });
   var sameTitle = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+  function formatSpacing(s) {
+    if (s === null || s === void 0) return null;
+    const t40 = String(s).trim().toLowerCase();
+    const n = /^(\d+(?:\.\d+)?)/.exec(t40);
+    const v = n ? Number(n[1]) : /^single/.test(t40) ? 1 : /^(double)/.test(t40) ? 2 : /^one[- ]and[- ]a[- ]half/.test(t40) ? 1.5 : null;
+    return [1, 1.15, 1.5, 2].includes(v) ? v : null;
+  }
+  function formatMargins(m) {
+    const ok = (v) => typeof v === "number" && v >= 1 && v <= 5;
+    if (ok(m)) return { top: m, bottom: m, left: m, right: m };
+    if (m && typeof m === "object" && ["top", "bottom", "left", "right"].every((k) => ok(m[k]))) return { top: m.top, bottom: m.bottom, left: m.left, right: m.right };
+    return null;
+  }
   function venueStyle(venue, type) {
     let st2 = JSON.parse(JSON.stringify(DEFAULT_STYLE));
     if (journalById(venue.id)) st2 = applyJournal(st2, venue.id);
@@ -84223,7 +84271,10 @@ Waals I Si Ge GaAs`.split(/\s+/));
       st2.figLabel = "Figure";
       for (const k of ["h1", "h2", "h3", "h4"]) st2[k].num = "1";
     }
-    if (venue.format && venue.format.spacing && [1, 1.5, 2].includes(Number(venue.format.spacing))) st2.spacing = Number(venue.format.spacing);
+    const sp2 = formatSpacing(venue.format && venue.format.spacing);
+    if (sp2) st2.spacing = sp2;
+    const mg2 = formatMargins(venue.format && venue.format.margins_cm);
+    if (mg2) st2.margin = mg2;
     if (venue.format && venue.format.lineNumbers === true) st2.lineNumbers = true;
     st2.venue = venue.id + "/" + type.id;
     return st2;
@@ -84400,7 +84451,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const card2 = (key2, name, desc, del2) => '<button class="tpl' + (key2 === current ? " on" : "") + '" data-key="' + esc5(key2) + '"><b>' + esc5(name) + "</b><span>" + esc5(desc) + "</span>" + (del2 ? '<i class="tpl-del" data-del="' + esc5(name) + '" title="Delete this template">\xD7</i>' : "") + "</button>";
     return new Promise((resolve2) => {
       const render5 = () => {
-        dlg.innerHTML = '<div class="box" role="dialog" aria-labelledby="tpldlg-title"><h3 id="tpldlg-title">New document</h3><div class="tpl-grid">' + TEMPLATES.map((x3) => card2(x3.id, x3.name, x3.desc)).join("") + '</div><div class="tpl-venue" hidden><label><span class="vlab"></span><input class="vname" list="tpl-vlist" spellcheck="false"></label><label><span>Type</span><select class="vtype" disabled></select></label><datalist id="tpl-vlist"></datalist></div>' + (mine.length ? '<h4>Your templates</h4><div class="tpl-grid">' + mine.map((m) => card2("user:" + m.name, m.name, "saved " + new Date(m.modified).toLocaleDateString(), true)).join("") + "</div>" : '<p class="hint">File \u2192 Save as template\u2026 keeps any document as a template of your own.</p>') + '<div class="buttons"><span class="grow"></span><button data-r="cancel">Cancel</button><button data-r="ok" class="primary">Create</button></div></div>';
+        dlg.innerHTML = '<div class="box" role="dialog" aria-labelledby="tpldlg-title"><h3 id="tpldlg-title">New document</h3><div class="tpl-grid">' + TEMPLATES.map((x3) => card2(x3.id, x3.name, x3.desc)).join("") + '</div><div class="tpl-venue" hidden><label><span class="vlab"></span><select class="vname"></select></label><label><span>Type</span><select class="vtype" disabled></select></label></div>' + (mine.length ? '<h4>Your templates</h4><div class="tpl-grid">' + mine.map((m) => card2("user:" + m.name, m.name, "saved " + new Date(m.modified).toLocaleDateString(), true)).join("") + "</div>" : '<p class="hint">File \u2192 Save as template\u2026 keeps any document as a template of your own.</p>') + '<div class="buttons"><span class="grow"></span><button data-r="cancel">Cancel</button><button data-r="ok" class="primary">Create</button></div></div>';
         const on4 = dlg.querySelector(".tpl.on");
         if (on4) on4.focus();
         showVenue();
@@ -84413,30 +84464,29 @@ Waals I Si Ge GaAs`.split(/\s+/));
         if (!spec) return;
         row.dataset.kind = current;
         row.querySelector(".vlab").textContent = spec.label;
-        const input = row.querySelector(".vname");
-        input.placeholder = spec.any + " \u2014 or type to pick one";
-        dlg.querySelector("#tpl-vlist").innerHTML = spec.list.map((v) => '<option value="' + esc5(v.name) + '"></option>').join("");
+        const sel = row.querySelector(".vname");
         const r2 = venueOf(remembered[current]);
-        input.value = r2 && spec.list.includes(r2.venue) ? r2.venue.name : "";
+        const chosen = r2 && spec.list.includes(r2.venue) ? r2.venue.id : "";
+        sel.innerHTML = '<option value="">' + esc5(spec.any) + "</option>" + [...spec.list].sort((a, b) => a.name.localeCompare(b.name)).map((v) => '<option value="' + esc5(v.id) + '"' + (v.id === chosen ? " selected" : "") + ">" + esc5(v.name) + "</option>").join("");
         fillTypes(r2 ? r2.type.id : null);
       };
       const pickedVenue = () => {
         const row = dlg.querySelector(".tpl-venue"), spec = VENUE_LISTS[current];
         if (!row || row.hidden || !spec) return null;
-        const name = row.querySelector(".vname").value.trim().toLowerCase();
-        return spec.list.find((v) => v.name.toLowerCase() === name) || null;
+        const id2 = row.querySelector(".vname").value;
+        return spec.list.find((v) => v.id === id2) || null;
       };
       const fillTypes = (want) => {
         const sel = dlg.querySelector(".vtype"), v = pickedVenue();
         sel.innerHTML = v ? v.types.map((t40) => '<option value="' + esc5(t40.id) + '"' + (t40.id === want ? " selected" : "") + ">" + esc5(t40.name) + "</option>").join("") : "";
         sel.disabled = !v || v.types.length < 2;
       };
-      dlg.oninput = (e) => {
+      dlg.oninput = dlg.onchange = (e) => {
         if (e.target.classList && e.target.classList.contains("vname")) fillTypes(null);
       };
       const done = (key2) => {
         dlg.hidden = true;
-        dlg.onclick = dlg.ondblclick = dlg.onkeydown = dlg.oninput = null;
+        dlg.onclick = dlg.ondblclick = dlg.onkeydown = dlg.oninput = dlg.onchange = null;
         if (!key2) {
           if (app.view) app.view.focus();
           return resolve2(null);
@@ -84748,7 +84798,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const f = FONTS[st2.font];
     return [
       '#import "@preview/meander:0.4.6"',
-      `#set page(paper: ${str(PAGE.paper)}, margin: ${PAGE.margin}, numbering: "1")`,
+      `#set page(paper: ${str(PAGE.paper)}, margin: (top: ${st2.margin.top}cm, bottom: ${st2.margin.bottom}cm, left: ${st2.margin.left}cm, right: ${st2.margin.right}cm), numbering: "1")`,
       `#set text(font: ${str(f.body)}, size: ${st2.size}pt, lang: ${str(st2.lang.slice(0, 2))}, region: ${str(st2.lang.slice(3).toLowerCase())})`,
       `#show math.equation: set text(font: ${str(f.math)})`,
       // plain text inside equations (\text{…}) is set in the body font, like the text around it
@@ -84814,6 +84864,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
       const col = child.marks.find((mk) => mk.type.name === "color"), hl2 = child.marks.find((mk) => mk.type.name === "highlight");
       if (col && /^[0-9A-F]{6}$/i.test(col.attrs.color)) piece = '#text(fill: rgb("#' + col.attrs.color + '"))[' + piece + "]";
       if (hl2) piece = '#highlight(fill: rgb("#' + highlightHex(hl2.attrs.color) + '"))[' + piece + "]";
+      const lk = child.marks.find((mk) => mk.type.name === "link");
+      if (lk && safeHref(lk.attrs.href)) piece = '#link("' + lk.attrs.href.trim().replace(/^doi:/i, "https://doi.org/").replace(/[\\"]/g, (c) => "\\" + c) + '")[' + piece + "]";
       out += piece;
       prevText = nextContext(prevText, child);
     });
@@ -85262,7 +85314,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       const res = await api.compile({ source, media: [], format: "query" });
       if (!(res && res.positions && app.view.state.doc === doc4)) return;
       if (pageBreaksOn()) setPagePositions(app.view, { part, blockOf, positions: res.positions, pages });
-      if (limited) setPageInfo(pages, sectionPageSpans(partDoc(doc4, part), res.positions, blockOf, PAGE_GEOMETRY));
+      if (limited) setPageInfo(pages, sectionPageSpans(partDoc(doc4, part), res.positions, blockOf, pageGeometry(styleOf(doc4))));
     } catch (e) {
       console.error(e);
     }
@@ -85742,8 +85794,9 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const m = /^(\D*)(\d+)$/.exec(String(num2));
     return m ? (m[1] ? run2(m[1], marks2) : "") + field("SEQ " + kind + " \\* ARABIC", m[2], marks2) : field("SEQ " + kind + " \\* ARABIC", String(num2), marks2);
   }
-  var PAGE2 = { w: 11906, h: 16838, margin: 1417 };
-  var TEXT_W = PAGE2.w - 2 * PAGE2.margin;
+  var PAGE2 = { w: 11906, h: 16838 };
+  var twips = (cm2) => Math.round(cm2 * 1440 / 2.54);
+  var TEXT_W = PAGE2.w - 2 * twips(2.5);
   var EMU_PER_TWIP = 635;
   var SPACER = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>';
   var SPACER_AFTER_TABLE = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="160" w:lineRule="exact"/></w:pPr></w:p>';
@@ -85754,6 +85807,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const p2 = [];
     const has = {};
     for (const m of marks2 || []) has[m.type ? m.type.name : m] = m.attrs || {};
+    if (has.link) p2.push('<w:rStyle w:val="Hyperlink"/>');
     if (has.bold) p2.push("<w:b/>");
     if (has.italic) p2.push("<w:i/>");
     if (has.color && /^[0-9A-F]{6}$/i.test(has.color.color || "")) p2.push('<w:color w:val="' + has.color.color.toUpperCase() + '"/>');
@@ -85849,6 +85903,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       this.problems = [];
       this.docPrId = 1;
       this.style = styleOf(doc4);
+      TEXT_W = PAGE2.w - twips(this.style.margin.left) - twips(this.style.margin.right);
       this.cmt = commentPlan(doc4);
       this.cites = referencesFor(doc4, this.style.cite);
       this.footnotes = [];
@@ -85864,7 +85919,12 @@ Waals I Si Ge GaAs`.split(/\s+/));
     /** A footnote: the reference mark here, the text in footnotes.xml (numbered by Word in order, like ours). */
     footnoteRef(node, marks2) {
       const id2 = this.footnotes.length + 1;
-      this.footnotes.push({ id: id2, body: this.inline(node) });
+      this.inNote = true;
+      try {
+        this.footnotes.push({ id: id2, body: this.inline(node) });
+      } finally {
+        this.inNote = false;
+      }
       return "<w:r>" + rPr(marks2, '<w:rStyle w:val="FootnoteReference"/>') + '<w:footnoteReference w:id="' + id2 + '"/></w:r>';
     }
     /** Table of contents / list of figures / list of tables: a TOC field with the current entries; Word fills in the
@@ -85922,6 +85982,16 @@ Waals I Si Ge GaAs`.split(/\s+/));
     mathRev(omml, kind, attrs) {
       const wrap3 = (inner2) => "<w:" + kind + this.revAttrs(attrs) + ">" + inner2 + "</w:" + kind + ">";
       return omml.replace(/<m:r>([\s\S]*?)<\/m:r>/g, (m, inner2) => "<m:r>" + wrap3(inner2) + "</m:r>").replace(/<m:ctrlPr\/>/g, () => "<m:ctrlPr>" + wrap3("<w:rPr/>") + "</m:ctrlPr>");
+    }
+    /** Relationship id of an external hyperlink (one per address). */
+    linkRel(href) {
+      this.links = this.links || /* @__PURE__ */ new Map();
+      if (!this.links.has(href)) {
+        const id2 = "rIdLink" + (this.links.size + 1);
+        this.links.set(href, id2);
+        this.rels.push({ id: id2, type: "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", target: href.trim().replace(/^doi:/i, "https://doi.org/"), external: true });
+      }
+      return this.links.get(href);
     }
     /** Write a unit that is inserted or deleted as a whole: its runs, paragraph marks and rows are. */
     withRev(track, fn2) {
@@ -86019,6 +86089,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
             out += run2(c.textContent, marks2);
         }
         out = out.slice(0, piece0) + this.rev(out.slice(piece0), c.marks);
+        const lk = c.marks.find((m) => m.type.name === "link");
+        if (lk && !this.inNote && safeHref(lk.attrs.href)) out = out.slice(0, piece0) + '<w:hyperlink r:id="' + this.linkRel(lk.attrs.href) + '" w:history="1">' + out.slice(piece0) + "</w:hyperlink>";
         out += this.cmtEnd(c.marks);
         prevText = nextContext(prevText, c);
       });
@@ -86354,7 +86426,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       if (out.length && out[out.length - 1].endsWith("</w:tbl>")) out.push(SPACER);
       const open2 = [...this.cmt.byId.values()].filter((c) => c.seen > 0 && !c.closed);
       if (open2.length) out.push("<w:p>" + open2.map((c) => this.cmtClose(c)).join("") + "</w:p>");
-      const sect = '<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="' + PAGE2.w + '" w:h="' + PAGE2.h + '"/><w:pgMar w:top="' + PAGE2.margin + '" w:right="' + PAGE2.margin + '" w:bottom="' + PAGE2.margin + '" w:left="' + PAGE2.margin + '" w:header="708" w:footer="708" w:gutter="0"/>' + (this.style.lineNumbers ? '<w:lnNumType w:countBy="1" w:restart="continuous"/>' : "") + "</w:sectPr>";
+      const sect = '<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="' + PAGE2.w + '" w:h="' + PAGE2.h + '"/><w:pgMar w:top="' + twips(this.style.margin.top) + '" w:right="' + twips(this.style.margin.right) + '" w:bottom="' + twips(this.style.margin.bottom) + '" w:left="' + twips(this.style.margin.left) + '" w:header="708" w:footer="708" w:gutter="0"/>' + (this.style.lineNumbers ? '<w:lnNumType w:countBy="1" w:restart="continuous"/>' : "") + "</w:sectPr>";
       return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ' + NS + "><w:body>" + out.join("") + sect + "</w:body></w:document>";
     }
   };
@@ -86375,7 +86447,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       levelR("h" + lvl),
       '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>'
     );
-    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + font + '" w:hAnsi="' + font + '" w:eastAsia="' + font + '" w:cs="' + font + '"/><w:sz w:val="' + body + '"/><w:szCs w:val="' + body + '"/><w:lang w:val="' + stl.lang + '"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="' + Math.round(264 * stl.spacing / (stl.spacing > 1 ? 1.1 : 1)) + '" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:jc w:val="both"/></w:pPr></w:style>' + head(1) + head(2) + head(3) + head(4) + st2("Title", "Title", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="160"/>', levelR("title"), '<w:basedOn w:val="Normal"/><w:next w:val="Authors"/>') + st2("PartLabel", "Part Label", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="120"/>', '<w:b/><w:color w:val="505050"/><w:sz w:val="' + hp2(stl.size + stl.title.delta - 3) + '"/>', '<w:basedOn w:val="Normal"/><w:next w:val="Title"/>') + st2("Authors", "Authors", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="80"/>', '<w:sz w:val="' + hp2(stl.size + 0.5) + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Affiliation", "Affiliation", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>', '<w:sz w:val="' + hp2(stl.size - 1.5) + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Abstract", "Abstract", '<w:ind w:left="567" w:right="567"/><w:spacing w:after="240"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Figure", "Figure", '<w:keepNext/><w:jc w:val="center"/><w:spacing w:before="120" w:after="80"/>', "", '<w:basedOn w:val="Normal"/>') + st2("Caption", "caption", '<w:jc w:val="both"/><w:spacing w:after="240"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("Equation", "Equation", '<w:spacing w:before="60" w:after="60"/><w:jc w:val="center"/>', "", '<w:basedOn w:val="Normal"/>') + st2("TableText", "Table Text", '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Bibliography", "Bibliography", '<w:ind w:left="425" w:hanging="425"/><w:spacing w:after="60" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("BibliographyNumbered", "Bibliography (numbered)", '<w:tabs><w:tab w:val="left" w:pos="567"/></w:tabs><w:ind w:left="567" w:hanging="567"/><w:spacing w:after="60" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("TOCHeading", "TOC Heading", '<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:jc w:val="left"/>', levelR("h1"), '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TOC1", "toc 1", '<w:spacing w:before="60" w:after="20"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TOC2", "toc 2", '<w:spacing w:after="20"/><w:ind w:left="397"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TOC3", "toc 3", '<w:spacing w:after="20"/><w:ind w:left="794"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TableofFigures", "table of figures", '<w:spacing w:after="40"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("FootnoteText", "footnote text", '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/>', '<w:sz w:val="' + hp2(stl.size - 2) + '"/><w:szCs w:val="' + hp2(stl.size - 2) + '"/>', '<w:basedOn w:val="Normal"/>') + '<w:style w:type="character" w:styleId="FootnoteReference"><w:name w:val="footnote reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style>' + st2("ListParagraph", "List Paragraph", '<w:spacing w:after="60"/><w:ind w:left="567"/>', "", '<w:basedOn w:val="Normal"/>') + '<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/></w:pPr></w:style>' + st2("CommentText", "annotation text", '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="20"/>', '<w:basedOn w:val="Normal"/>') + '<w:style w:type="character" w:styleId="CommentReference"><w:name w:val="annotation reference"/><w:rPr><w:sz w:val="16"/></w:rPr></w:style></w:styles>';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + font + '" w:hAnsi="' + font + '" w:eastAsia="' + font + '" w:cs="' + font + '"/><w:sz w:val="' + body + '"/><w:szCs w:val="' + body + '"/><w:lang w:val="' + stl.lang + '"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="' + Math.round(264 * stl.spacing / (stl.spacing > 1 ? 1.1 : 1)) + '" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:jc w:val="both"/></w:pPr></w:style>' + head(1) + head(2) + head(3) + head(4) + st2("Title", "Title", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="160"/>', levelR("title"), '<w:basedOn w:val="Normal"/><w:next w:val="Authors"/>') + st2("PartLabel", "Part Label", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="120"/>', '<w:b/><w:color w:val="505050"/><w:sz w:val="' + hp2(stl.size + stl.title.delta - 3) + '"/>', '<w:basedOn w:val="Normal"/><w:next w:val="Title"/>') + st2("Authors", "Authors", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="80"/>', '<w:sz w:val="' + hp2(stl.size + 0.5) + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Affiliation", "Affiliation", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>', '<w:sz w:val="' + hp2(stl.size - 1.5) + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Abstract", "Abstract", '<w:ind w:left="567" w:right="567"/><w:spacing w:after="240"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Figure", "Figure", '<w:keepNext/><w:jc w:val="center"/><w:spacing w:before="120" w:after="80"/>', "", '<w:basedOn w:val="Normal"/>') + st2("Caption", "caption", '<w:jc w:val="both"/><w:spacing w:after="240"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("Equation", "Equation", '<w:spacing w:before="60" w:after="60"/><w:jc w:val="center"/>', "", '<w:basedOn w:val="Normal"/>') + st2("TableText", "Table Text", '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Bibliography", "Bibliography", '<w:ind w:left="425" w:hanging="425"/><w:spacing w:after="60" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("BibliographyNumbered", "Bibliography (numbered)", '<w:tabs><w:tab w:val="left" w:pos="567"/></w:tabs><w:ind w:left="567" w:hanging="567"/><w:spacing w:after="60" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("TOCHeading", "TOC Heading", '<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:jc w:val="left"/>', levelR("h1"), '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TOC1", "toc 1", '<w:spacing w:before="60" w:after="20"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TOC2", "toc 2", '<w:spacing w:after="20"/><w:ind w:left="397"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TOC3", "toc 3", '<w:spacing w:after="20"/><w:ind w:left="794"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TableofFigures", "table of figures", '<w:spacing w:after="40"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("FootnoteText", "footnote text", '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/>', '<w:sz w:val="' + hp2(stl.size - 2) + '"/><w:szCs w:val="' + hp2(stl.size - 2) + '"/>', '<w:basedOn w:val="Normal"/>') + '<w:style w:type="character" w:styleId="FootnoteReference"><w:name w:val="footnote reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style>' + st2("ListParagraph", "List Paragraph", '<w:spacing w:after="60"/><w:ind w:left="567"/>', "", '<w:basedOn w:val="Normal"/>') + '<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/></w:pPr></w:style>' + st2("CommentText", "annotation text", '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="20"/>', '<w:basedOn w:val="Normal"/>') + '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style><w:style w:type="character" w:styleId="CommentReference"><w:name w:val="annotation reference"/><w:rPr><w:sz w:val="16"/></w:rPr></w:style></w:styles>';
   }
   var WORD_FMT = { "1": "decimal", i: "lowerRoman", I: "upperRoman", a: "lowerLetter", A: "upperLetter", none: "none" };
   function numberingXml(orderedStarts, stl, si2) {
@@ -86449,6 +86521,17 @@ Waals I Si Ge GaAs`.split(/\s+/));
         if (n.type.name === "authors") au2 = n.attrs;
       });
       if (au2 && au2.list && au2.list.length) props.push(...chunks("DTUSW_AUTHORS", JSON.stringify({ list: au2.list, affils: au2.affils })));
+      props.push(...chunks("DTUSW_STYLE", JSON.stringify(styleOf(doc4))));
+      const figs = [];
+      doc4.descendants((n) => {
+        if (n.type.name !== "figure") return true;
+        const anns = (n.attrs.annotations || []).filter((a) => a.kind !== "comment");
+        const place = n.attrs.placement !== "here";
+        const img = (anns.length || place) && opts && opts.getImage ? opts.getImage(n.firstChild.attrs.src) : null;
+        if (img && img.bytes) figs.push({ h: hashBytes(img.bytes), ...anns.length ? { a: anns } : {}, ...place ? { p: n.attrs.placement, pos: n.attrs.pos, side: n.attrs.side } : {} });
+        return false;
+      });
+      if (figs.length) props.push(...chunks("DTUSW_FIGURES", JSON.stringify(figs)));
       if (w2.zoteroUsed) {
         const pref = '<data data-version="3" zotero-version="7.0"><session id="' + Math.random().toString(36).slice(2, 10) + '"/><style id="' + x2(styleId(styleOf(doc4).cite, doc4)) + '" locale="' + styleOf(doc4).lang + '" hasBibliography="1" bibliographyStyleHasBeenSet="1"/><prefs><pref name="fieldType" value="Field"/></prefs></data>';
         props.push(...chunks("ZOTERO_PREF", pref));
@@ -86474,7 +86557,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       ...extraRels,
       ...w2.rels
     ];
-    zip.file("word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rels.map((r2) => '<Relationship Id="' + r2.id + '" Type="' + r2.type + '" Target="' + r2.target + '"/>').join("") + "</Relationships>");
+    zip.file("word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rels.map((r2) => '<Relationship Id="' + r2.id + '" Type="' + r2.type + '" Target="' + x2(r2.target) + '"' + (r2.external ? ' TargetMode="External"' : "") + "/>").join("") + "</Relationships>");
     zip.file("word/document.xml", documentXml);
     zip.file("word/styles.xml", stylesXml(styleOf(doc4)));
     zip.file("word/numbering.xml", numberingXml(w2.lists, styleOf(doc4), doc4.attrs.part === "si"));
@@ -86603,6 +86686,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
         ctx.usesColor = true;
       }
       for (const m of [...MARK_ORDER2].reverse()) if (c.marks.some((k) => k.type.name === m)) piece = "\\" + MARK_CMD[m] + "{" + piece + "}";
+      const lk = c.marks.find((k) => k.type.name === "link");
+      if (lk && safeHref(lk.attrs.href) && c.type.name === "text") piece = "\\href{" + lk.attrs.href.trim().replace(/^doi:/i, "https://doi.org/").replace(/[\\#%{}]/g, (ch2) => "\\" + ch2) + "}{" + piece + "}";
       out += piece;
       prevText = nextContext(prevText, c);
     });
@@ -86894,7 +86979,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       // amsmath before newtxmath; newtxmath has the AMS symbols itself (amssymb with it is an error)
       "\\usepackage{amsmath}",
       style.font === "arial" ? "\\usepackage{amssymb}\n\\usepackage[scaled]{helvet}\n\\renewcommand{\\familydefault}{\\sfdefault}" : "\\usepackage{newtxtext,newtxmath}",
-      "\\usepackage[margin=2.5cm]{geometry}",
+      "\\usepackage[top=" + style.margin.top + "cm,bottom=" + style.margin.bottom + "cm,left=" + style.margin.left + "cm,right=" + style.margin.right + "cm]{geometry}",
       "\\usepackage{graphicx}",
       "\\usepackage{booktabs,multirow}",
       "\\usepackage{wrapfig}",
@@ -86907,7 +86992,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       ...ctx.usesHighlight ? ["\\usepackage{soul}", "\\newcommand{\\hlc}[2]{{\\definecolor{dswhl}{HTML}{#1}\\sethlcolor{dswhl}\\hl{#2}}}"] : [],
       "\\usepackage[hidelinks]{hyperref}",
       "\\renewcommand{\\figurename}{" + style.figLabel + "}",
-      ...style.spacing > 1 ? ["\\usepackage{setspace}", style.spacing >= 2 ? "\\doublespacing" : "\\onehalfspacing"] : [],
+      ...style.spacing > 1 ? ["\\usepackage{setspace}", style.spacing >= 2 ? "\\doublespacing" : style.spacing === 1.5 ? "\\onehalfspacing" : "\\setstretch{" + style.spacing + "}"] : [],
       ...style.lineNumbers ? ["\\usepackage{lineno}", "\\linenumbers"] : [],
       "\\setcounter{secnumdepth}{4}",
       ...doc4.attrs.part === "si" ? SI_NUMBERING(style) : sectionNumbering(style),
@@ -87312,7 +87397,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
         const num2 = lvl ? headingLabel(st2, SAMPLE_COUNTERS, lvl) : null;
         rows += '<tr data-level="' + k + '"><th>' + LEVEL_LABEL[k] + '</th><td><select data-f="delta">' + DELTAS.map((d) => opt(d, v.delta, (d ? "body +" + d : "body size") + " (" + (st2.size + d) + " pt)")).join("") + '</select></td><td><label><input type="checkbox" data-f="bold"' + (v.bold ? " checked" : "") + '> <b>B</b></label></td><td><label><input type="checkbox" data-f="italic"' + (v.italic ? " checked" : "") + "> <i>I</i></label></td><td>" + (lvl ? '<select data-f="num" title="Numbering">' + NUMBERINGS.map(([n, label4]) => opt(n, v.num, label4)).join("") + "</select>" : "") + '</td><td class="colors"><input type="color" data-f="color" value="' + v.color + '" title="Colour">' + SWATCHES.map(([c, n]) => '<button class="sw' + (c === v.color ? " on" : "") + '" data-color="' + c + '" title="' + n + '" style="background:' + c + '"></button>').join("") + '</td><td class="sample" style="font-family:' + FONTS[st2.font].css.replace(/"/g, "&quot;") + ";font-size:" + levelSize(st2, k) + "pt;font-weight:" + (v.bold ? 700 : 400) + ";font-style:" + (v.italic ? "italic" : "normal") + ";color:" + v.color + '">' + (lvl ? (num2 ? num2 + "&ensp;" : "") + "Results" : "Paper title") + "</td></tr>";
       }
-      dlg.innerHTML = '<div class="box"><h3>Document style</h3><div class="row"><span class="lab">Font</span>' + Object.entries(FONTS).map(([key2, f]) => '<label class="fontopt"><input type="radio" name="font" value="' + key2 + '"' + (st2.font === key2 ? " checked" : "") + '> <span style="font-family:' + f.css.replace(/"/g, "&quot;") + '">' + f.label + "</span> <small>with " + f.mathLabel + " for equations</small></label>").join("") + '</div><div class="row"><span class="lab">Body text</span><select data-body="size">' + SIZES.map((s) => opt(s, st2.size, s + " pt")).join("") + '</select><span class="lab" style="margin-left:24px">Title block</span><label><input type="radio" name="talign" value="left"' + (st2.titleAlign === "left" ? " checked" : "") + '> left</label><label><input type="radio" name="talign" value="center"' + (st2.titleAlign === "center" ? " checked" : "") + '> centred</label></div><table class="levels"><thead><tr><th></th><th>Size</th><th></th><th></th><th>Numbering</th><th>Colour</th><th></th></tr></thead><tbody>' + rows + '</tbody></table><div class="row"><span class="lab">Affiliations</span><select data-affil="marker">' + AFFIL_MARKERS.map(([m, l]) => opt(m, st2.affil.marker, l)).join("") + '</select><select data-affil="fields">' + AFFIL_FIELDS.map(([f, l]) => opt(f, st2.affil.fields, l)).join("") + '</select></div><div class="row"><span class="lab">Journal</span><span class="jname">' + (journalById(st2.journal) ? "<b>" + journalById(st2.journal).name + "</b> <small>" + describeJournal(journalById(st2.journal)) + "</small>" : '<span class="muted">none chosen</span>') + '</span><button data-act="journal">Choose journal\u2026</button></div><div class="row"><span class="lab">Layout</span><label>Line spacing <select data-lay="spacing">' + SPACINGS.map(([v, l]) => opt(v, st2.spacing, l)).join("") + '</select></label><label><input type="checkbox" data-lay="lineNumbers"' + (st2.lineNumbers ? " checked" : "") + '> Line numbers <small>(PDF, Word, LaTeX)</small></label><label>Figures <select data-lay="figLabel">' + FIG_LABELS.map((v) => opt(v, st2.figLabel, "\u201C" + v + " 1\u201D")).join("") + '</select></label></div><div class="row"><span class="lab">Citations</span><select data-cite="style">' + STYLES.map(([k, l]) => opt(k, st2.cite, l)).join("") + (st2.csl ? opt("csl:" + st2.csl.name, st2.cite, citeStyleLabel(view.state.doc, "csl:" + st2.csl.name) + " (stored in the document)") : "") + '</select><span class="lab" style="margin-left:24px">Language</span><select data-lang="lang" title="Spell-check, hyphenation in the PDF, proofing language in Word">' + LANGS.map(([k, l]) => opt(k, st2.lang, l)).join("") + '</select></div><p class="note">Saved in this document; used in the editor, the PDF and the Word export. In Word, equations use Cambria Math (co-authors have it).</p><div class="buttons"><button data-act="reset">Reset to defaults</button><button data-act="close" class="primary">Close</button></div></div>';
+      dlg.innerHTML = '<div class="box"><h3>Document style</h3><div class="row"><span class="lab">Font</span>' + Object.entries(FONTS).map(([key2, f]) => '<label class="fontopt"><input type="radio" name="font" value="' + key2 + '"' + (st2.font === key2 ? " checked" : "") + '> <span style="font-family:' + f.css.replace(/"/g, "&quot;") + '">' + f.label + "</span> <small>with " + f.mathLabel + " for equations</small></label>").join("") + '</div><div class="row"><span class="lab">Body text</span><select data-body="size">' + SIZES.map((s) => opt(s, st2.size, s + " pt")).join("") + '</select><span class="lab" style="margin-left:24px">Title block</span><label><input type="radio" name="talign" value="left"' + (st2.titleAlign === "left" ? " checked" : "") + '> left</label><label><input type="radio" name="talign" value="center"' + (st2.titleAlign === "center" ? " checked" : "") + '> centred</label></div><table class="levels"><thead><tr><th></th><th>Size</th><th></th><th></th><th>Numbering</th><th>Colour</th><th></th></tr></thead><tbody>' + rows + '</tbody></table><div class="row"><span class="lab">Affiliations</span><select data-affil="marker">' + AFFIL_MARKERS.map(([m, l]) => opt(m, st2.affil.marker, l)).join("") + '</select><select data-affil="fields">' + AFFIL_FIELDS.map(([f, l]) => opt(f, st2.affil.fields, l)).join("") + '</select></div><div class="row"><span class="lab">Journal</span><span class="jname">' + (journalById(st2.journal) ? "<b>" + journalById(st2.journal).name + "</b> <small>" + describeJournal(journalById(st2.journal)) + "</small>" : '<span class="muted">none chosen</span>') + '</span><button data-act="journal">Choose journal\u2026</button></div><div class="row"><span class="lab">Layout</span><label>Line spacing <select data-lay="spacing">' + SPACINGS.map(([v, l]) => opt(v, st2.spacing, l)).join("") + "</select></label><label>Margins (cm) " + ["top", "bottom", "left", "right"].map((k) => '<input type="number" class="mg" data-mar="' + k + '" min="' + MARGIN_RANGE[0] + '" max="' + MARGIN_RANGE[1] + '" step="0.1" value="' + st2.margin[k] + '" title="' + k + '" style="width:4.2em">').join("") + '</label><label><input type="checkbox" data-lay="lineNumbers"' + (st2.lineNumbers ? " checked" : "") + '> Line numbers <small>(PDF, Word, LaTeX)</small></label><label>Figures <select data-lay="figLabel">' + FIG_LABELS.map((v) => opt(v, st2.figLabel, "\u201C" + v + " 1\u201D")).join("") + '</select></label></div><div class="row"><span class="lab">Citations</span><select data-cite="style">' + STYLES.map(([k, l]) => opt(k, st2.cite, l)).join("") + (st2.csl ? opt("csl:" + st2.csl.name, st2.cite, citeStyleLabel(view.state.doc, "csl:" + st2.csl.name) + " (stored in the document)") : "") + '</select><span class="lab" style="margin-left:24px">Language</span><select data-lang="lang" title="Spell-check, hyphenation in the PDF, proofing language in Word">' + LANGS.map(([k, l]) => opt(k, st2.lang, l)).join("") + '</select></div><p class="note">Saved in this document; used in the editor, the PDF and the Word export. In Word, equations use Cambria Math (co-authors have it).</p><div class="buttons"><button data-act="reset">Reset to defaults</button><button data-act="close" class="primary">Close</button></div></div>';
     };
     const update = (mutate) => {
       const st2 = JSON.parse(JSON.stringify(styleOf(view.state.doc)));
@@ -87342,6 +87427,14 @@ Waals I Si Ge GaAs`.split(/\s+/));
         st2.spacing = +el4.value;
         st2.journal = "";
       });
+      if (el4.dataset.mar) {
+        const v = +el4.value;
+        if (!(v >= MARGIN_RANGE[0] && v <= MARGIN_RANGE[1])) return render5();
+        return update((st2) => {
+          st2.margin[el4.dataset.mar] = v;
+          st2.journal = "";
+        });
+      }
       if (el4.dataset.lay === "lineNumbers") return update((st2) => {
         st2.lineNumbers = el4.checked;
         st2.journal = "";
@@ -88223,15 +88316,15 @@ Waals I Si Ge GaAs`.split(/\s+/));
   }
   function withoutColour(doc4) {
     const M4 = doc4.type.schema.marks;
-    if (!M4.highlight || !M4.color) return doc4;
+    const types = [M4.highlight, M4.color, M4.link].filter(Boolean);
     let has = false;
     doc4.descendants((n) => {
-      if (!has && n.marks.some((m) => m.type === M4.highlight || m.type === M4.color)) has = true;
+      if (!has && n.marks.some((m) => types.includes(m.type))) has = true;
       return !has;
     });
     if (!has) return doc4;
     const tr2 = new Transform(doc4);
-    tr2.removeMark(0, doc4.content.size, M4.highlight).removeMark(0, doc4.content.size, M4.color);
+    for (const t40 of types) tr2.removeMark(0, doc4.content.size, t40);
     return tr2.doc;
   }
   function findTypedReferences(doc4, part) {
@@ -89216,6 +89309,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const currentRev = () => ctx.rev.del ? { kind: "del", r: ctx.rev.del } : ctx.rev.ins ? { kind: "ins", r: ctx.rev.ins } : null;
     const withMarks = (node, marks2) => {
       const all = marks2.map((type) => {
+        if (type.startsWith("link=")) return { type: "link", attrs: { href: type.slice(5) } };
         const i2 = type.indexOf(":");
         return i2 > 0 ? { type: type.slice(0, i2), attrs: { color: type.slice(i2 + 1) } } : { type };
       });
@@ -89330,6 +89424,10 @@ Waals I Si Ge GaAs`.split(/\s+/));
       }
       if (blockField(ins)) return [];
       if (/EN\.CITE|EN\.REFLIST/.test(ins)) note("endnote", "EndNote");
+      if (word === "HYPERLINK" && !/\\l\b/.test(ins)) {
+        const href = (/HYPERLINK\s+"([^"]+)"/i.exec(ins) || [])[1];
+        if (safeHref(href)) return result.map((n2) => n2.type === "text" ? { ...n2, marks: [...(n2.marks || []).filter((m) => m.type !== "underline" && !(m.type === "color" && /^(0563C1|0000FF|0000EE)$/i.test(m.attrs.color))), { type: "link", attrs: { href } }] } : n2);
+      }
       return result;
     }
     async function inline2(p2, para2, baseMarks = []) {
@@ -89373,7 +89471,12 @@ Waals I Si Ge GaAs`.split(/\s+/));
               ctx.rev.del = prev;
               break;
             }
-            case "w:hyperlink":
+            case "w:hyperlink": {
+              const rel2 = c.attrs["r:id"] ? rels.get(c.attrs["r:id"]) : null;
+              const href = rel2 && rel2.external && safeHref(rel2.target) ? rel2.target : null;
+              await walk(c, href ? [...marks2, "link=" + href] : marks2);
+              break;
+            }
             case "w:smartTag":
             case "w:sdt":
             case "w:sdtContent":
@@ -89438,6 +89541,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       const run5 = async (r2, base2) => {
         const rPr2 = kid(r2, "w:rPr");
         let marks2 = marksOf(rPr2, base2);
+        if (marks2.some((m) => m.startsWith("link="))) marks2 = marks2.filter((m) => m !== "underline" && !/^color:(0563C1|0000FF|0000EE)$/i.test(m));
         if (para2.plainMarks) marks2 = marks2.filter((m) => m !== "bold" && m !== "underline");
         const symbolFont = rPr2 && kid(rPr2, "w:rFonts") && /^symbol$/i.test(kid(rPr2, "w:rFonts").attrs["w:ascii"] || "");
         for (const c of r2.children) {
@@ -89582,9 +89686,12 @@ Waals I Si Ge GaAs`.split(/\s+/));
     let title2 = null, authorsRaw = [], affilRaw = [], abstract2 = [], guessedAuthors = "";
     let abstractOpen = false, keywordsNext = false;
     const TYPED_CAPTION = /^\s*(fig(?:ure)?|scheme|chart|table)\.?\s*S?\d+[a-z]?\s*[:.|–—-]\s*\S/i;
+    const TYPED_CAPTION_UNDER = /^\s*(fig(?:ure)?|scheme|chart)\.?\s*S?\d+[a-z]?\s*(?:[:.|–—-]\s*\S|\(|\s\p{Lu})/iu;
     const NAME_WORD = /^(?:\p{Lu}[\p{L}.'’-]*|van|von|de|der|den|del|di|da|la|le|bin|al|af|ten|ter)$/u;
+    const DATE_LINE = /^(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|(?:\d{1,2}(?:st|nd|rd|th)?\.?\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+\d{1,2}(?:st|nd|rd|th)?)?,?\s+\d{4}|\d{4}-\d{2}-\d{2})$/i;
     const looksLikeNames = (text3) => {
       const t40 = text3.trim();
+      if (/^(?:dear|to|hi|hello|kære|sehr|liebe)\b/i.test(t40)) return false;
       if (t40.length < 4 || t40.length > 600 || /[!?:]|\d/.test(t40)) return false;
       const pieces = t40.split(/\s*(?:,|;|&|\band\b|\bog\b|\bund\b)\s*/).map((x3) => x3.replace(/[*†‡§]+$/, "").trim()).filter(Boolean);
       return pieces.length > 0 && pieces.every((x3) => {
@@ -89795,7 +89902,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       const numId = numPr ? val(numPr, "w:numId") : null, ilvl = numPr ? +(val(numPr, "w:ilvl") || 0) : 0;
       if (!title2 && sk.kind === "p" && !blocks3.length && !abstract2.length && !authorsRaw.length && !numId && !para2.images.length && content2.length) {
         const t40 = txt2.trim();
-        if (t40.length >= 10 && t40.length <= 300 && !/[.:;,]$/.test(t40) && !/^abstract\b/i.test(t40) && content2.every((n2) => n2.type === "text" || n2.type === "math_inline")) {
+        if (t40.length >= 10 && t40.length <= 300 && !/[.:;,]$/.test(t40) && !/^abstract\b/i.test(t40) && !DATE_LINE.test(t40) && content2.every((n2) => n2.type === "text" || n2.type === "math_inline")) {
           title2 = content2.map((n2) => n2.marks ? (({ marks: marks2, ...r2 }) => {
             const keep = marks2.filter((m) => m.type === "sub" || m.type === "sup");
             return keep.length ? { ...r2, marks: keep } : r2;
@@ -89953,7 +90060,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
         pendingCaption = { kind: "figure", content: cap, para: para2 };
         return;
       }
-      if (!para2.images.length && TYPED_CAPTION.test(txt2)) {
+      if (!para2.images.length && (TYPED_CAPTION.test(txt2) || TYPED_CAPTION_UNDER.test(txt2) && lastFigure && blocks3[blocks3.length - 1] === lastFigure && !lastFigure.content[1].content.length)) {
         const isTable = /^\s*tab/i.test(txt2);
         const last2 = blocks3[blocks3.length - 1];
         if (!isTable && lastFigure && last2 === lastFigure && !lastFigure.content[1].content.length) {
@@ -90222,6 +90329,46 @@ Waals I Si Ge GaAs`.split(/\s+/));
       const hit = STYLES.find((s) => styleId(s[0]) === sid);
       if (hit) style.cite = hit[0];
     }
+    const prop = (name) => findAll(customXml, "property").filter((p2) => p2.attrs.name && p2.attrs.name.startsWith(name + "_")).sort((a, b) => a.attrs.name.localeCompare(b.attrs.name, void 0, { numeric: true })).map(textOf2).join("");
+    let ownStyle = null;
+    try {
+      const raw = prop("DTUSW_STYLE");
+      if (raw) ownStyle = resolveStyle(JSON.parse(raw));
+    } catch (_) {
+      ownStyle = null;
+    }
+    if (ownStyle) {
+      const cite = style.cite;
+      Object.assign(style, ownStyle);
+      if (cite && cite !== ownStyle.cite && sid) style.cite = cite;
+    }
+    try {
+      const figs = JSON.parse(prop("DTUSW_FIGURES") || "[]");
+      if (Array.isArray(figs) && figs.length) {
+        const byName = new Map(media.map((m) => [m.name, m.bytes]));
+        const restore = (n2) => {
+          if (n2.type === "figure") {
+            const b = byName.get(n2.content[0].attrs.src);
+            const i2 = b ? figs.findIndex((f) => f && f.h === hashBytes(b)) : -1;
+            if (i2 >= 0) {
+              const f = figs.splice(i2, 1)[0];
+              if (Array.isArray(f.a)) n2.attrs.annotations = f.a.filter((a) => a && typeof a === "object" && a.kind !== "comment");
+              if (["float", "wrap"].includes(f.p)) {
+                n2.attrs.placement = f.p;
+                if (["top", "bottom"].includes(f.pos)) n2.attrs.pos = f.pos;
+                if (["left", "right"].includes(f.side)) n2.attrs.side = f.side;
+              }
+              ctx.figsRestored = (ctx.figsRestored || 0) + 1;
+            }
+            return;
+          }
+          (n2.content || []).forEach(restore);
+        };
+        content.forEach(restore);
+      }
+    } catch (_) {
+    }
+    if (ownStyle) report.notes.push("The file was made with DTU Science Writer: its document style came back with it" + (ownStyle.journal && journalById(ownStyle.journal) ? " (" + journalById(ownStyle.journal).name + ")" : "") + (ctx.figsRestored ? ", and the drawings and placement of " + ctx.figsRestored + " figure" + (ctx.figsRestored > 1 ? "s" : "") : "") + ".");
     const usedThreads = {};
     for (const id2 of ctx.usedThreads) if (threads[id2]) usedThreads[id2] = threads[id2];
     const lost = Object.keys(threads).length - Object.keys(usedThreads).length;
@@ -90539,14 +90686,15 @@ Waals I Si Ge GaAs`.split(/\s+/));
     ["From a Word manuscript", [
       ["Import", "File \u2192 Import Word document\u2026: a new paper here; the Word file is not changed. A report lists what arrived and what to check."],
       ["Typed references", "Format \u2192 <b>Convert typed references</b>: \u201C[1]\u201D, superscript numbers and a typed reference list become real citations (each one looked up and verified); typed \u201CFig. 2\u201D becomes a live reference."],
-      ["Back and forth with Word", "Comments, replies, tracked changes (also inside equations), highlight and coloured text travel both ways. What a Word file cannot carry \u2014 the document style, drawings on figures \u2014 stays in your <code>.dtusw</code>; a Word file you get back opens as a new document."]
+      ["Back and forth with Word", "Comments, replies, tracked changes (also inside equations), highlight, coloured text and links travel both ways. A Word file made here also brings back the document style (journal, spacing, headings), drawings on figures and figure placement. A Word file you get back opens as a new document: if you went on editing your own copy meanwhile, export it to Word and use Word\u2019s Review \u2192 Compare \u2192 <b>Combine</b> on the two files first, then import the result."],
+      ["Links", "Links from Word or pasted from a web page stay links: blue in the text, clickable in the PDF and in Word. Format \u2192 <b>Remove link</b> takes one off."]
     ]],
     ["Highlight and colour", [
       ["Highlight", "Format \u2192 <b>Highlight</b> (<kbd>Ctrl+Shift+H</kbd>) marks the selection in yellow; Format \u2192 <b>Remove highlight</b>. Shown in the PDF, and in Word."],
       ["Text colour", "Format \u2192 <b>Text colour</b>: red, blue, green, or automatic. A revised manuscript or a response letter from Word keeps its marked changes."]
     ]],
     ["Look and layout", [
-      ["Document style", "<b>Style</b>: font, sizes, heading formats, line spacing, line numbers, language."],
+      ["Document style", "<b>Style</b>: font, sizes, heading formats, line spacing, page margins, line numbers, language. A funder template sets the call\u2019s own spacing and margins."],
       ["Pages", "The preview is the exact PDF (<kbd>F8</kbd> shows / hides it). View \u2192 <b>Page breaks in the text</b> also marks where each page starts while you write."],
       ["Zoom", "<kbd>Ctrl</kbd> + mouse wheel, or the \u2212 / + in the toolbar. <kbd>Ctrl+0</kbd> is 100 %."],
       ["Page break", "<kbd>Ctrl+Enter</kbd>."]
@@ -90959,6 +91107,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     sub: run4(cmd.sub),
     highlight: run4(cmd.highlight),
     removeHighlight: run4(cmd.removeHighlight),
+    removeLink: run4(cmd.removeLink),
     colorRed: run4(cmd.colorRed),
     colorBlue: run4(cmd.colorBlue),
     colorGreen: run4(cmd.colorGreen),

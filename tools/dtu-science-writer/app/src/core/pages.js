@@ -5,7 +5,7 @@
    list that runs over a page end — at an estimated place inside it (the browser and Typst break lines a little
    differently, so that one can be a line off; the preview is exact). No editor or DOM in here. */
 
-export const PAGE_GEOMETRY = { height: 841.89, top: 70.87, bottom: 841.89 - 70.87 };     // A4, 2.5 cm margins, in pt
+export const PAGE_GEOMETRY = { height: 841.89, top: 70.87, bottom: 841.89 - 70.87 };     // A4, 2.5 cm margins, in pt (default; documents use style.js pageGeometry)
 const BREAKABLE = new Set(['paragraph', 'bullet_list', 'ordered_list', 'bibliography', 'outline', 'table_figure']);
 
 /** The document position inside the block at `pos` that lies the fraction f (0..1) through its text. */

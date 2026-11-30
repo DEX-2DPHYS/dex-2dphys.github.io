@@ -57,14 +57,15 @@ export const GUIDE = [
   ['From a Word manuscript', [
     ['Import', 'File → Import Word document…: a new paper here; the Word file is not changed. A report lists what arrived and what to check.'],
     ['Typed references', 'Format → <b>Convert typed references</b>: “[1]”, superscript numbers and a typed reference list become real citations (each one looked up and verified); typed “Fig. 2” becomes a live reference.'],
-    ['Back and forth with Word', 'Comments, replies, tracked changes (also inside equations), highlight and coloured text travel both ways. What a Word file cannot carry — the document style, drawings on figures — stays in your <code>.dtusw</code>; a Word file you get back opens as a new document.'],
+    ['Back and forth with Word', 'Comments, replies, tracked changes (also inside equations), highlight, coloured text and links travel both ways. A Word file made here also brings back the document style (journal, spacing, headings), drawings on figures and figure placement. A Word file you get back opens as a new document: if you went on editing your own copy meanwhile, export it to Word and use Word’s Review → Compare → <b>Combine</b> on the two files first, then import the result.'],
+    ['Links', 'Links from Word or pasted from a web page stay links: blue in the text, clickable in the PDF and in Word. Format → <b>Remove link</b> takes one off.'],
   ]],
   ['Highlight and colour', [
     ['Highlight', 'Format → <b>Highlight</b> (<kbd>Ctrl+Shift+H</kbd>) marks the selection in yellow; Format → <b>Remove highlight</b>. Shown in the PDF, and in Word.'],
     ['Text colour', 'Format → <b>Text colour</b>: red, blue, green, or automatic. A revised manuscript or a response letter from Word keeps its marked changes.'],
   ]],
   ['Look and layout', [
-    ['Document style', '<b>Style</b>: font, sizes, heading formats, line spacing, line numbers, language.'],
+    ['Document style', '<b>Style</b>: font, sizes, heading formats, line spacing, page margins, line numbers, language. A funder template sets the call’s own spacing and margins.'],
     ['Pages', 'The preview is the exact PDF (<kbd>F8</kbd> shows / hides it). View → <b>Page breaks in the text</b> also marks where each page starts while you write.'],
     ['Zoom', '<kbd>Ctrl</kbd> + mouse wheel, or the − / + in the toolbar. <kbd>Ctrl+0</kbd> is 100 %.'],
     ['Page break', '<kbd>Ctrl+Enter</kbd>.'],

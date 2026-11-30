@@ -4,7 +4,7 @@ import { TableMap } from 'prosemirror-tables';
 import { latexToTypst } from './mathconv.js';
 import { FONTS, styleOf, levelSize } from './style.js';
 import { computeNumbers, numberOnly, refText, OUTLINE_TITLE, firstSentence, nextContext } from './numbering.js';
-import { highlightHex } from './schema.js';
+import { highlightHex, safeHref } from './schema.js';
 import { hasSupplement, splitParts } from './parts.js';
 import { finalWithMapping } from './track.js';
 import { formatAuthors } from './authors.js';
@@ -36,7 +36,7 @@ export function preamble(st, part) {
   const f = FONTS[st.font];
   return [
     '#import "@preview/meander:0.4.6"',
-    `#set page(paper: ${str(PAGE.paper)}, margin: ${PAGE.margin}, numbering: "1")`,
+    `#set page(paper: ${str(PAGE.paper)}, margin: (top: ${st.margin.top}cm, bottom: ${st.margin.bottom}cm, left: ${st.margin.left}cm, right: ${st.margin.right}cm), numbering: "1")`,
     `#set text(font: ${str(f.body)}, size: ${st.size}pt, lang: ${str(st.lang.slice(0, 2))}, region: ${str(st.lang.slice(3).toLowerCase())})`,
     `#show math.equation: set text(font: ${str(f.math)})`,
     // plain text inside equations (\text{…}) is set in the body font, like the text around it
@@ -91,6 +91,8 @@ export function inlineToTypst(node, ctx) {
     const col = child.marks.find(mk => mk.type.name === 'color'), hl = child.marks.find(mk => mk.type.name === 'highlight');
     if (col && /^[0-9A-F]{6}$/i.test(col.attrs.color)) piece = '#text(fill: rgb("#' + col.attrs.color + '"))[' + piece + ']';
     if (hl) piece = '#highlight(fill: rgb("#' + highlightHex(hl.attrs.color) + '"))[' + piece + ']';
+    const lk = child.marks.find(mk => mk.type.name === 'link');
+    if (lk && safeHref(lk.attrs.href)) piece = '#link("' + lk.attrs.href.trim().replace(/^doi:/i, 'https://doi.org/').replace(/[\\"]/g, (c) => '\\' + c) + '")[' + piece + ']';
     out += piece;
     prevText = nextContext(prevText, child);
   });

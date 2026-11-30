@@ -62,6 +62,7 @@ body.no-preview #preview { display: none; }
 .ProseMirror li > p { margin: 0 0 .3em; }
 .ProseMirror u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .ProseMirror mark.hl { color: inherit; padding: 0; border-radius: 1px; }
+.ProseMirror span.lnk { color: #0b57d0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
 /* cross-references */
 .ProseMirror .xref { color: #154a8a; cursor: pointer; border-radius: 3px; }

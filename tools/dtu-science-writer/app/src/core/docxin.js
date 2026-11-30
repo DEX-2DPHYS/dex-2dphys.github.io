@@ -15,7 +15,10 @@ import JSZip from 'jszip';
 import { parseXml, kids, kid, find, findAll, textOf, val, on } from './xml.js';
 import { ommlToLatex, ommlRevision } from './ommlin.js';
 import { addToLibrary, STYLES, styleId } from './references.js';
-import { SIZES, LANGS } from './style.js';
+import { SIZES, LANGS, resolveStyle } from './style.js';
+import { hashBytes } from './media.js';
+import { safeHref } from './schema.js';
+import { journalById } from './journalstyles.js';
 
 const TEXT_W_DEFAULT = 11906 - 2 * 1417;       // twips: A4 with 2.5 cm margins
 const SUPPORTED_IMG = /\.(png|jpe?g|gif|svg)$/i;
@@ -181,7 +184,7 @@ export async function docxToDocument(bytes, opts = {}) {
   };
   const currentRev = () => (ctx.rev.del ? { kind: 'del', r: ctx.rev.del } : ctx.rev.ins ? { kind: 'ins', r: ctx.rev.ins } : null);
   const withMarks = (node, marks) => {
-    const all = marks.map(type => { const i = type.indexOf(':'); return i > 0 ? { type: type.slice(0, i), attrs: { color: type.slice(i + 1) } } : { type }; });
+    const all = marks.map(type => { if (type.startsWith('link=')) return { type: 'link', attrs: { href: type.slice(5) } }; const i = type.indexOf(':'); return i > 0 ? { type: type.slice(0, i), attrs: { color: type.slice(i + 1) } } : { type }; });
     if (ctx.rev.ins) all.push({ type: 'ins', attrs: revAttrs(ctx.rev.ins) });
     if (ctx.rev.del) all.push({ type: 'del', attrs: revAttrs(ctx.rev.del) });
     if (!ctx.rev.ins && !ctx.rev.del && !(node.type === 'text' && !String(node.text).trim())) ctx.revBreak = true;
@@ -280,6 +283,10 @@ export async function docxToDocument(bytes, opts = {}) {
     }
     if (blockField(ins)) return [];                    // TOC / bibliography: the block was made when the field's result began
     if (/EN\.CITE|EN\.REFLIST/.test(ins)) note('endnote', 'EndNote');
+    if (word === 'HYPERLINK' && !/\\l\b/.test(ins)) {
+      const href = (/HYPERLINK\s+"([^"]+)"/i.exec(ins) || [])[1];
+      if (safeHref(href)) return result.map(n => (n.type === 'text' ? { ...n, marks: [...(n.marks || []).filter(m => m.type !== 'underline' && !(m.type === 'color' && /^(0563C1|0000FF|0000EE)$/i.test(m.attrs.color))), { type: 'link', attrs: { href } }] } : n));
+    }
     return result;                 // HYPERLINK, PAGEREF, DATE, … : the text Word showed
   }
 
@@ -313,7 +320,14 @@ export async function docxToDocument(bytes, opts = {}) {
             ctx.rev.del = prev;
             break;
           }
-          case 'w:hyperlink': case 'w:smartTag': case 'w:sdt': case 'w:sdtContent': case 'w:customXml': await walk(c, marks); break;
+          case 'w:hyperlink': {
+            // an external link keeps its address (a link to a place in the document stays text)
+            const rel = c.attrs['r:id'] ? rels.get(c.attrs['r:id']) : null;
+            const href = rel && rel.external && safeHref(rel.target) ? rel.target : null;
+            await walk(c, href ? [...marks, 'link=' + href] : marks);
+            break;
+          }
+          case 'w:smartTag': case 'w:sdt': case 'w:sdtContent': case 'w:customXml': await walk(c, marks); break;
           case 'w:fldSimple': {
             const inner = [];
             ctx.fields.push({ instr: c.attrs['w:instr'] || '', result: inner, phase: 'result', simple: true });
@@ -343,6 +357,8 @@ export async function docxToDocument(bytes, opts = {}) {
     const run = async (r, base) => {
       const rPr = kid(r, 'w:rPr');
       let marks = marksOf(rPr, base);
+      // a link's own look (Word's Hyperlink style, or blue underlined text) is not formatting of ours
+      if (marks.some(m => m.startsWith('link='))) marks = marks.filter(m => m !== 'underline' && !/^color:(0563C1|0000FF|0000EE)$/i.test(m));
       if (para.plainMarks) marks = marks.filter(m => m !== 'bold' && m !== 'underline');       // headings, title: their style gives the weight
       const symbolFont = rPr && kid(rPr, 'w:rFonts') && /^symbol$/i.test(kid(rPr, 'w:rFonts').attrs['w:ascii'] || '');
       for (const c of r.children) {
@@ -456,9 +472,14 @@ export async function docxToDocument(bytes, opts = {}) {
   let title = null, authorsRaw = [], affilRaw = [], abstract = [], guessedAuthors = '';
   let abstractOpen = false, keywordsNext = false;        // after a line that only says "Abstract" / "Keywords"
   const TYPED_CAPTION = /^\s*(fig(?:ure)?|scheme|chart|table)\.?\s*S?\d+[a-z]?\s*[:.|–—-]\s*\S/i;
+  // right under a picture that has no caption, a caption may also go on without a separator: "Figure 1 (a) …",
+  // "Figure 1 Schematic …" ("Figure 1 shows …" is a sentence: lower case)
+  const TYPED_CAPTION_UNDER = /^\s*(fig(?:ure)?|scheme|chart)\.?\s*S?\d+[a-z]?\s*(?:[:.|–—-]\s*\S|\(|\s\p{Lu})/iu;
   const NAME_WORD = /^(?:\p{Lu}[\p{L}.'’-]*|van|von|de|der|den|del|di|da|la|le|bin|al|af|ten|ter)$/u;
+  const DATE_LINE = /^(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|(?:\d{1,2}(?:st|nd|rd|th)?\.?\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+\d{1,2}(?:st|nd|rd|th)?)?,?\s+\d{4}|\d{4}-\d{2}-\d{2})$/i;
   const looksLikeNames = (text) => {
     const t = text.trim();
+    if (/^(?:dear|to|hi|hello|kære|sehr|liebe)\b/i.test(t)) return false;        // a letter's salutation
     if (t.length < 4 || t.length > 600 || /[!?:]|\d/.test(t)) return false;
     const pieces = t.split(/\s*(?:,|;|&|\band\b|\bog\b|\bund\b)\s*/).map(x => x.replace(/[*†‡§]+$/, '').trim()).filter(Boolean);
     return pieces.length > 0 && pieces.every(x => { const w = x.split(/\s+/); return w.length >= 2 && w.length <= 5 && w.every(y => NAME_WORD.test(y)) && /\p{L}{2}/u.test(w[w.length - 1]); });
@@ -631,7 +652,7 @@ export async function docxToDocument(bytes, opts = {}) {
 
     if (!title && sk.kind === 'p' && !blocks.length && !abstract.length && !authorsRaw.length && !numId && !para.images.length && content.length) {
       const t = txt.trim();
-      if (t.length >= 10 && t.length <= 300 && !/[.:;,]$/.test(t) && !/^abstract\b/i.test(t) && content.every(n => n.type === 'text' || n.type === 'math_inline')) {
+      if (t.length >= 10 && t.length <= 300 && !/[.:;,]$/.test(t) && !/^abstract\b/i.test(t) && !DATE_LINE.test(t) && content.every(n => n.type === 'text' || n.type === 'math_inline')) {
         title = content.map(n => (n.marks ? (({ marks, ...r }) => { const keep = marks.filter(m => m.type === 'sub' || m.type === 'sup'); return keep.length ? { ...r, marks: keep } : r; })(n) : n));
         ctx.guessedTitle = true;
         return;
@@ -734,7 +755,7 @@ export async function docxToDocument(bytes, opts = {}) {
       pendingCaption = { kind: 'figure', content: cap, para };
       return;
     }
-    if (!para.images.length && TYPED_CAPTION.test(txt)) {
+    if (!para.images.length && (TYPED_CAPTION.test(txt) || (TYPED_CAPTION_UNDER.test(txt) && lastFigure && blocks[blocks.length - 1] === lastFigure && !lastFigure.content[1].content.length))) {
       const isTable = /^\s*tab/i.test(txt);
       const last = blocks[blocks.length - 1];
       if (!isTable && lastFigure && last === lastFigure && !lastFigure.content[1].content.length) { lastFigure.content[1].content = captionContent(nodes); bind(para, lastFigure.attrs.id); return; }
@@ -944,6 +965,35 @@ export async function docxToDocument(bytes, opts = {}) {
   const pref = findAll(customXml, 'property').filter(p => /^ZOTERO_PREF_/.test(p.attrs.name || '')).sort((a, b) => a.attrs.name.localeCompare(b.attrs.name, undefined, { numeric: true })).map(textOf).join('');
   const sid = (/<style id="([^"]+)"/.exec(pref) || [])[1];
   if (sid) { const hit = STYLES.find(s => styleId(s[0]) === sid); if (hit) style.cite = hit[0]; }
+  // a file we wrote carries our whole style (journal, venue, spacing, headings …): it wins over what Word's defaults
+  // suggest; a citation style changed in Word (Zotero's document preferences) still counts
+  const prop = (name) => findAll(customXml, 'property').filter(p => p.attrs.name && p.attrs.name.startsWith(name + '_')).sort((a, b) => a.attrs.name.localeCompare(b.attrs.name, undefined, { numeric: true })).map(textOf).join('');
+  let ownStyle = null;
+  try { const raw = prop('DTUSW_STYLE'); if (raw) ownStyle = resolveStyle(JSON.parse(raw)); } catch (_) { ownStyle = null; }
+  if (ownStyle) { const cite = style.cite; Object.assign(style, ownStyle); if (cite && cite !== ownStyle.cite && sid) style.cite = cite; }
+  // drawings on figures and their placement, matched by the picture's bytes
+  try {
+    const figs = JSON.parse(prop('DTUSW_FIGURES') || '[]');
+    if (Array.isArray(figs) && figs.length) {
+      const byName = new Map(media.map(m => [m.name, m.bytes]));
+      const restore = (n) => {
+        if (n.type === 'figure') {
+          const b = byName.get(n.content[0].attrs.src);
+          const i = b ? figs.findIndex(f => f && f.h === hashBytes(b)) : -1;
+          if (i >= 0) {
+            const f = figs.splice(i, 1)[0];
+            if (Array.isArray(f.a)) n.attrs.annotations = f.a.filter(a => a && typeof a === 'object' && a.kind !== 'comment');
+            if (['float', 'wrap'].includes(f.p)) { n.attrs.placement = f.p; if (['top', 'bottom'].includes(f.pos)) n.attrs.pos = f.pos; if (['left', 'right'].includes(f.side)) n.attrs.side = f.side; }
+            ctx.figsRestored = (ctx.figsRestored || 0) + 1;
+          }
+          return;
+        }
+        (n.content || []).forEach(restore);
+      };
+      content.forEach(restore);
+    }
+  } catch (_) { /* a damaged property: the figures stay as Word has them */ }
+  if (ownStyle) report.notes.push('The file was made with DTU Science Writer: its document style came back with it' + (ownStyle.journal && journalById(ownStyle.journal) ? ' (' + journalById(ownStyle.journal).name + ')' : '') + (ctx.figsRestored ? ', and the drawings and placement of ' + ctx.figsRestored + ' figure' + (ctx.figsRestored > 1 ? 's' : '') : '') + '.');
 
   /* ---------- comments that found their text ---------- */
   const usedThreads = {};

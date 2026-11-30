@@ -5,7 +5,7 @@ import { setPagePositions, pageBreaksOn } from '../editor/pageview.js';
 import { usedMedia } from '../../core/fileformat.js';
 import { getMedia } from '../../core/media.js';
 import { pageLimitedSections, sectionPageSpans } from '../../core/venues.js';
-import { PAGE_GEOMETRY } from '../../core/pages.js';
+import { pageGeometry, styleOf as styleOfDoc } from '../../core/style.js';
 import { setPageInfo } from '../ui/limits.js';
 import { app, api, $, onChange, onLoad } from '../context.js';
 
@@ -73,7 +73,7 @@ async function updatePageBreaks(pages) {
     const res = await api.compile({ source, media: [], format: 'query' });
     if (!(res && res.positions && app.view.state.doc === doc)) return;
     if (pageBreaksOn()) setPagePositions(app.view, { part, blockOf, positions: res.positions, pages });
-    if (limited) setPageInfo(pages, sectionPageSpans(partDoc(doc, part), res.positions, blockOf, PAGE_GEOMETRY));
+    if (limited) setPageInfo(pages, sectionPageSpans(partDoc(doc, part), res.positions, blockOf, pageGeometry(styleOfDoc(doc))));
   } catch (e) { console.error(e); }
 }
 

@@ -214,6 +214,14 @@ export const marks = {
     parseDOM: [{ tag: 'span.fgc', getAttrs: (d) => ({ color: /^[0-9A-F]{6}$/i.test(d.getAttribute('data-color') || '') ? d.getAttribute('data-color').toUpperCase() : 'C00000' }) }],
     toDOM: (m) => ['span', { class: 'fgc', 'data-color': m.attrs.color, style: 'color:#' + m.attrs.color }, 0],
   },
+  /* A hyperlink (href: http(s), mailto or doi). From Word and from pasted web text; written to PDF, Word and LaTeX.
+     Drawn as a span (not <a>), so clicking in the editor never navigates. */
+  link: {
+    attrs: { href: {} }, inclusive: false,
+    parseDOM: [{ tag: 'a[href]', getAttrs: (d) => (safeHref(d.getAttribute('href')) ? { href: d.getAttribute('href') } : false) },
+      { tag: 'span.lnk', getAttrs: (d) => (safeHref(d.getAttribute('data-href')) ? { href: d.getAttribute('data-href') } : false) }],
+    toDOM: (m) => ['span', { class: 'lnk', 'data-href': m.attrs.href, title: m.attrs.href }, 0],
+  },
   sup: { excludes: 'sub', parseDOM: [{ tag: 'sup' }], toDOM: () => ['sup', 0] },
   sub: { excludes: 'sup', parseDOM: [{ tag: 'sub' }], toDOM: () => ['sub', 0] },
   /* Anchor of a comment thread (comments.js). Several may overlap; typing next to one does not extend it. */
@@ -233,6 +241,8 @@ export const schema = new Schema({ nodes, marks });
 export const HIGHLIGHT = { yellow: 'FFFF00', green: '00FF00', cyan: '00FFFF', magenta: 'FF00FF', blue: '0000FF', red: 'FF0000',
   darkBlue: '000080', darkCyan: '008080', darkGreen: '008000', darkMagenta: '800080', darkRed: '800000', darkYellow: '808000',
   darkGray: '808080', lightGray: 'C0C0C0', black: '000000', white: 'FFFFFF' };
+/** A link target we keep: web, mail or DOI addresses (never javascript: or file:). */
+export function safeHref(h) { return typeof h === 'string' && h.length < 2000 && /^(https?:\/\/|mailto:|doi:)/i.test(h.trim()); }
 export function highlightHex(name) { return HIGHLIGHT[name] || HIGHLIGHT.yellow; }
 
 /** Node types that carry a referenceable id. */

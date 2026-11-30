@@ -33,13 +33,23 @@ export const DEFAULT_STYLE = {
   affil: { marker: 'numbers', fields: 'medium' },
   cite: 'aps',          // citation style (references.js STYLES, or 'csl:<id>' for a style stored in the document)
   lang: 'en-GB',
-  spacing: 1,           // line spacing: 1, 1.5 or 2 (journals ask for double-spaced submissions)
+  spacing: 1,           // line spacing: 1, 1.15, 1.5 or 2 (journals ask for double-spaced submissions, some funders 1.15)
+  margin: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5 },   // page margins in cm (A4); funders set their own
   lineNumbers: false,   // continuous line numbers in the margin (PDF, Word, LaTeX; not shown while editing)
   figLabel: 'Fig.',     // "Fig. 3" or "Figure 3", in captions and references
   journal: '',          // the journal style last applied (journalstyles.js), shown in the Style dialog
   venue: '',            // journal or funding call + type whose limits the status bar checks (venues.js): 'nature-communications/article'
 };
-export const SPACINGS = [[1, 'single'], [1.5, '1.5 lines'], [2, 'double']];
+export const SPACINGS = [[1, 'single'], [1.15, '1.15 lines'], [1.5, '1.5 lines'], [2, 'double']];
+export const MARGIN_RANGE = [1, 5];       // cm
+const MARGIN_SIDES = ['top', 'bottom', 'left', 'right'];
+const CM = 72 / 2.54;                     // pt per cm
+
+/** Page geometry in pt for the document's style (A4): what the page counts and the page-break view measure with. */
+export function pageGeometry(st) {
+  const m = (st && st.margin) || DEFAULT_STYLE.margin, height = 841.89;
+  return { height, width: 595.28, top: m.top * CM, bottom: height - m.bottom * CM, left: m.left * CM, right: m.right * CM };
+}
 export const FIG_LABELS = ['Fig.', 'Figure'];
 export const isCslKey = (k) => typeof k === 'string' && /^csl:[A-Za-z0-9._-]{1,120}$/.test(k);
 const CITE_KEYS = ['aps', 'nature', 'acs', 'ieee', 'vancouver', 'apa', 'harvard', 'aip', 'science', 'advmat', 'afm', 'small', 'iop', 'elsevier', 'rsc', 'pnas'];
@@ -76,6 +86,12 @@ export function resolveStyle(raw) {
   out.cite = CITE_KEYS.includes(s.cite) || isCslKey(s.cite) ? s.cite : DEFAULT_STYLE.cite;
   out.spacing = oneOf(s.spacing, SPACINGS, DEFAULT_STYLE.spacing);
   out.lineNumbers = s.lineNumbers === true;
+  const mg = s.margin && typeof s.margin === 'object' ? s.margin : {};
+  out.margin = {};
+  for (const k of MARGIN_SIDES) {
+    const v = mg[k];
+    out.margin[k] = typeof v === 'number' && v >= MARGIN_RANGE[0] && v <= MARGIN_RANGE[1] ? Math.round(v * 100) / 100 : DEFAULT_STYLE.margin[k];
+  }
   out.figLabel = oneOf(s.figLabel, FIG_LABELS, DEFAULT_STYLE.figLabel);
   // a reference style stored in the document (references.js); kept as it is
   if (s.csl && typeof s.csl === 'object' && typeof s.csl.xml === 'string' && typeof s.csl.name === 'string' && isCslKey('csl:' + s.csl.name)) out.csl = { name: s.csl.name, title: String(s.csl.title || s.csl.name), xml: s.csl.xml };

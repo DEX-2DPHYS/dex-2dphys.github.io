@@ -36,6 +36,7 @@ export const cmd = {
   sup: toggleMark(M.sup), sub: toggleMark(M.sub),
   highlight: toggleMark(M.highlight, { color: 'yellow' }),
   colorRed: textColor('C00000'), colorBlue: textColor('1F5FBF'), colorGreen: textColor('2E7D32'), colorNone: textColor(null),
+  removeLink: (state, dispatch) => { const { from, to, empty } = state.selection; if (empty) return false; if (dispatch) dispatch(state.tr.removeMark(from, to, M.link)); return true; },
   removeHighlight: (state, dispatch) => { const { from, to, empty } = state.selection; if (empty) return false; if (dispatch) dispatch(state.tr.removeMark(from, to, M.highlight)); return true; },
   paragraph: setBlockType(N.paragraph),
   h1: setBlockType(N.heading, { level: 1 }), h2: setBlockType(N.heading, { level: 2 }), h3: setBlockType(N.heading, { level: 3 }), h4: setBlockType(N.heading, { level: 4 }),

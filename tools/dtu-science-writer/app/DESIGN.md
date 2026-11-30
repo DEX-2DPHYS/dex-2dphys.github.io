@@ -349,7 +349,17 @@ fields → citations with their library, comment replies and resolved state).
     Word does (`docx.js` mathRev: inside every run and every m:ctrlPr), so Word's Accept / Reject remove whole
     fractions and roots. Before this, any equation typed or edited in Word with tracking on, and our own tracked
     equations once Word had saved the file, came back empty (WORD-ROUNDTRIP-2026-11-27.md).
-  - Highlight (w:highlight) and font colour (w:color, not auto/black) → marks; written back the same way.
+  - Highlight (w:highlight) and font colour (w:color, not auto/black) → marks; written back the same way. External
+    hyperlinks (w:hyperlink with an external relationship, HYPERLINK fields) → `link` mark (http(s), mailto, doi
+    only); written as w:hyperlink (not inside footnotes: their part has no relationships here), Typst #link, \href.
+  - **What Word cannot hold, kept in the file** (2026-11-27): the export stores the document style (DTUSW_STYLE) and,
+    per picture by the hash of its bytes, the drawings on it and its placement (DTUSW_FIGURES) as custom document
+    properties, as it already did for the author block; the import restores them (a citation style changed in Word
+    through Zotero's document preferences still wins) and says so in the report. A returned Word file still opens as a
+    new document — merging it into the open .dtusw was judged unsafe; Word's Combine handles parallel edits.
+  - Typed captions directly under an uncaptioned picture may go on without a separator: "Figure 1 (a) …",
+    "Figure 1 Schematic …" ("Figure 1 shows …", lower case, stays a sentence).
+  - Letters: a date on the first line is not the title, a line starting "Dear …" is not the author list.
   - Text typed into a citation in Word (the field result differs from the field's plainCitation): an addition before
     or after is kept beside the citation with its revision marks, anything else reported.
   - **MathType** equations are OLE objects, not Word equations: each becomes a placeholder equation
@@ -443,6 +453,12 @@ compare per-document fingerprints (same discipline as DTU Planner).
 - Fonts: Times New Roman + STIX Two Math, or Arial + Fira Math (`core/style.js`); Word uses Cambria Math.
 - **Layout (step 7, 2026-11-26)** in the document style: line spacing 1 / 1.5 / 2, line numbers (PDF, Word, LaTeX; not
   shown while editing), "Fig. 1" or "Figure 1" (captions, references, lists of figures; the import recognises both).
+  0.9.5 (2026-11-30): spacing 1.15 (Villum), and **margins per document** (`style.margin` in cm, A4, 1–5 cm, default
+  2.5): Typst `#set page(margin: …)`, Word `w:pgMar` and the text width figures/tables are fitted to, LaTeX
+  geometry, and the page geometry the per-section page counts are measured with (`style.js pageGeometry`). A funder
+  template takes the call's `format`: spacing read from its wording (`venues.js formatSpacing`: "1.5 (main text); …"
+  → 1.5, "single (minimum)" → 1), margins from `margins_cm` (a number or per side). Before this the template applied
+  only the font size, so DFF opened single-spaced and every funder at 2.5 cm margins.
 - **Journal styles (step 7)**: Format → Journal style… (also from the Style dialog). `core/journalstyles.js` lists
   ~40 journals in the user's fields by publisher family (APS, AIP, Nature, Science, ACS, IOP, Wiley, Elsevier, RSC,
   PNAS, IEEE); one choice sets heading numbering, figure label, spacing, line numbers and the reference style in one

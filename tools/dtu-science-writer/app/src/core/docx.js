@@ -7,7 +7,8 @@ import { TableMap } from 'prosemirror-tables';
 import { hasSupplement, splitParts } from './parts.js';
 import { finalDoc, originalDoc } from './track.js';
 import { computeNumbers, numberOnly, NBSP, nextContext, outlineEntries, OUTLINE_TITLE } from './numbering.js';
-import { HIGHLIGHT } from './schema.js';
+import { HIGHLIGHT, safeHref } from './schema.js';
+import { hashBytes } from './media.js';
 
 /* Tracked changes are written as Word revisions: runs inside <w:ins> / <w:del> (deleted text as w:delText, deleted
    field codes as w:delInstrText), an inserted / deleted paragraph mark as <w:ins/> / <w:del/> in the paragraph's rPr,
@@ -26,9 +27,10 @@ import { formatAuthors } from './authors.js';
 import { anchorsOf, threadsOf } from './comments.js';
 import { referencesFor, htmlSegments, libraryOf, styleId } from './references.js';
 
-// A4, 2.5 cm margins
-const PAGE = { w: 11906, h: 16838, margin: 1417 };
-const TEXT_W = PAGE.w - 2 * PAGE.margin;           // twips
+// A4; margins from the document style (cm → twips)
+const PAGE = { w: 11906, h: 16838 };
+const twips = (cm) => Math.round(cm * 1440 / 2.54);
+let TEXT_W = PAGE.w - 2 * twips(2.5);              // twips; set by each export from its style (exports run one at a time)
 const EMU_PER_TWIP = 635;
 // fonts come from the document style (style.js); Word equations use Cambria Math (settings.xml)
 
@@ -49,6 +51,7 @@ function rPr(marks, extra) {
   const has = {};
   for (const m of marks || []) has[m.type ? m.type.name : m] = m.attrs || {};
   // in the order Word's schema wants: b, i, color, highlight, u, vertAlign
+  if (has.link) p.push('<w:rStyle w:val="Hyperlink"/>');
   if (has.bold) p.push('<w:b/>');
   if (has.italic) p.push('<w:i/>');
   if (has.color && /^[0-9A-F]{6}$/i.test(has.color.color || '')) p.push('<w:color w:val="' + has.color.color.toUpperCase() + '"/>');
@@ -166,6 +169,7 @@ class Writer {
     this.problems = [];
     this.docPrId = 1;
     this.style = styleOf(doc);
+    TEXT_W = PAGE.w - twips(this.style.margin.left) - twips(this.style.margin.right);
     this.cmt = commentPlan(doc);
     this.cites = referencesFor(doc, this.style.cite);
     this.footnotes = [];      // [{ id, body }] -> footnotes.xml
@@ -182,7 +186,8 @@ class Writer {
   /** A footnote: the reference mark here, the text in footnotes.xml (numbered by Word in order, like ours). */
   footnoteRef(node, marks) {
     const id = this.footnotes.length + 1;
-    this.footnotes.push({ id, body: this.inline(node) });
+    this.inNote = true;                       // a footnote has no relationships of its own here: no hyperlinks in it
+    try { this.footnotes.push({ id, body: this.inline(node) }); } finally { this.inNote = false; }
     return '<w:r>' + rPr(marks, '<w:rStyle w:val="FootnoteReference"/>') + '<w:footnoteReference w:id="' + id + '"/></w:r>';
   }
 
@@ -238,6 +243,16 @@ class Writer {
     const wrap = (inner) => '<w:' + kind + this.revAttrs(attrs) + '>' + inner + '</w:' + kind + '>';
     return omml.replace(/<m:r>([\s\S]*?)<\/m:r>/g, (m, inner) => '<m:r>' + wrap(inner) + '</m:r>')
       .replace(/<m:ctrlPr\/>/g, () => '<m:ctrlPr>' + wrap('<w:rPr/>') + '</m:ctrlPr>');
+  }
+  /** Relationship id of an external hyperlink (one per address). */
+  linkRel(href) {
+    this.links = this.links || new Map();
+    if (!this.links.has(href)) {
+      const id = 'rIdLink' + (this.links.size + 1);
+      this.links.set(href, id);
+      this.rels.push({ id, type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink', target: href.trim().replace(/^doi:/i, 'https://doi.org/'), external: true });
+    }
+    return this.links.get(href);
   }
   /** Write a unit that is inserted or deleted as a whole: its runs, paragraph marks and rows are. */
   withRev(track, fn) {
@@ -317,6 +332,8 @@ class Writer {
         default: out += run(c.textContent, marks);
       }
       out = out.slice(0, piece0) + this.rev(out.slice(piece0), c.marks);       // tracked insertion / deletion
+      const lk = c.marks.find(m => m.type.name === 'link');
+      if (lk && !this.inNote && safeHref(lk.attrs.href)) out = out.slice(0, piece0) + '<w:hyperlink r:id="' + this.linkRel(lk.attrs.href) + '" w:history="1">' + out.slice(piece0) + '</w:hyperlink>';
       out += this.cmtEnd(c.marks);
       prevText = nextContext(prevText, c);
     });
@@ -651,7 +668,7 @@ class Writer {
     const open = [...this.cmt.byId.values()].filter(c => c.seen > 0 && !c.closed);
     if (open.length) out.push('<w:p>' + open.map(c => this.cmtClose(c)).join('') + '</w:p>');
     const sect = '<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="' + PAGE.w + '" w:h="' + PAGE.h + '"/>'
-      + '<w:pgMar w:top="' + PAGE.margin + '" w:right="' + PAGE.margin + '" w:bottom="' + PAGE.margin + '" w:left="' + PAGE.margin + '" w:header="708" w:footer="708" w:gutter="0"/>' + (this.style.lineNumbers ? '<w:lnNumType w:countBy="1" w:restart="continuous"/>' : '') + '</w:sectPr>';
+      + '<w:pgMar w:top="' + twips(this.style.margin.top) + '" w:right="' + twips(this.style.margin.right) + '" w:bottom="' + twips(this.style.margin.bottom) + '" w:left="' + twips(this.style.margin.left) + '" w:header="708" w:footer="708" w:gutter="0"/>' + (this.style.lineNumbers ? '<w:lnNumType w:countBy="1" w:restart="continuous"/>' : '') + '</w:sectPr>';
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ' + NS + '><w:body>' + out.join('') + sect + '</w:body></w:document>';
   }
 }
@@ -699,6 +716,7 @@ function stylesXml(stl) {
     + st('ListParagraph', 'List Paragraph', '<w:spacing w:after="60"/><w:ind w:left="567"/>', '', '<w:basedOn w:val="Normal"/>')
     + '<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/></w:pPr></w:style>'
     + st('CommentText', 'annotation text', '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="20"/>', '<w:basedOn w:val="Normal"/>')
+    + '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style>'
     + '<w:style w:type="character" w:styleId="CommentReference"><w:name w:val="annotation reference"/><w:rPr><w:sz w:val="16"/></w:rPr></w:style>'
     + '</w:styles>';
 }
@@ -792,6 +810,19 @@ export async function docToDocx(doc, opts) {
     const props = [];
     let au = null; doc.forEach((n) => { if (n.type.name === 'authors') au = n.attrs; });
     if (au && au.list && au.list.length) props.push(...chunks('DTUSW_AUTHORS', JSON.stringify({ list: au.list, affils: au.affils })));
+    // what a Word file cannot hold, kept for our own import: the document style (journal, venue, spacing, headings …)
+    // and per picture (by the hash of its bytes) the drawings on it and its placement (Word gets it in the text)
+    props.push(...chunks('DTUSW_STYLE', JSON.stringify(styleOf(doc))));
+    const figs = [];
+    doc.descendants((n) => {
+      if (n.type.name !== 'figure') return true;
+      const anns = (n.attrs.annotations || []).filter(a => a.kind !== 'comment');
+      const place = n.attrs.placement !== 'here';
+      const img = (anns.length || place) && opts && opts.getImage ? opts.getImage(n.firstChild.attrs.src) : null;
+      if (img && img.bytes) figs.push({ h: hashBytes(img.bytes), ...(anns.length ? { a: anns } : {}), ...(place ? { p: n.attrs.placement, pos: n.attrs.pos, side: n.attrs.side } : {}) });
+      return false;
+    });
+    if (figs.length) props.push(...chunks('DTUSW_FIGURES', JSON.stringify(figs)));
     if (w.zoteroUsed) {
       const pref = '<data data-version="3" zotero-version="7.0"><session id="' + Math.random().toString(36).slice(2, 10) + '"/><style id="' + x(styleId(styleOf(doc).cite, doc)) + '" locale="' + styleOf(doc).lang + '" hasBibliography="1" bibliographyStyleHasBeenSet="1"/><prefs><pref name="fieldType" value="Field"/></prefs></data>';
       props.push(...chunks('ZOTERO_PREF', pref));
@@ -820,7 +851,7 @@ export async function docToDocx(doc, opts) {
     { id: 'rIdFooter', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer', target: 'footer1.xml' },
     ...extraRels, ...w.rels];
   zip.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    + rels.map(r => '<Relationship Id="' + r.id + '" Type="' + r.type + '" Target="' + r.target + '"/>').join('') + '</Relationships>');
+    + rels.map(r => '<Relationship Id="' + r.id + '" Type="' + r.type + '" Target="' + x(r.target) + '"' + (r.external ? ' TargetMode="External"' : '') + '/>').join('') + '</Relationships>');
   zip.file('word/document.xml', documentXml);
   zip.file('word/styles.xml', stylesXml(styleOf(doc)));
   zip.file('word/numbering.xml', numberingXml(w.lists, styleOf(doc), doc.attrs.part === 'si'));

@@ -46,12 +46,12 @@ function expand(spec, through) {
     positions, so what is found here is at the same place in the real document. */
 export function withoutColour(doc) {
   const M = doc.type.schema.marks;
-  if (!M.highlight || !M.color) return doc;
+  const types = [M.highlight, M.color, M.link].filter(Boolean);
   let has = false;
-  doc.descendants((n) => { if (!has && n.marks.some(m => m.type === M.highlight || m.type === M.color)) has = true; return !has; });
+  doc.descendants((n) => { if (!has && n.marks.some(m => types.includes(m.type))) has = true; return !has; });
   if (!has) return doc;
   const tr = new Transform(doc);
-  tr.removeMark(0, doc.content.size, M.highlight).removeMark(0, doc.content.size, M.color);
+  for (const t of types) tr.removeMark(0, doc.content.size, t);
   return tr.doc;
 }
 

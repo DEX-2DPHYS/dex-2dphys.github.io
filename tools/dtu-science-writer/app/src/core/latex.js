@@ -10,7 +10,7 @@
 import { TableMap } from 'prosemirror-tables';
 import { normalizeLatex } from './mathconv.js';
 import { computeNumbers, numberOnly, refText, firstSentence, nextContext } from './numbering.js';
-import { highlightHex } from './schema.js';
+import { highlightHex, safeHref } from './schema.js';
 import { hasSupplement, splitParts } from './parts.js';
 import { finalDoc } from './track.js';
 import { styleOf } from './style.js';
@@ -64,6 +64,8 @@ function inline(node, ctx) {
     if (hl && c.type.name === 'text' && piece.trim()) { piece = '\\hlc{' + highlightHex(hl.attrs.color) + '}{' + piece + '}'; ctx.usesHighlight = true; }
     if (col && /^[0-9A-F]{6}$/i.test(col.attrs.color)) { piece = '\\textcolor[HTML]{' + col.attrs.color.toUpperCase() + '}{' + piece + '}'; ctx.usesColor = true; }
     for (const m of [...MARK_ORDER].reverse()) if (c.marks.some(k => k.type.name === m)) piece = '\\' + MARK_CMD[m] + '{' + piece + '}';
+    const lk = c.marks.find(k => k.type.name === 'link');
+    if (lk && safeHref(lk.attrs.href) && c.type.name === 'text') piece = '\\href{' + lk.attrs.href.trim().replace(/^doi:/i, 'https://doi.org/').replace(/[\\#%{}]/g, (ch) => '\\' + ch) + '}{' + piece + '}';
     out += piece;
     prevText = nextContext(prevText, c);
   });
@@ -324,7 +326,7 @@ export function docToLatex(doc, opts = {}) {
     // amsmath before newtxmath; newtxmath has the AMS symbols itself (amssymb with it is an error)
     '\\usepackage{amsmath}',
     style.font === 'arial' ? '\\usepackage{amssymb}\n\\usepackage[scaled]{helvet}\n\\renewcommand{\\familydefault}{\\sfdefault}' : '\\usepackage{newtxtext,newtxmath}',
-    '\\usepackage[margin=2.5cm]{geometry}',
+    '\\usepackage[top=' + style.margin.top + 'cm,bottom=' + style.margin.bottom + 'cm,left=' + style.margin.left + 'cm,right=' + style.margin.right + 'cm]{geometry}',
     '\\usepackage{graphicx}', '\\usepackage{booktabs,multirow}', '\\usepackage{wrapfig}',
     '\\usepackage{textcomp}', '\\usepackage{authblk}',
     '\\usepackage[labelsep=period,labelfont=bf,font=small]{caption}',        // "Fig. 1." in bold, as in the app
@@ -333,7 +335,7 @@ export function docToLatex(doc, opts = {}) {
     ...(ctx.usesHighlight ? ['\\usepackage{soul}', '\\newcommand{\\hlc}[2]{{\\definecolor{dswhl}{HTML}{#1}\\sethlcolor{dswhl}\\hl{#2}}}'] : []),
     '\\usepackage[hidelinks]{hyperref}',
     '\\renewcommand{\\figurename}{' + style.figLabel + '}',
-    ...(style.spacing > 1 ? ['\\usepackage{setspace}', style.spacing >= 2 ? '\\doublespacing' : '\\onehalfspacing'] : []),
+    ...(style.spacing > 1 ? ['\\usepackage{setspace}', style.spacing >= 2 ? '\\doublespacing' : style.spacing === 1.5 ? '\\onehalfspacing' : '\\setstretch{' + style.spacing + '}'] : []),
     ...(style.lineNumbers ? ['\\usepackage{lineno}', '\\linenumbers'] : []),
     '\\setcounter{secnumdepth}{4}',
     ...(doc.attrs.part === 'si' ? SI_NUMBERING(style) : sectionNumbering(style)),
