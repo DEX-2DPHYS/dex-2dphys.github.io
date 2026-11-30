@@ -459,6 +459,15 @@ compare per-document fingerprints (same discipline as DTU Planner).
   template takes the call's `format`: spacing read from its wording (`venues.js formatSpacing`: "1.5 (main text); …"
   → 1.5, "single (minimum)" → 1), margins from `margins_cm` (a number or per side). Before this the template applied
   only the font size, so DFF opened single-spaced and every funder at 2.5 cm margins.
+- **Keeping venues current (0.9.6, 2026-11-30)**: `venues.js venueAge` marks a venue's rules stale after 12 months
+  (funder: a new call comes every year) or 24 (journal); shown in the New dialog, the status bar and the details panel.
+  A cloud routine ("DTU Science Writer: funder template check", 1 Feb/May/Aug/Nov, journals in February) reads the
+  current calls, and when something changed pushes a branch `dtusw-venue-check-YYYY-MM` of the DEX repo with
+  `tools/dtu-science-writer/venue-checks/YYYY-MM/REPORT.md` + `changes.json` (complete corrected entries) and leaves a
+  Gmail draft. It never touches main or the app: a person reads the report, copies the entries into
+  `tools/venue-sources/*.json`, runs `node tools/make-venues.js tools/venue-sources/*.json`, tests and releases.
+  ERC Synergy Grant added (from the 2026 SyG templates; CV/Track Record is 4 pages per PI, so the B1 skeleton has one
+  CV section per PI, two to start with).
 - **Journal styles (step 7)**: Format → Journal style… (also from the Style dialog). `core/journalstyles.js` lists
   ~40 journals in the user's fields by publisher family (APS, AIP, Nature, Science, ACS, IOP, Wiley, Elsevier, RSC,
   PNAS, IEEE); one choice sets heading numbering, figure label, spacing, line numbers and the reference style in one

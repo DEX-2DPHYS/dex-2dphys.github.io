@@ -82868,7 +82868,15 @@ Waals I Si Ge GaAs`.split(/\s+/));
         "https://www.eubuero.de/files/ERC_COG_2026_B2_final.rtf",
         "https://www.eubuero.de/files/ERC_ADG_2026_B1_final.rtf",
         "https://www.eubuero.de/files/ERC_ADG_2026_B2_final.rtf",
-        "https://erc.europa.eu/news-events/news/changes-2026-and-2027-work-programmes"
+        "https://erc.europa.eu/news-events/news/changes-2026-and-2027-work-programmes",
+        "https://www.eubuero.de/en/ncp-erc-applications-2429.html",
+        "https://www.eubuero.de/files/ERC_SyG_2026_Part%20B1.rtf",
+        "https://www.eubuero.de/files/ERC_SyG_2026_Part%20B2.rtf",
+        "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/guidance/information-for-applicants_he-erc-syg_en.pdf",
+        "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/wp-call/2027/wp_horizon-erc-2027_en.pdf",
+        "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/temp-form/af/af_he-erc-syg_en.pdf",
+        "https://erc.europa.eu/apply-grant/synergy-grant",
+        "https://en-research.huji.ac.il/node/3071781"
       ],
       verifiedWith: [],
       format: {
@@ -82883,7 +82891,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
           right: 2
         }
       },
-      uncertain: "Templates read from the German NCP mirror (eubuero.de) because erc.europa.eu serves them only inside the submission system; the official Information for Applicants 2027 PDF could not be fetched (404 on mirrors). CoG 2027 B1/B2 templates were not found online; CoG uses the 2026 templates, which match StG 2027. AdG figures are from the 2026 call. ERC states no overall B1 page total beyond the 5 + 4 page parts.",
+      uncertain: "Templates read from the German NCP mirror (eubuero.de) because erc.europa.eu serves them only inside the submission system; the official Information for Applicants 2027 PDF could not be fetched (404 on mirrors). CoG 2027 B1/B2 templates were not found online; CoG uses the 2026 templates, which match StG 2027. AdG figures are from the 2026 call. ERC states no overall B1 page total beyond the 5 + 4 page parts. Synergy Grant (added 2026-11-30): Built from the ERC-2026-SyG templates (Part B1/B2 RTF mirrored by eubuero.de, Information for Applicants V5.0 of 10.07.2025). The ERC-2027-SyG call opens only on 17 February 2027 (deadline 11 May 2027, WP 2027 Table 1); its templates and Information for Applicants are not yet published (HUJI lists 'ERC Synergy 2027' template placeholders without files; erc.europa.eu still links the 2026 IfA). The WP 2027 repeats the same page limits (Part I 5, Part II 10, CV/Track Record 4 per PI, Resources may exceed 2 pages), so the structure is expected to carry over, but headings may change. The IfA table gives '2 cm side, 1.5 bottom' and does not name the top margin; the template text says '2.0 cm side and 1.5 cm top and bottom' and the RTF page setup is 2.0/2.0/1.5/1.5 cm on A4, so top 1.5 cm is taken from the template. The abstract is '2000 characters' in the template and Part A form but 'half page' in the IfA. The IfA text on Resources ('is not limited to 2 pages and does not count towards the page limit') is garbled; the WP 2027 says this section may exceed two pages for SyG. Where exactly References sit in B2 (before or after Resources) is not fixed by the template. The 2026 B2 template still says 'in this Section c' (a leftover from the old a/b/c numbering) - the headings used here are the template's own words.",
       types: [
         {
           id: "stg-b1",
@@ -83127,6 +83135,119 @@ Waals I Si Ge GaAs`.split(/\s+/));
             mainScope: "Part II only; references and Funding ID appendix excluded"
           },
           notes: "ERC AdG 2026 B2 template. Step 2 only; no budget table or resources description in B2."
+        },
+        {
+          id: "syg-b1",
+          name: "Synergy Grant - Part B1 (Part I + CV and Track Record of each PI)",
+          abstract: {
+            words: null,
+            chars: 2e3,
+            label: "Proposal summary (identical to the abstract from the online proposal submission forms, section 1)"
+          },
+          sections: [
+            {
+              title: "Part I of the scientific proposal",
+              numbered: false,
+              counts: true,
+              sub: [
+                "Current state of knowledge",
+                "Scientific question and objectives of the project",
+                "Overall approach or research strategy to reach the goals of the project"
+              ],
+              limit: {
+                pages: 5
+              }
+            },
+            {
+              title: "References",
+              counts: false,
+              refs: true
+            },
+            {
+              title: "Curriculum vitae and Track Record: PI 1",
+              counts: true,
+              sub: [
+                "Personal details",
+                "Research achievements (up to ten research outputs)",
+                "Peer recognition",
+                "Additional information: career breaks, unconventional career paths and major life events",
+                "Other contributions to the research community"
+              ],
+              limit: {
+                pages: 4
+              }
+            },
+            {
+              title: "Curriculum vitae and Track Record: PI 2",
+              counts: true,
+              sub: [
+                "Personal details",
+                "Research achievements (up to ten research outputs)",
+                "Peer recognition",
+                "Additional information: career breaks, unconventional career paths and major life events",
+                "Other contributions to the research community"
+              ],
+              limit: {
+                pages: 4
+              }
+            }
+          ],
+          limits: {
+            mainScope: "Part I of the Scientific Proposal max. 5 pages (references excluded). Curriculum vitae and Track Record max. 4 pages PER Principal Investigator (personal details max. 1 page of the 4; up to ten research outputs + selected peer recognition in the other 3). A Synergy group has 2-4 PIs, so B1 holds 2-4 CV/Track Record blocks: 5 + 4 x (number of PIs) pages, i.e. 13-21 pages, plus cover page and abstract. Cover page, summary and references are not counted.",
+            titleChars: 200
+          },
+          notes: "Newest published template: ERC Synergy Grant 2026 (ERC-2026-SyG, deadline 5 Nov 2025). ERC-2027-SyG opens 17 Feb 2027, deadline 11 May 2027; same page limits in WP 2027. Since 2026 the Extended Synopsis and old Section a/b structure are replaced by Part I (idea, state of the art, objectives, overall strategy - no feasibility details) in B1 and Part II (implementation) in B2. B1 is evaluated in Steps 1, 2 and 3; at Step 1 the panel sees ONLY B1 (Part I + CVs/Track Records), so it must be self-contained. Do NOT split B1 or upload parts as separate files - reviewers would not see them. Each page needs a header with the cPI's last name, the acronym and 'Part B1'. Abstract: plain text, English, no formulae, max 2000 characters incl. spaces and line breaks, copied from Part A section 1 (proposal title in Part A max 200 characters). Use a reference style common in the discipline. CV template may be modified; list all authors in published order and mark joint authorships. Step 1 scores A invited / A not invited / B / C; a B or C at Step 1 of an earlier SyG call can make the PIs ineligible for SyG 2027 (WP 2027 section 1.4 resubmission table - check the exact rule). Step 3 = interview of all PIs with the panel in Brussels (~45 min). Delete the grey template guidance text. The template here has two CV/Track Record sections (the minimum group); copy one for a third or fourth PI, each max 4 pages."
+        },
+        {
+          id: "syg-b2",
+          name: "Synergy Grant - Part B2 (Part II + Resources and time commitment)",
+          abstract: null,
+          sections: [
+            {
+              title: "Part II",
+              numbered: false,
+              counts: true,
+              sub: [
+                "Research methodology",
+                "Work plan",
+                "Risk assessment and mitigating measures",
+                "Further necessary background not included in Part I",
+                "Collaborative arrangements enabling the Synergy Grant Group; contribution of each Principal Investigator and their team"
+              ],
+              limit: {
+                pages: 10
+              }
+            },
+            {
+              title: "References",
+              counts: false,
+              refs: true
+            },
+            {
+              title: "Resources and time commitment (including project costs)",
+              counts: false,
+              sub: [
+                "Funding requested per PI, justified per cost category and per beneficiary/affiliated entity",
+                "Time commitment of each PI (at least 30 % to the project)",
+                "Size and nature of the Synergy group, key team members",
+                "Existing resources, equipment, infrastructure",
+                "Additional funding above EUR 10 million (justify)"
+              ]
+            },
+            {
+              title: "Appendix: All ongoing grants and submitted grant applications of each of the PIs (Funding ID)",
+              counts: false,
+              back: true,
+              sub: [
+                "Ongoing grants",
+                "Ongoing/submitted grant applications still in evaluation at the time of this application"
+              ]
+            }
+          ],
+          limits: {
+            mainScope: "Part II max. 10 pages for the whole Synergy group (not per PI), excluding the Resources and time commitment section, the Budget table annex (separate Excel file), References and the Funding ID appendix (one table set per PI)."
+          },
+          notes: "Not evaluated at Step 1; evaluated at Steps 2 and 3 together with B1 and the Budget table annex. Each page needs a header with the cPI's last name, the acronym and 'Part B2'. Part II should explain implementation (methodology, work plan, risks and mitigation, any background missing from Part I) and, for SyG, describe and justify the collaborative arrangements and each PI's contribution. Resources and time commitment is not page-limited for SyG (WP 2027: may exceed two pages) and must match the Excel 'Annex_Budget_table_B2_SyG2026.xlsx' (time commitment, additional-funding justification; whole euros; 25 % flat overhead; budget per PI). Normal maximum EUR 10 million for 72 months plus up to EUR 4 million additional (since 2026 also personnel costs); pro rata for shorter projects. Each PI must commit at least 30 % of working time to the project and at least 50 % in an EU Member State or Associated Country (except a PI hosted outside). Funding ID appendix is mandatory, one table per PI, overlap with the ERC proposal must be described. Host Institution support letter(s) and ethics/security documents are separate PDFs; Part A holds title, abstract, budget summary, ethics and security tables, excluded reviewers (up to four)."
         }
       ]
     },
@@ -84247,6 +84368,17 @@ Waals I Si Ge GaAs`.split(/\s+/));
   var para = () => ({ type: "paragraph" });
   var heading = (level, title2, numbered) => ({ type: "heading", attrs: { level, numbered }, content: txt(title2) });
   var sameTitle = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+  function venueAge(venue, now3 = /* @__PURE__ */ new Date()) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(venue && venue.checked || ""));
+    if (!m) return { checked: "", months: null, stale: false };
+    const months = (now3.getFullYear() - +m[1]) * 12 + (now3.getMonth() + 1 - +m[2]) - (now3.getDate() < +m[3] ? 1 : 0);
+    return { checked: m[0], months, stale: months >= (venue.kind === "funder" ? 12 : 24) };
+  }
+  var ageText = (a) => {
+    if (!a.checked) return "";
+    const d = /* @__PURE__ */ new Date(a.checked + "T12:00:00");
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  };
   function formatSpacing(s) {
     if (s === null || s === void 0) return null;
     const t40 = String(s).trim().toLowerCase();
@@ -84451,7 +84583,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const card2 = (key2, name, desc, del2) => '<button class="tpl' + (key2 === current ? " on" : "") + '" data-key="' + esc5(key2) + '"><b>' + esc5(name) + "</b><span>" + esc5(desc) + "</span>" + (del2 ? '<i class="tpl-del" data-del="' + esc5(name) + '" title="Delete this template">\xD7</i>' : "") + "</button>";
     return new Promise((resolve2) => {
       const render5 = () => {
-        dlg.innerHTML = '<div class="box" role="dialog" aria-labelledby="tpldlg-title"><h3 id="tpldlg-title">New document</h3><div class="tpl-grid">' + TEMPLATES.map((x3) => card2(x3.id, x3.name, x3.desc)).join("") + '</div><div class="tpl-venue" hidden><label><span class="vlab"></span><select class="vname"></select></label><label><span>Type</span><select class="vtype" disabled></select></label></div>' + (mine.length ? '<h4>Your templates</h4><div class="tpl-grid">' + mine.map((m) => card2("user:" + m.name, m.name, "saved " + new Date(m.modified).toLocaleDateString(), true)).join("") + "</div>" : '<p class="hint">File \u2192 Save as template\u2026 keeps any document as a template of your own.</p>') + '<div class="buttons"><span class="grow"></span><button data-r="cancel">Cancel</button><button data-r="ok" class="primary">Create</button></div></div>';
+        dlg.innerHTML = '<div class="box" role="dialog" aria-labelledby="tpldlg-title"><h3 id="tpldlg-title">New document</h3><div class="tpl-grid">' + TEMPLATES.map((x3) => card2(x3.id, x3.name, x3.desc)).join("") + '</div><div class="tpl-venue" hidden><label><span class="vlab"></span><select class="vname"></select></label><label><span>Type</span><select class="vtype" disabled></select></label><span class="vage" hidden></span></div>' + (mine.length ? '<h4>Your templates</h4><div class="tpl-grid">' + mine.map((m) => card2("user:" + m.name, m.name, "saved " + new Date(m.modified).toLocaleDateString(), true)).join("") + "</div>" : '<p class="hint">File \u2192 Save as template\u2026 keeps any document as a template of your own.</p>') + '<div class="buttons"><span class="grow"></span><button data-r="cancel">Cancel</button><button data-r="ok" class="primary">Create</button></div></div>';
         const on4 = dlg.querySelector(".tpl.on");
         if (on4) on4.focus();
         showVenue();
@@ -84480,6 +84612,12 @@ Waals I Si Ge GaAs`.split(/\s+/));
         const sel = dlg.querySelector(".vtype"), v = pickedVenue();
         sel.innerHTML = v ? v.types.map((t40) => '<option value="' + esc5(t40.id) + '"' + (t40.id === want ? " selected" : "") + ">" + esc5(t40.name) + "</option>").join("") : "";
         sel.disabled = !v || v.types.length < 2;
+        const age = dlg.querySelector(".vage"), a = v ? venueAge(v) : null;
+        age.hidden = !(a && a.checked);
+        if (a && a.checked) {
+          age.classList.toggle("stale", a.stale);
+          age.textContent = (v.kind === "funder" ? "Rules from the call text, checked " : "Rules from the author guide, checked ") + ageText(a) + (a.stale ? v.kind === "funder" ? " \u2014 over a year ago: a newer call may have changed them. Check its current text." : " \u2014 over two years ago: check the current guide." : ".");
+        }
       };
       dlg.oninput = dlg.onchange = (e) => {
         if (e.target.classList && e.target.classList.contains("vname")) fillTypes(null);
@@ -85180,8 +85318,9 @@ Waals I Si Ge GaAs`.split(/\s+/));
     el4.hidden = false;
     const worst = last.rows.some((r2) => r2.state === "over") ? "over" : last.rows.some((r2) => r2.state === "near") ? "near" : "ok";
     el4.className = "lim-" + worst;
-    el4.title = "Limits of " + last.venue.name + " \xB7 " + last.type.name + " \u2014 click for details";
-    el4.innerHTML = "<b>" + esc6(last.venue.short || last.venue.name) + "</b>" + last.rows.map((r2) => ' \xB7 <span class="lim-' + r2.state + '">' + esc6(short2(r2.label)) + " " + num(r2.value) + "/" + num(r2.max) + "</span>").join("");
+    const age = venueAge(last.venue);
+    el4.title = "Limits of " + last.venue.name + " \xB7 " + last.type.name + (age.stale ? " \u2014 rules checked " + ageText(age) + ", a newer " + (last.venue.kind === "funder" ? "call" : "guide") + " may differ" : "") + " \u2014 click for details";
+    el4.innerHTML = "<b>" + esc6(last.venue.short || last.venue.name) + "</b>" + (age.stale ? ' <span class="lim-stale">(rules of ' + esc6(ageText(age).replace(/^\d+ /, "")) + ")</span>" : "") + last.rows.map((r2) => ' \xB7 <span class="lim-' + r2.state + '">' + esc6(short2(r2.label)) + " " + num(r2.value) + "/" + num(r2.max) + "</span>").join("");
     const p2 = $("#limpanel");
     if (p2 && !p2.hidden) renderPanel(p2);
   }
@@ -85192,7 +85331,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   function renderPanel(p2) {
     const { venue, type, rows } = last;
     const types = venue.types.length > 1 ? '<select class="lim-type">' + venue.types.map((t40) => '<option value="' + esc6(t40.id) + '"' + (t40.id === type.id ? " selected" : "") + ">" + esc6(t40.name) + "</option>").join("") + "</select>" : esc6(type.name);
-    p2.innerHTML = '<div class="lim-head"><b>' + esc6(venue.name) + "</b> \xB7 " + types + '<span class="grow"></span><button class="lim-x" title="Close">\xD7</button></div>' + (rows.length ? "<table>" + rows.map((r2) => '<tr class="lim-' + r2.state + '"><td>' + esc6(r2.label) + '</td><td class="n">' + num(r2.value) + "</td><td>of " + num(r2.max) + (r2.unit ? " " + esc6(r2.unit) : "") + "</td></tr>").join("") + "</table>" : '<p class="muted">The guide states no limits this program can count for this type.</p>') + (type.limits && type.limits.mainScope ? '<p class="small">Main text: ' + esc6(type.limits.mainScope) + "</p>" : "") + (type.notes ? '<p class="small">' + esc6(type.notes) + "</p>" : "") + (rows.some((r2) => r2.unit === "pages") ? "" : type.limits && type.limits.pages || (type.sections || []).some((s) => s.limit && s.limit.pages) ? '<p class="small muted">Page counts appear once the page preview has run.</p>' : "") + '<p class="small muted">From the ' + (venue.kind === "funder" ? "call text" : "author guide") + ", checked " + esc6(venue.checked || "?") + (venue.sources && venue.sources[0] ? ': <span class="lim-src">' + esc6(venue.sources[0]) + "</span>" : "") + '. Guides change \u2014 check the current one before you submit.</p><div class="lim-foot"><button class="lim-stop">Stop checking</button></div>';
+    p2.innerHTML = '<div class="lim-head"><b>' + esc6(venue.name) + "</b> \xB7 " + types + '<span class="grow"></span><button class="lim-x" title="Close">\xD7</button></div>' + (rows.length ? "<table>" + rows.map((r2) => '<tr class="lim-' + r2.state + '"><td>' + esc6(r2.label) + '</td><td class="n">' + num(r2.value) + "</td><td>of " + num(r2.max) + (r2.unit ? " " + esc6(r2.unit) : "") + "</td></tr>").join("") + "</table>" : '<p class="muted">The guide states no limits this program can count for this type.</p>') + (type.limits && type.limits.mainScope ? '<p class="small">Main text: ' + esc6(type.limits.mainScope) + "</p>" : "") + (type.notes ? '<p class="small">' + esc6(type.notes) + "</p>" : "") + (rows.some((r2) => r2.unit === "pages") ? "" : type.limits && type.limits.pages || (type.sections || []).some((s) => s.limit && s.limit.pages) ? '<p class="small muted">Page counts appear once the page preview has run.</p>' : "") + (venueAge(venue).stale ? '<p class="small stale">These rules were checked ' + esc6(ageText(venueAge(venue))) + (venue.kind === "funder" ? ", before the latest call. Check the current call text: limits, sections and format may have changed." : ". Check the journal\u2019s current guide.") + "</p>" : "") + '<p class="small muted">From the ' + (venue.kind === "funder" ? "call text" : "author guide") + ", checked " + esc6(venue.checked || "?") + (venue.sources && venue.sources[0] ? ': <span class="lim-src">' + esc6(venue.sources[0]) + "</span>" : "") + '. Guides change \u2014 check the current one before you submit.</p><div class="lim-foot"><button class="lim-stop">Stop checking</button></div>';
   }
   function setVenue(key2) {
     const st2 = JSON.parse(JSON.stringify(styleOf(app.view.state.doc)));

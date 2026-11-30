@@ -2,7 +2,7 @@
    4 870/5 000 …", amber near a limit and red over it. A click opens the details: every limit, the article type (to
    change), the journal's notes, where the numbers come from and when they were checked, and "Stop checking".
    Pages come from the preview (doc/preview.js calls setPageInfo). */
-import { checkLimits, venueOf } from '../../core/venues.js';
+import { checkLimits, venueOf, venueAge, ageText } from '../../core/venues.js';
 import { styleOf, resolveStyle } from '../../core/style.js';
 import { app, $, onChange, onLoad } from '../context.js';
 
@@ -28,8 +28,9 @@ export function refreshLimits() {
   el.hidden = false;
   const worst = last.rows.some(r => r.state === 'over') ? 'over' : last.rows.some(r => r.state === 'near') ? 'near' : 'ok';
   el.className = 'lim-' + worst;
-  el.title = 'Limits of ' + last.venue.name + ' · ' + last.type.name + ' — click for details';
-  el.innerHTML = '<b>' + esc(last.venue.short || last.venue.name) + '</b>' + last.rows.map(r => ' · <span class="lim-' + r.state + '">' + esc(short(r.label)) + ' ' + num(r.value) + '/' + num(r.max) + '</span>').join('');
+  const age = venueAge(last.venue);
+  el.title = 'Limits of ' + last.venue.name + ' · ' + last.type.name + (age.stale ? ' — rules checked ' + ageText(age) + ', a newer ' + (last.venue.kind === 'funder' ? 'call' : 'guide') + ' may differ' : '') + ' — click for details';
+  el.innerHTML = '<b>' + esc(last.venue.short || last.venue.name) + '</b>' + (age.stale ? ' <span class="lim-stale">(rules of ' + esc(ageText(age).replace(/^\d+ /, '')) + ')</span>' : '') + last.rows.map(r => ' · <span class="lim-' + r.state + '">' + esc(short(r.label)) + ' ' + num(r.value) + '/' + num(r.max) + '</span>').join('');
   const p = $('#limpanel');
   if (p && !p.hidden) renderPanel(p);
 }
@@ -47,6 +48,7 @@ function renderPanel(p) {
     + (type.limits && type.limits.mainScope ? '<p class="small">Main text: ' + esc(type.limits.mainScope) + '</p>' : '')
     + (type.notes ? '<p class="small">' + esc(type.notes) + '</p>' : '')
     + (rows.some(r => r.unit === 'pages') ? '' : (type.limits && type.limits.pages) || (type.sections || []).some(s => s.limit && s.limit.pages) ? '<p class="small muted">Page counts appear once the page preview has run.</p>' : '')
+    + (venueAge(venue).stale ? '<p class="small stale">These rules were checked ' + esc(ageText(venueAge(venue))) + (venue.kind === 'funder' ? ', before the latest call. Check the current call text: limits, sections and format may have changed.' : '. Check the journal’s current guide.') + '</p>' : '')
     + '<p class="small muted">From the ' + (venue.kind === 'funder' ? 'call text' : 'author guide') + ', checked ' + esc(venue.checked || '?') + (venue.sources && venue.sources[0] ? ': <span class="lim-src">' + esc(venue.sources[0]) + '</span>' : '') + '. Guides change — check the current one before you submit.</p>'
     + '<div class="lim-foot"><button class="lim-stop">Stop checking</button></div>';
 }

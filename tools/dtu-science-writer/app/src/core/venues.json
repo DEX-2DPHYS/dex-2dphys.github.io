@@ -4965,7 +4965,15 @@
    "https://www.eubuero.de/files/ERC_COG_2026_B2_final.rtf",
    "https://www.eubuero.de/files/ERC_ADG_2026_B1_final.rtf",
    "https://www.eubuero.de/files/ERC_ADG_2026_B2_final.rtf",
-   "https://erc.europa.eu/news-events/news/changes-2026-and-2027-work-programmes"
+   "https://erc.europa.eu/news-events/news/changes-2026-and-2027-work-programmes",
+   "https://www.eubuero.de/en/ncp-erc-applications-2429.html",
+   "https://www.eubuero.de/files/ERC_SyG_2026_Part%20B1.rtf",
+   "https://www.eubuero.de/files/ERC_SyG_2026_Part%20B2.rtf",
+   "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/guidance/information-for-applicants_he-erc-syg_en.pdf",
+   "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/wp-call/2027/wp_horizon-erc-2027_en.pdf",
+   "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/temp-form/af/af_he-erc-syg_en.pdf",
+   "https://erc.europa.eu/apply-grant/synergy-grant",
+   "https://en-research.huji.ac.il/node/3071781"
   ],
   "verifiedWith": [],
   "format": {
@@ -4980,7 +4988,7 @@
     "right": 2
    }
   },
-  "uncertain": "Templates read from the German NCP mirror (eubuero.de) because erc.europa.eu serves them only inside the submission system; the official Information for Applicants 2027 PDF could not be fetched (404 on mirrors). CoG 2027 B1/B2 templates were not found online; CoG uses the 2026 templates, which match StG 2027. AdG figures are from the 2026 call. ERC states no overall B1 page total beyond the 5 + 4 page parts.",
+  "uncertain": "Templates read from the German NCP mirror (eubuero.de) because erc.europa.eu serves them only inside the submission system; the official Information for Applicants 2027 PDF could not be fetched (404 on mirrors). CoG 2027 B1/B2 templates were not found online; CoG uses the 2026 templates, which match StG 2027. AdG figures are from the 2026 call. ERC states no overall B1 page total beyond the 5 + 4 page parts. Synergy Grant (added 2026-11-30): Built from the ERC-2026-SyG templates (Part B1/B2 RTF mirrored by eubuero.de, Information for Applicants V5.0 of 10.07.2025). The ERC-2027-SyG call opens only on 17 February 2027 (deadline 11 May 2027, WP 2027 Table 1); its templates and Information for Applicants are not yet published (HUJI lists 'ERC Synergy 2027' template placeholders without files; erc.europa.eu still links the 2026 IfA). The WP 2027 repeats the same page limits (Part I 5, Part II 10, CV/Track Record 4 per PI, Resources may exceed 2 pages), so the structure is expected to carry over, but headings may change. The IfA table gives '2 cm side, 1.5 bottom' and does not name the top margin; the template text says '2.0 cm side and 1.5 cm top and bottom' and the RTF page setup is 2.0/2.0/1.5/1.5 cm on A4, so top 1.5 cm is taken from the template. The abstract is '2000 characters' in the template and Part A form but 'half page' in the IfA. The IfA text on Resources ('is not limited to 2 pages and does not count towards the page limit') is garbled; the WP 2027 says this section may exceed two pages for SyG. Where exactly References sit in B2 (before or after Resources) is not fixed by the template. The 2026 B2 template still says 'in this Section c' (a leftover from the old a/b/c numbering) - the headings used here are the template's own words.",
   "types": [
    {
     "id": "stg-b1",
@@ -5224,6 +5232,119 @@
      "mainScope": "Part II only; references and Funding ID appendix excluded"
     },
     "notes": "ERC AdG 2026 B2 template. Step 2 only; no budget table or resources description in B2."
+   },
+   {
+    "id": "syg-b1",
+    "name": "Synergy Grant - Part B1 (Part I + CV and Track Record of each PI)",
+    "abstract": {
+     "words": null,
+     "chars": 2000,
+     "label": "Proposal summary (identical to the abstract from the online proposal submission forms, section 1)"
+    },
+    "sections": [
+     {
+      "title": "Part I of the scientific proposal",
+      "numbered": false,
+      "counts": true,
+      "sub": [
+       "Current state of knowledge",
+       "Scientific question and objectives of the project",
+       "Overall approach or research strategy to reach the goals of the project"
+      ],
+      "limit": {
+       "pages": 5
+      }
+     },
+     {
+      "title": "References",
+      "counts": false,
+      "refs": true
+     },
+     {
+      "title": "Curriculum vitae and Track Record: PI 1",
+      "counts": true,
+      "sub": [
+       "Personal details",
+       "Research achievements (up to ten research outputs)",
+       "Peer recognition",
+       "Additional information: career breaks, unconventional career paths and major life events",
+       "Other contributions to the research community"
+      ],
+      "limit": {
+       "pages": 4
+      }
+     },
+     {
+      "title": "Curriculum vitae and Track Record: PI 2",
+      "counts": true,
+      "sub": [
+       "Personal details",
+       "Research achievements (up to ten research outputs)",
+       "Peer recognition",
+       "Additional information: career breaks, unconventional career paths and major life events",
+       "Other contributions to the research community"
+      ],
+      "limit": {
+       "pages": 4
+      }
+     }
+    ],
+    "limits": {
+     "mainScope": "Part I of the Scientific Proposal max. 5 pages (references excluded). Curriculum vitae and Track Record max. 4 pages PER Principal Investigator (personal details max. 1 page of the 4; up to ten research outputs + selected peer recognition in the other 3). A Synergy group has 2-4 PIs, so B1 holds 2-4 CV/Track Record blocks: 5 + 4 x (number of PIs) pages, i.e. 13-21 pages, plus cover page and abstract. Cover page, summary and references are not counted.",
+     "titleChars": 200
+    },
+    "notes": "Newest published template: ERC Synergy Grant 2026 (ERC-2026-SyG, deadline 5 Nov 2025). ERC-2027-SyG opens 17 Feb 2027, deadline 11 May 2027; same page limits in WP 2027. Since 2026 the Extended Synopsis and old Section a/b structure are replaced by Part I (idea, state of the art, objectives, overall strategy - no feasibility details) in B1 and Part II (implementation) in B2. B1 is evaluated in Steps 1, 2 and 3; at Step 1 the panel sees ONLY B1 (Part I + CVs/Track Records), so it must be self-contained. Do NOT split B1 or upload parts as separate files - reviewers would not see them. Each page needs a header with the cPI's last name, the acronym and 'Part B1'. Abstract: plain text, English, no formulae, max 2000 characters incl. spaces and line breaks, copied from Part A section 1 (proposal title in Part A max 200 characters). Use a reference style common in the discipline. CV template may be modified; list all authors in published order and mark joint authorships. Step 1 scores A invited / A not invited / B / C; a B or C at Step 1 of an earlier SyG call can make the PIs ineligible for SyG 2027 (WP 2027 section 1.4 resubmission table - check the exact rule). Step 3 = interview of all PIs with the panel in Brussels (~45 min). Delete the grey template guidance text. The template here has two CV/Track Record sections (the minimum group); copy one for a third or fourth PI, each max 4 pages."
+   },
+   {
+    "id": "syg-b2",
+    "name": "Synergy Grant - Part B2 (Part II + Resources and time commitment)",
+    "abstract": null,
+    "sections": [
+     {
+      "title": "Part II",
+      "numbered": false,
+      "counts": true,
+      "sub": [
+       "Research methodology",
+       "Work plan",
+       "Risk assessment and mitigating measures",
+       "Further necessary background not included in Part I",
+       "Collaborative arrangements enabling the Synergy Grant Group; contribution of each Principal Investigator and their team"
+      ],
+      "limit": {
+       "pages": 10
+      }
+     },
+     {
+      "title": "References",
+      "counts": false,
+      "refs": true
+     },
+     {
+      "title": "Resources and time commitment (including project costs)",
+      "counts": false,
+      "sub": [
+       "Funding requested per PI, justified per cost category and per beneficiary/affiliated entity",
+       "Time commitment of each PI (at least 30 % to the project)",
+       "Size and nature of the Synergy group, key team members",
+       "Existing resources, equipment, infrastructure",
+       "Additional funding above EUR 10 million (justify)"
+      ]
+     },
+     {
+      "title": "Appendix: All ongoing grants and submitted grant applications of each of the PIs (Funding ID)",
+      "counts": false,
+      "back": true,
+      "sub": [
+       "Ongoing grants",
+       "Ongoing/submitted grant applications still in evaluation at the time of this application"
+      ]
+     }
+    ],
+    "limits": {
+     "mainScope": "Part II max. 10 pages for the whole Synergy group (not per PI), excluding the Resources and time commitment section, the Budget table annex (separate Excel file), References and the Funding ID appendix (one table set per PI)."
+    },
+    "notes": "Not evaluated at Step 1; evaluated at Steps 2 and 3 together with B1 and the Budget table annex. Each page needs a header with the cPI's last name, the acronym and 'Part B2'. Part II should explain implementation (methodology, work plan, risks and mitigation, any background missing from Part I) and, for SyG, describe and justify the collaborative arrangements and each PI's contribution. Resources and time commitment is not page-limited for SyG (WP 2027: may exceed two pages) and must match the Excel 'Annex_Budget_table_B2_SyG2026.xlsx' (time commitment, additional-funding justification; whole euros; 25 % flat overhead; budget per PI). Normal maximum EUR 10 million for 72 months plus up to EUR 4 million additional (since 2026 also personnel costs); pro rata for shorter projects. Each PI must commit at least 30 % of working time to the project and at least 50 % in an EU Member State or Associated Country (except a PI hosted outside). Funding ID appendix is mandatory, one table per PI, overlap with the ERC proposal must be described. Host Institution support letter(s) and ethics/security documents are separate PDFs; Part A holds title, abstract, budget summary, ethics and security tables, excluded reviewers (up to four)."
    }
   ]
  },
