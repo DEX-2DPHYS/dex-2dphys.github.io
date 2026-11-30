@@ -4,7 +4,7 @@
 import { TEMPLATES, DEFAULT_TEMPLATE } from '../../core/templates.js';
 import { packDocument } from '../../core/fileformat.js';
 import { app, api, baseName, toast } from '../context.js';
-import { JOURNAL_VENUES, FUNDER_VENUES, venueOf } from '../../core/venues.js';
+import { JOURNAL_VENUES, FUNDER_VENUES, venueOf, venueAge, ageText } from '../../core/venues.js';
 
 /* Article and Proposal can start from a journal's or a funder's own skeleton and limits (core/venues.js). */
 const VENUE_LISTS = { article: { label: 'Journal', list: JOURNAL_VENUES, any: 'Any journal' }, proposal: { label: 'Funder', list: FUNDER_VENUES, any: 'Any funder' } };
@@ -32,7 +32,7 @@ export async function chooseTemplate() {
     const render = () => {
       dlg.innerHTML = '<div class="box" role="dialog" aria-labelledby="tpldlg-title"><h3 id="tpldlg-title">New document</h3>'
         + '<div class="tpl-grid">' + TEMPLATES.map(x => card(x.id, x.name, x.desc)).join('') + '</div>'
-        + '<div class="tpl-venue" hidden><label><span class="vlab"></span><select class="vname"></select></label><label><span>Type</span><select class="vtype" disabled></select></label></div>'
+        + '<div class="tpl-venue" hidden><label><span class="vlab"></span><select class="vname"></select></label><label><span>Type</span><select class="vtype" disabled></select></label><span class="vage" hidden></span></div>'
         + (mine.length ? '<h4>Your templates</h4><div class="tpl-grid">' + mine.map(m => card('user:' + m.name, m.name, 'saved ' + new Date(m.modified).toLocaleDateString(), true)).join('') + '</div>'
           : '<p class="hint">File → Save as template… keeps any document as a template of your own.</p>')
         + '<div class="buttons"><span class="grow"></span><button data-r="cancel">Cancel</button><button data-r="ok" class="primary">Create</button></div></div>';
@@ -67,6 +67,13 @@ export async function chooseTemplate() {
       const sel = dlg.querySelector('.vtype'), v = pickedVenue();
       sel.innerHTML = v ? v.types.map(t => '<option value="' + esc(t.id) + '"' + (t.id === want ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') : '';
       sel.disabled = !v || v.types.length < 2;
+      const age = dlg.querySelector('.vage'), a = v ? venueAge(v) : null;
+      age.hidden = !(a && a.checked);
+      if (a && a.checked) {
+        age.classList.toggle('stale', a.stale);
+        age.textContent = (v.kind === 'funder' ? 'Rules from the call text, checked ' : 'Rules from the author guide, checked ') + ageText(a)
+          + (a.stale ? (v.kind === 'funder' ? ' — over a year ago: a newer call may have changed them. Check its current text.' : ' — over two years ago: check the current guide.') : '.');
+      }
     };
     dlg.oninput = dlg.onchange = (e) => { if (e.target.classList && e.target.classList.contains('vname')) fillTypes(null); };
     const done = (key) => {

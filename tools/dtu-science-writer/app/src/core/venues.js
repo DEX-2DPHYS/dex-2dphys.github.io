@@ -33,6 +33,20 @@ const para = () => ({ type: 'paragraph' });
 const heading = (level, title, numbered) => ({ type: 'heading', attrs: { level, numbered }, content: txt(title) });
 const sameTitle = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
+/** How old a venue's rules are: funders publish a new call every year, journals change their guides less often.
+    { checked: 'YYYY-MM-DD', months, stale } — stale after 12 months for a funder, 24 for a journal. */
+export function venueAge(venue, now = new Date()) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((venue && venue.checked) || ''));
+  if (!m) return { checked: '', months: null, stale: false };
+  const months = (now.getFullYear() - +m[1]) * 12 + (now.getMonth() + 1 - +m[2]) - (now.getDate() < +m[3] ? 1 : 0);
+  return { checked: m[0], months, stale: months >= (venue.kind === 'funder' ? 12 : 24) };
+}
+export const ageText = (a) => {
+  if (!a.checked) return '';
+  const d = new Date(a.checked + 'T12:00:00');
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
 /** Line spacing from a call's wording: "1.5 (main text); …" → 1.5, "single (minimum)" → 1, "1.15" → 1.15. */
 export function formatSpacing(s) {
   if (s === null || s === undefined) return null;
