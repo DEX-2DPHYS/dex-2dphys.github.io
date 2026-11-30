@@ -29,7 +29,7 @@
     return `<div class="mcard ${id === S.sel ? 'sel' : ''} ${S.search && S.hits.includes(id) ? 'hit' : ''}" data-id="${id}" style="--c:${color}">
       <div class="mt">${E(OTT.title(n))}</div>
       <div class="mp">${E(path.slice(-2).join(' › '))}</div>
-      <div class="mf"><span class="stg" data-wheel="1" title="${M.STAGES[n.stage]} — scroll to change"><span class="segs">${segs}</span></span>${n.attachments.length ? `<span class="obadge" data-attbadge="1">${ICON('clip')}${n.attachments.length > 1 ? n.attachments.length : ''}</span>` : ''}${n.notes && n.notes.trim() ? `<span class="obadge" data-notebadge="1">${ICON('note')}</span>` : ''}${who}${due}</div></div>`;
+      <div class="mf"><span class="stg" data-wheel="1" title="${M.STAGES[n.stage]} — scroll to change"><span class="segs">${segs}</span></span>${n.attachments.length ? `<span class="obadge" data-attbadge="1">${ICON(ATT_ICON(n.attachments))}${n.attachments.length > 1 ? n.attachments.length : ''}</span>` : ''}${n.notes && n.notes.trim() ? `<span class="obadge" data-notebadge="1">${ICON('note')}</span>` : ''}${who}${due}</div></div>`;
   }
 
   function render() {

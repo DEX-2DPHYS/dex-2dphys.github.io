@@ -27,24 +27,31 @@ entry and morning task with DTU Planner ones. An existing `One Todo Tree Data` f
 ## Data
 `editions/*.json` (one per edition) · `people.json` · `settings.json` · `journal/` (every save,
 ≤1 per 2 min, last 300) · `snapshots/` (one per day, forever) · `files/` (copied attachments) ·
-`phone/DTU Planner.pdf` · `calendar/` · `templates/` · `locks/`. A mirror of every save is kept in
+`phone/DTU Planner.pdf` · `calendar/` (incl. `DTU Planner.ics`, the calendar file for Outlook/iPhone) · `templates/` · `locks/`.
+The phone app's folder is `DropboxAppsDTU Planner` (`tree/` = copy for the phone, `requests/` = from the phone). A mirror of every save is kept in
 `%APPDATA%\DTU Planner\mirror` (outside the synced folder). App settings: `%APPDATA%\DTU Planner\config.json`.
 A new data folder starts with the categories Topic 1–4 + People; rename them via right-click › Edit category…
 
 ## Code
 - `main/` — Electron main: `main.js` (window, tray, hotkey, IPC, notifications, autostart, morning
   task, self-update, one-time move from One Todo Tree), `store.js` (atomic writes, conflict detection,
-  journal/snapshots/mirror, recovery, locks, attachments), `phone.js` (PDF), `preload.js`, `testdriver.js` (test mode).
+  journal/snapshots/mirror, recovery, locks, attachments), `phone.js` (PDF), `ics.js` (calendar file), `phonesync.js` (tree copy for the phone app, requests from it),
+  `preload.js`, `testdriver.js` (test mode).
+- `phone/` — the phone app (web page on DEX: tools/dtu-planner/phone/). Local test: `node tools/phone-dev-server.js <folder>`,
+  open http://127.0.0.1:18790/?dev=1. Icons: `electron tools/make-phone-icons.js`. Publish the page alone:
+  `toolspublish-dex.ps1 <dex worktree> -PhoneOnly` (no desktop release needed).
 - `shared/model.js` — pure model: derived progress/urgency/inheritance, editions, People branch rules,
   Danish holidays, DTU periods.
 - `renderer/` — `app.js` (state, undo, saving, commands, clipboard, keys), `map.js` (centre + left
   tree, spotlight), `outline.js` (outline + side panel), `matrix.js`, `calendar.js`, `inspector.js`,
-  `dialogs.js`, `boot.js`, `styles.css`.
+  `dialogs.js`, `phone.js` (review of requests from the phone), `boot.js`, `styles.css`.
 
 ## Test mode
 `electron.exe "<this folder>" --test --data <dir> --userdata <dir> --script <file.js> --out <log>`
 runs a script `module.exports = async (t) => {...}` with `t.exec(js)`, `t.shot(png)`, `t.key()`,
 `t.type()`, `t.wheel()`, `t.clip()`. The window opens off-screen; nothing touches the real data.
+Add `--phone-dir <dir>` to test the phone link against a stand-in for Dropbox › Apps › DTU Planner (without it,
+test mode never touches a phone folder).
 Self-update test: add `--update-url http://127.0.0.1:<port>/latest.json` as the LAST argument (Electron
 refuses switches after a URL) to an installed copy; it then checks at once and, in test mode, installs
 without restarting.
@@ -52,6 +59,8 @@ without restarting.
 ## Build and release
 - Local: `powershell -File tools\build-exe.ps1` (electron-builder in `%LOCALAPPDATA%\one-todo-tree-build`,
   outside Dropbox) → `dist\DTUPlanner-<version>-setup.exe` and `-portable.exe`.
+- Changes waiting for a release are listed in `NEXT-RELEASE.md`; small changes are collected there and released
+  together.
 - Release: copy this folder to `tools/dtu-planner/app/` in the DEX repository
   (`tools\publish-dex.ps1 <dex checkout>`), bump `version` in package.json, commit, and push a tag
   `dtu-planner-v<version>`. The workflow `dtu-planner-release.yml` builds on GitHub, publishes the

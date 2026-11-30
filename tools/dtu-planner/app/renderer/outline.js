@@ -58,7 +58,7 @@
     else if (kind === 'category') lead = `<span class="ocat" style="background:${color}"></span>`;
     else if (kind !== 'group') lead = miniRing(d, n, color);
     const icons = [];
-    if (n.attachments.length) icons.push(`<span class="obadge" data-attbadge="1" title="Attachments — hover or click">${ICON('clip')}${n.attachments.length > 1 ? n.attachments.length : ''}</span>`);
+    if (n.attachments.length) icons.push(`<span class="obadge" data-attbadge="1" title="Attachments — hover or click">${ICON(ATT_ICON(n.attachments))}${n.attachments.length > 1 ? n.attachments.length : ''}</span>`);
     if (n.notes && n.notes.trim()) icons.push(`<span class="obadge" data-notebadge="1">${ICON('note')}</span>`);
     if (n.timeline && n.timeline.length && d.tl) icons.push(`<span class="obadge tlb ${d.tl.late && !d.done ? 'late' : d.tl.next && d.tl.next.days <= M.FINAL_DAYS && !d.done ? 'soon' : ''}" data-tlbadge="1" title="Timeline — hover or click">${ICON('steps')}${d.tl.done}/${d.tl.n}</span>`);
     if (OTT.hasRel(id)) icons.push(ICON('link'));

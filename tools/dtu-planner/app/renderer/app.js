@@ -11,7 +11,7 @@ const S = OTT.S = {
   boot: null, settings: null, people: { people: {} }, editions: [], ed: null, der: null,
   view: 'map', sel: null, focus: 'root', clip: null, undo: [], redo: [],
   dirtyEd: false, dirtyPeople: false, saveState: 'saved', savedAt: null,
-  search: '', hits: [], hitIdx: 0, showLinks: true, linkFrom: null, catFilter: null,
+  search: '', hits: [], hitIdx: 0, stFilter: null, showLinks: true, linkFrom: null, catFilter: null,
   inspectorOpen: true, ui: {},
   multi: [], multiAnchor: null, pickTo: null,   // multiple selection (Shift/Ctrl+click) and "Move/Copy to… click target"
 };
@@ -242,13 +242,13 @@ C.reveal = (id) => {
   if (changedAny) { S.dirtyEd = true; S.der = null; scheduleSave(); }
 };
 
-C.addChild = (pid, title) => {
+C.addChild = (pid, title, asKind) => {
   pid = pid || S.sel || 'root';
   const p = S.ed.nodes[pid];
   if (!p) return;
   if (pid === 'root') return OTT.toast('Categories are set in Settings. Select a category and press Tab to add a task.');
   if (p.kind === 'info') return OTT.toast('An information note has no subtasks — add it next to the note instead (Enter).');
-  const kind = M.childKind(S.ed, pid);
+  const kind = asKind || M.childKind(S.ed, pid);
   let newId;
   tx(kind === 'person' ? 'Add person' : kind === 'group' ? 'Add group' : 'Add task', (c) => {
     const par = c.touch(pid);
@@ -365,6 +365,57 @@ C.toTask = (id) => {
   id = id || S.sel;
   if (!C.canMakeTask(id)) return OTT.toast(M.inPeople(S.ed, id) ? 'Groups in People stay groups.' : 'Move the subcategories inside it out first.');
   tx('Make task', (c) => { delete c.touch(id).kind; });
+};
+// ---------- people under people (a group leader's own people: Section › Tim › Kristian) ----------
+/** A task in People, directly under a group or a person, can become a person (and enters the people list). */
+C.canMakePerson = (id) => {
+  const n = S.ed.nodes[id];
+  if (!n || n.kind || !M.inPeople(S.ed, id)) return false;
+  const p = S.ed.nodes[n.parent];
+  return !!p && (p.kind === 'group' || p.kind === 'person');
+};
+/** The tasks directly below a person or a People group that could become persons. */
+C.peopleCandidates = (id) => { const n = S.ed.nodes[id]; return n && (n.kind === 'person' || (n.kind === 'group' && M.inPeople(S.ed, id))) ? n.children.filter(C.canMakePerson) : []; };
+/** Tasks → persons, one undo step. A people-list entry with the same name that has no node in this edition is reused. */
+C.toPerson = (ids) => {
+  ids = (Array.isArray(ids) ? ids : [ids || S.sel]).filter(C.canMakePerson);
+  if (!ids.length) return OTT.toast('Only a task in People, directly under a group or a person, can become a person.');
+  const pids = {};
+  for (const id of ids) {
+    const name = (S.ed.nodes[id].title || '').trim();
+    const ex = name ? OTT.findPersonByName(name) : null;
+    if (ex && !OTT.personNodeId(ex.id) && !Object.values(pids).includes(ex.id)) { pids[id] = ex.id; continue; }
+    const pid = 'p' + M.uid();
+    S.people.people[pid] = { id: pid, name, org: '', email: '', created: M.nowIso() };
+    pids[id] = pid;
+  }
+  OTT.peopleChanged();
+  tx(ids.length === 1 ? 'Make person' : 'Make ' + ids.length + ' people', (c) => { for (const id of ids) { const x = c.touch(id); x.kind = 'person'; x.person = pids[id]; } });
+  OTT.render();
+  OTT.toast(ids.length === 1 ? '“' + OTT.title(S.ed.nodes[ids[0]]) + '” is now a person (in the people list; tasks below stay tasks)' : ids.length + ' people added to the people list (their tasks stay tasks)');
+};
+/** A person directly under another person, with no people of their own below, can become a task again. */
+C.canPersonToTask = (id) => {
+  const n = S.ed.nodes[id];
+  if (!n || n.kind !== 'person' || !M.inPeople(S.ed, id)) return false;
+  const p = S.ed.nodes[n.parent];
+  return !!p && p.kind === 'person' && !n.children.some(c => S.ed.nodes[c] && S.ed.nodes[c].kind === 'person');
+};
+C.personsToTaskCandidates = (id) => { const n = S.ed.nodes[id]; return n && n.kind === 'person' ? n.children.filter(C.canPersonToTask) : []; };
+/** Persons -> tasks, one undo step. The people-list entry stays (people are shared by all editions). */
+C.personToTask = (ids) => {
+  ids = (Array.isArray(ids) ? ids : [ids || S.sel]).filter(C.canPersonToTask);
+  if (!ids.length) return OTT.toast('Only a person directly under another person (with no people of their own) can become a task.');
+  tx(ids.length === 1 ? 'Make task' : 'Make ' + ids.length + ' tasks', (c) => { for (const id of ids) { const x = c.touch(id); delete x.kind; delete x.person; } });
+  OTT.render();
+  OTT.toast(ids.length === 1 ? '“' + OTT.title(S.ed.nodes[ids[0]]) + '” is a task again' : ids.length + ' people are tasks again');
+};
+/** A new person directly under a person (a member of their group). */
+C.addPersonUnder = (pid) => {
+  pid = pid || S.sel;
+  const p = S.ed.nodes[pid];
+  if (!p || p.kind !== 'person') return;
+  return C.addChild(pid, '', 'person');
 };
 /** Add an (empty) subcategory under a category or subcategory, then rename it in place. */
 C.addGroup = (pid) => {
@@ -1017,7 +1068,7 @@ OTT.pop = (() => {
     ensure();
     clearTimeout(hideT);
     cur = { id, kind, pinned: !!pinned, rect: { left: rect.left, top: rect.top, bottom: rect.bottom } };
-    let h = `<div class="ph">${n.kind === 'info' && kind === 'notes' ? '<span class="kinfo">i</span>' : ICON(kind === 'notes' ? 'note' : kind === 'tl' ? 'steps' : 'clip')}<span>${E(OTT.title(n))}</span></div>`;
+    let h = `<div class="ph">${n.kind === 'info' && kind === 'notes' ? '<span class="kinfo">i</span>' : ICON(kind === 'notes' ? 'note' : kind === 'tl' ? 'steps' : ATT_ICON(n.attachments))}<span>${E(OTT.title(n))}</span></div>`;
     if (kind === 'tl') {
       h += `<div class="ptl">${OTT.tlLines(id).map(l => {
         if (l.t === 'today') return `<div class="tlrow today"><span class="tlmk"></span><span class="tld">${E(OTT.fmtDate(l.date))}</span><span class="tlt">today</span></div>`;
@@ -1031,7 +1082,7 @@ OTT.pop = (() => {
       if (n.kind === 'info' && n.attachments.length) h += n.attachments.map(a => `<div class="pa" data-aid="${a.id}"><span class="aic">${ICON(a.kind === 'url' ? 'ext' : a.kind === 'folder' ? 'folder' : 'clip')}</span><span class="pn2" title="${E(a.url || a.dbx || a.copied || a.abs || '')}">${E(a.name)}</span><button class="popen" data-act="open" data-id="${a.id}">Open</button></div>`).join('');
       h += `<div class="pf"><button data-act="edit">${n.kind === 'info' ? 'Edit note' : 'Edit notes'}</button></div>`;
     } else {
-      h += n.attachments.map(a => `<div class="pa" data-aid="${a.id}"><span class="aic">${ICON(a.kind === 'url' ? 'ext' : a.kind === 'folder' ? 'folder' : 'clip')}</span><span class="pn2" title="${E(a.url || a.dbx || a.copied || a.abs || '')}">${E(a.name)}</span><span class="atag">${a.kind === 'url' ? 'link' : a.copied ? 'copied' : 'file'}</span><button class="popen" data-act="open" data-id="${a.id}">Open</button>${a.kind !== 'url' ? `<button class="mini" data-act="reveal" data-id="${a.id}" title="Show in Explorer">${ICON('folder')}</button>` : ''}</div>`).join('');
+      h += n.attachments.map(a => `<div class="pa" data-aid="${a.id}"><span class="aic">${ICON(a.kind === 'url' ? 'ext' : a.kind === 'folder' ? 'folder' : 'clip')}</span><span class="pn2" title="${E(a.url || a.dbx || a.copied || a.abs || '')}">${E(a.name)}</span><span class="atag">${a.kind === 'url' ? 'link' : a.copied ? 'copied' : a.kind === 'folder' ? 'folder' : 'file'}</span><button class="popen" data-act="open" data-id="${a.id}">Open</button>${a.kind !== 'url' ? `<button class="mini" data-act="reveal" data-id="${a.id}" title="Show in Explorer">${ICON('folder')}</button>` : ''}</div>`).join('');
       h += `<div class="pf"><button data-act="add">${ICON('plus')} Add files…</button></div>`;
     }
     el.innerHTML = h;
@@ -1233,12 +1284,12 @@ OTT.startEdit = (id, opts) => {
     e.stopPropagation();
     if (e.key === 'Enter') { e.preventDefault(); finish(true, e.shiftKey ? null : (opts && opts.isNew ? () => C.addSibling(id) : null)); }
     else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
-    else if (e.key === 'Tab') { e.preventDefault(); const v = inp.value.trim(); finish(true, () => { if (v || !(opts && opts.isNew)) C.addChild(id); }); }
+    else if (e.key === 'Tab' || (e.key === 'Insert' && !e.ctrlKey && !e.shiftKey && !e.altKey)) { e.preventDefault(); const v = inp.value.trim(); finish(true, () => { if (v || !(opts && opts.isNew)) C.addChild(id); }); }
   });
   inp.addEventListener('blur', () => finish(true));
 };
 OTT.isEditing = () => !!$('.inplace') || ['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement || {}).tagName) || (document.activeElement && document.activeElement.isContentEditable);
-OTT.focusStage = () => { if (S.lens && OTT.lensHadFocus) { $('#lens').focus({ preventScroll: true }); return; } const v = S.view === 'outline' ? $('#outline') : S.view === 'matrix' ? $('#matrix') : S.view === 'calendar' ? $('#calendar') : $('#mapwrap'); if (v) v.focus({ preventScroll: true }); };
+OTT.focusStage = () => { if (S.lens && OTT.lensHadFocus) { $('#lens').focus({ preventScroll: true }); return; } const v = S.view === 'outline' ? $('#outline') : S.view === 'matrix' ? $('#matrix') : S.view === 'calendar' ? $('#calendar') : S.view === 'notes' ? $('#notes') : $('#mapwrap'); if (v) v.focus({ preventScroll: true }); };
 
 // ---------- render orchestration ----------
 let raf = 0;
@@ -1262,6 +1313,7 @@ function doRender() {
   $('#outline').classList.toggle('on', S.view === 'outline');
   $('#matrix').classList.toggle('on', S.view === 'matrix');
   $('#calendar').classList.toggle('on', S.view === 'calendar');
+  $('#notes').classList.toggle('on', S.view === 'notes');
   if (S.view !== 'calendar' && OTT.views.calendar) OTT.views.calendar.hideCard();
   for (const [name, fn] of [['view', () => OTT.views[S.view] && OTT.views[S.view].render()], ['inspector', () => OTT.inspector && OTT.inspector.render()], ['topbar', OTT.renderTopbar], ['status', OTT.renderStatus]]) {
     try { fn(); } catch (e) { console.error('render ' + name + ': ' + (e.stack || e.message)); }
@@ -1282,6 +1334,7 @@ OTT.saveUiSoon = saveUiSoon;
 
 // ---------- search ----------
 OTT.runSearch = (q) => {
+  S.stFilter = null;
   S.search = q;
   S.hits = [];
   S.hitIdx = 0;
@@ -1329,7 +1382,7 @@ document.addEventListener('keydown', (e) => {
   if (ctrl && k.toLowerCase() === 'f') { e.preventDefault(); $('#search').focus(); $('#search').select(); return; }
   if (ctrl && k.toLowerCase() === 's') { e.preventDefault(); saveNow(); OTT.toast('Saved'); return; }
   if (ctrl && k.toLowerCase() === 'q') { e.preventDefault(); saveNow().then(() => ott.quit()); return; }
-  if (ctrl && ['1', '2', '3', '4', '5'].includes(k)) { e.preventDefault(); OTT.setView(['map', 'tree', 'outline', 'matrix', 'calendar'][+k - 1]); return; }
+  if (ctrl && ['1', '2', '3', '4', '5', '6'].includes(k)) { e.preventDefault(); OTT.setView(['map', 'tree', 'outline', 'matrix', 'calendar', 'notes'][+k - 1]); return; }
   if (OTT.isEditing()) return;
   const id = S.sel;
   if (ctrl && k.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); OTT.undo(); return; }
@@ -1358,6 +1411,7 @@ document.addEventListener('keydown', (e) => {
     C.unfocus(); return;
   }
   if (k === 'Tab') { e.preventDefault(); if (e.shiftKey) C.outdent(id); else C.addChild(id); return; }
+  if (k === 'Insert' && !ctrl && !e.shiftKey && !e.altKey) { e.preventDefault(); C.addChild(id); return; }   // Ins = Tab
   if (k === 'Enter') { e.preventDefault(); C.addSibling(id); return; }
   if (k === 'F2') { e.preventDefault(); OTT.startEdit(id); return; }
   if (k === 'Delete') { e.preventDefault(); if (S.multi.length > 1) C.removeMany(S.multi); else C.remove(id); return; }
@@ -1371,7 +1425,7 @@ document.addEventListener('keydown', (e) => {
   // typing a character starts renaming (replacing the title)
   if (k.length === 1 && !ctrl && !e.altKey && /\S/.test(k)) {
     const n = S.ed.nodes[id];
-    if (n && n.kind !== 'root' && n.kind !== 'category' && S.view !== 'matrix') { e.preventDefault(); OTT.startEdit(id, { initial: k }); }
+    if (n && n.kind !== 'root' && n.kind !== 'category' && S.view !== 'matrix' && S.view !== 'notes') { e.preventDefault(); OTT.startEdit(id, { initial: k }); }
   }
 });
 
@@ -1402,7 +1456,7 @@ OTT.contextMenu = (x, y, id) => {
   const n = S.ed.nodes[id];
   if (!n) return;
   if (n.kind === 'category') { add('Edit category…', '', () => OTT.dialogs.settings({ category: n.cat })); sep(); }
-  if (n.kind !== 'root' && n.kind !== 'info') add('Add subtask', 'Tab', () => C.addChild(id));
+  if (n.kind !== 'root' && n.kind !== 'info') add('Add subtask', 'Tab / Ins', () => C.addChild(id));
   if (n.kind !== 'root' && n.kind !== 'category') add(n.kind === 'info' ? 'Add task below' : 'Add task below', 'Enter', () => C.addSibling(id));
   if (n.kind !== 'root' && !M.inPeople(S.ed, id)) add(n.kind === 'info' ? 'Add information note below' : 'Add information note', '', () => C.addInfo(id));
   sep();
@@ -1411,6 +1465,11 @@ OTT.contextMenu = (x, y, id) => {
   if (C.canMakeInfo(id)) add('Make information note', '', () => C.toInfo(id));
   if (n.kind === 'info') add('Make task', '', () => C.infoToTask(id));
   if (C.canMakeGroup(id)) add('Make subcategory', '', () => C.toGroup(id));
+  if (C.canMakePerson(id)) add('Make person', '', () => C.toPerson(id));
+  if (n.kind === 'person') add('Add person under ' + OTT.title(n), '', () => C.addPersonUnder(id));
+  { const k = C.peopleCandidates(id).length; if (k > 1) add('Make the ' + k + ' tasks below people', '', () => C.toPerson(C.peopleCandidates(id))); }
+  if (C.canPersonToTask(id)) add('Make task (not a person)', '', () => C.personToTask(id));
+  { const k = C.personsToTaskCandidates(id).length; if (k > 1) add('Make the ' + k + ' people below tasks', '', () => C.personToTask(C.personsToTaskCandidates(id))); }
   if (n.kind === 'group' && !M.inPeople(S.ed, id)) add('Make task', '', () => C.toTask(id), !C.canMakeTask(id));
   if (C.canPromote(id)) add('Make main category', '', () => C.promoteToCategory(id));
   if (C.canDemote(id)) add('Move into another category…', '', () => OTT.dialogs.demote(id));

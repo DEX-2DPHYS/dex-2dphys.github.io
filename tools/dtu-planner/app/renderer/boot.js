@@ -4,7 +4,7 @@
   const S = OTT.S, C = OTT.cmd, D = () => OTT.dialogs;
 
   // ---------- top bar ----------
-  const VIEWS = [['map', 'map', 'Map'], ['tree', 'tree', 'Tree'], ['outline', 'outline', 'Outline'], ['matrix', 'matrix', 'Matrix'], ['calendar', 'cal', 'Calendar']];
+  const VIEWS = [['map', 'map', 'Map'], ['tree', 'tree', 'Tree'], ['outline', 'outline', 'Outline'], ['matrix', 'matrix', 'Matrix'], ['calendar', 'cal', 'Calendar'], ['notes', 'sticky', 'Notes']];
   function setupTopbar() {
     $$('#views button').forEach(b => { const v = VIEWS.find(x => x[0] === b.dataset.view); b.innerHTML = ICON(v[1]) + '<span>' + v[2] + '</span>'; });
     $('#views').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) OTT.setView(b.dataset.view); });
@@ -24,6 +24,7 @@
       ['sep'],
       ['links', 'link', 'Show links between related tasks', () => { S.showLinks = !S.showLinks; S.ui.links = S.showLinks; OTT.saveUiSoon(); OTT.render(); }],
       ['people', 'users', 'People', () => D().people()],
+      ['phone', 'phone', 'From your phone: suggestions and notes to review', () => OTT.phone.review()],
       ['sep'],
       ['history', 'history', 'History & restore', () => D().history()],
       ['trash', 'trash', 'Trash', () => D().trash()],
@@ -84,10 +85,15 @@
       if ((d.crit || 0) >= 3 && (d.urg || 0) >= 3) hot++;
     }
     const sb = $('#statusbar');
+    const chip = (k, cls, cnt, label) => {
+      const on = S.stFilter === k;
+      if (!cnt && !on) return '';
+      return `<button class="st ${cls}${on ? ' on' : ''}" data-st="${k}" aria-pressed="${on}" title="${on ? 'Highlighted — click again (or Esc) to show all tasks' : 'Highlight these tasks (F3 = next)'}"><b>${cnt}</b> ${label}${on ? ' ' + ICON('x') : ''}</button>`;
+    };
     sb.innerHTML = `<span><b>${open}</b> open of ${tasks}</span>` +
-      (over ? `<button class="st bad" data-st="over"><b>${over}</b> overdue</button>` : '') +
-      (week ? `<button class="st warn" data-st="week"><b>${week}</b> due ≤ 7 days</button>` : '') +
-      (hot ? `<button class="st hot" data-st="hot"><b>${hot}</b> urgent &amp; critical</button>` : '') +
+      chip('over', 'bad', over, 'overdue') +
+      chip('week', 'warn', week, 'due ≤ 7 days') +
+      chip('hot', 'hot', hot, 'urgent &amp; critical') +
       `<span class="grow"></span><span class="legend"><i class="lg-ring"></i>progress ` +
       (S.settings && S.settings.nodeColors === 'frame'
         ? `<span class="lgt">critical</span><i class="lg-cf1"></i><i class="lg-cf2"></i><i class="lg-cf3"></i> <span class="lgt">urgent</span><i class="lg-uf1"></i><i class="lg-uf2"></i><i class="lg-uf3"></i> `
@@ -103,7 +109,8 @@
     const k = b.dataset.st;
     if (k === 'pdf') return ott.pdfOpen();
     if (k === 'mclear') return OTT.cmd.clearMulti();
-    // jump to the first matching task
+    if (S.stFilter === k) { $('#search').value = ''; OTT.runSearch(''); return; }   // second click: show all again
+    // highlight the matching tasks and jump to the first
     const list = [];
     for (const [id, d] of S.der) {
       if (!d.leaf || d.done) continue;
@@ -113,7 +120,7 @@
     }
     list.sort((a, b) => a[1] - b[1]);
     if (!list.length) return;
-    S.hits = list.map(x => x[0]); S.search = ' '; S.hitIdx = 0;
+    S.hits = list.map(x => x[0]); S.search = ' '; S.hitIdx = 0; S.stFilter = k;
     $('#search').value = '';
     $('#searchCount').textContent = '1/' + list.length + ' (F3 next)';
     C.select(list[0][0], { reveal: true });

@@ -67,6 +67,42 @@ Node: `id` (stable across editions), `parent`, `children[]`, `title`, `notes`,
 - People dialog: by name, or grouped by project.
 - New edition: from scratch / selected branches / full copy (option: drop finished leaves).
 
+## Added 2026-11-26 — calendar file and phone app
+- **Calendar file** (`main/ics.js`): `<data>/calendar/DTU Planner.ics` is rewritten a few seconds after a change
+  (only when its content changed) from the edition open on this PC: own deadlines (all-day, "(deadline)"),
+  periods (start–end), open timeline steps; UIDs = node id (+ step id), TRANSP:TRANSPARENT so Outlook shows them as
+  free. Settings › Calendar file: on/off, categories left out (`settings.ics.skip`), steps, finished tasks, and the
+  Dropbox link → subscription links (https …dl=1 for Outlook, webcal:// for iPhone/Mac).
+- **Phone app** (`phone/`, served from DEX at tools/dtu-planner/phone/): a web page (home-screen app) that logs in
+  to Dropbox with PKCE, **app-folder access only** (Dropbox › Apps › DTU Planner). `main/phonesync.js`:
+  - the PC writes `tree/{edition,settings,people,info}.json` there (the edition open on this PC; only changed
+    files). Folder = Settings › Phone app, else detected under `<Dropbox>/Apps/DTU Planner*`; test mode only
+    with `--phone-dir`.
+  - the phone **never writes the tree**. Each change is one file `requests/<id>.json` (+ `<id>.jpg/.m4a`):
+    `stage` (progress, with the stage it saw), `step` (timeline step done/undone), `node` (suggested task with
+    optional deadline + notes, under a node or under another suggestion via `parentReq`), `capture` (note,
+    photo, voice; optional `about` task). The PC sanitises every field, ignores anything else, and waits for the
+    media file before showing a capture.
+  - PC: bar "From your phone: …" (Review now / Later), toolbar badge, review window (`renderer/phone.js`):
+    approve / reject per item, Approve all, edit title/deadline/place of suggestions, captures → attach to task
+    (file copied into `files/`, caption into the notes) / new task / info note / dismiss. Approving is a normal
+    undoable transaction. Handled requests move to `requests/done/` with `result` {status, nodeId, at, machine};
+    deleted after 30 days. The phone reads done/ to show "approved / rejected / dismissed".
+  - phone: Due, Tree, People, Sent tabs, search, + (note / photo shrunk to ≤2200 px JPEG / voice via
+    MediaRecorder); pending items are drawn over the tree (dashed). Unsent items wait in IndexedDB; "Take back"
+    deletes a request the PC has not handled yet. Offline: service worker + last tree copy in localStorage.
+  - test without Dropbox: `node tools/phone-dev-server.js <folder>` → http://127.0.0.1:18790/?dev=1.
+  - Due tab: **Now** (overdue / 7 days / urgent & critical / coming up) · **Ahead** (everything dated in 2 weeks /
+    month / 3 months, by week, urgency colours, + "marked urgent, no date") · **Calendar** (the PC layout: a column
+    per month, a row per day, periods as bars, ⚑ deadlines, dashed steps, lanes side by side, Danish names,
+    holidays, week numbers, DTU strip; 2 columns portrait / 6 landscape with the top bar hidden; zoom by pinch or
+    −/+ scales rows and columns; at zoom 1 one extra month is drawn off screen on each side so a sideways swipe
+    slides one month; tap an item = task page, tap a day = list).
+  - Dropbox creates Apps\DTU Planner only on the app's first *write*: the phone writes `phone.json` when it sees
+    no tree. The PC must run the Dropbox client with **Apps** included in selective sync. The waiting screen shows
+    version, current step and what the phone sees in its folder — ask for a screenshot when it does not connect.
+  - Every phone change: bump `VERSION` in phone.js and the cache name in sw.js, so phones load the new copy.
+
 ## Added 2026-11-25 — main categories arranged by the user (optional)
 - Settings › Map layout: **Balanced automatically** (default, as before) / **Arranged by me**.
   `settings.mapLayout = {mode: 'auto'|'manual', sides: {catKey: {side: 'R'|'L'|'T'|'B', order}}}` — in settings, so

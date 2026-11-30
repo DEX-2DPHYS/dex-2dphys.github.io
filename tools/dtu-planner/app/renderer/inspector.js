@@ -90,11 +90,13 @@
       return;
     }
     const peopleGroup = n.kind === 'group' && M.inPeople(S.ed, id);
-    const kindLabel = n.kind === 'person' ? 'Person' : peopleGroup ? 'Group of people' : n.kind === 'group' ? 'Subcategory' + (n.children.length ? ' · ' + n.children.length + ' item' + (n.children.length > 1 ? 's' : '') : '') : d.leaf ? 'Task' : 'Task with ' + n.children.length + ' subtask' + (n.children.length > 1 ? 's' : '');
+    const lead = n.kind === 'person' && S.ed.nodes[n.parent] && S.ed.nodes[n.parent].kind === 'person' ? S.ed.nodes[n.parent] : null;
+    const kindLabel = n.kind === 'person' ? (lead ? 'Person · under ' + E(OTT.title(lead)) : 'Person') : peopleGroup ? 'Group of people' : n.kind === 'group' ? 'Subcategory' + (n.children.length ? ' · ' + n.children.length + ' item' + (n.children.length > 1 ? 's' : '') : '') : d.leaf ? 'Task' : 'Task with ' + n.children.length + ' subtask' + (n.children.length > 1 ? 's' : '');
     const conv = C.canMakeGroup(id) ? `<button class="kconv" data-act="togroup" title="Turn this task into a subcategory heading">Make subcategory</button>` : (n.kind === 'group' && !peopleGroup) ? `<button class="kconv" data-act="totask" ${C.canMakeTask(id) ? '' : 'disabled title="Move the subcategories inside it out first"'}>Make task</button>` : '';
     const prom = C.canPromote(id) ? `<button class="kconv" data-act="promote" title="Turn this into a new top-level category">Make main category</button>` : '';
     const toInfo = C.canMakeInfo(id) && !n.deadline && !n.timeline ? `<button class="kconv" data-act="toinfo" title="Text and links only: no date, progress or rating">Make info note</button>` : '';
-    h += `<div class="ikind">${kindLabel}${conv}${toInfo}${prom}</div></div>`;
+    const toPers = C.canMakePerson(id) ? `<button class="kconv" data-act="toperson" title="Put this name in the people list (its tasks stay tasks)">Make person</button>` : C.canPersonToTask(id) ? `<button class="kconv" data-act="persontotask" title="An ordinary task again (the name stays in the people list)">Make task</button>` : '';
+    h += `<div class="ikind">${kindLabel}${conv}${toPers}${toInfo}${prom}</div></div>`;
 
     // progress
     if (d.leaf) {
@@ -250,9 +252,9 @@
     if (d.progress != null) h += section('Progress', `<div class="pbar big"><span><i style="width:${(d.progress * 100).toFixed(1)}%;background:${OTT.catColor(n.cat)}"></i></span><b>${Math.round(d.progress * 100)}%</b></div>`);
     h += section('Overview', `<div class="kv"><span>Tasks</span><b>${leaves}</b><span>Open</span><b>${open}</b><span>Overdue</span><b class="${over ? 'bad' : ''}">${over}</b><span>Due ≤ 7 days</span><b>${soon}</b></div>`);
     if (d.childBudget) h += section('Budget', `<div class="hint">${Object.entries(d.childBudget).map(([c, v]) => E(c) + ' ' + v.spent.toLocaleString() + ' spent of ' + v.alloc.toLocaleString()).join('<br>')}</div>`);
-    h += section('Attachments', `<div class="atts">${n.attachments.map(a => `<div class="att"><span class="aic">${ICON(a.kind === 'url' ? 'ext' : 'clip')}</span><button class="aname" data-open="${a.id}">${E(a.name)}</button><button class="mini" data-rmatt="${a.id}">${ICON('x')}</button></div>`).join('')}</div><div class="irow btns"><button data-act="pick">${ICON('clip')} Files…</button><button data-act="addurl">${ICON('link')} Web link…</button></div>`);
+    h += section('Attachments', `<div class="atts">${n.attachments.map(a => `<div class="att"><span class="aic">${ICON(a.kind === 'url' ? 'ext' : a.kind === 'folder' ? 'folder' : 'clip')}</span><button class="aname" data-open="${a.id}">${E(a.name)}</button><button class="mini" data-rmatt="${a.id}">${ICON('x')}</button></div>`).join('')}</div><div class="irow btns"><button data-act="pick">${ICON('clip')} Files…</button><button data-act="addurl">${ICON('link')} Web link…</button></div>`);
     h += section('Notes', `<textarea data-f="notes" rows="4" placeholder="Notes for this category">${E(n.notes || '')}</textarea>`);
-    h += `<div class="hint pad">${id === M.PEOPLE_CAT ? 'Tab adds a group; inside a group Tab adds a person; under a person Tab adds a task.' : 'Press <kbd>Tab</kbd> to add a task. Rename or recolour categories in Settings.'}</div>`;
+    h += `<div class="hint pad">${id === M.PEOPLE_CAT ? 'Tab adds a group; inside a group Tab adds a person; under a person Tab adds a task. A person can have people of their own: right-click the person › Add person under…, or right-click a task under them › Make person.' : 'Press <kbd>Tab</kbd> to add a task. Rename or recolour categories in Settings.'}</div>`;
     h += `<div class="irow btns pad2"><button data-act="editcat">${ICON('gear')} Edit category…</button>${C.canDemote(id) ? '<button data-act="demote">Move into another category…</button>' : ''}</div>`;
     return h;
   }
@@ -308,6 +310,9 @@
     if (act === 'info2task') return C.infoToTask(id);
     if (act === 'promote') return C.promoteToCategory(id);
     if (act === 'totask') return C.toTask(id);
+    if (act === 'toperson') return C.toPerson(id);
+    if (act === 'persontotask') return C.personToTask(id);
+    if (act === 'topeople') return C.toPerson(C.peopleCandidates(id));
     if (act === 'delete') return C.remove(id);
     if (act === 'mail') { const p = OTT.person(n.person); if (p && p.email) ott.openAttachment({ kind: 'url', url: 'mailto:' + p.email }); }
   });

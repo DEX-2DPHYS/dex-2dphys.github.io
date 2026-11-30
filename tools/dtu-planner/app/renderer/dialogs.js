@@ -264,17 +264,18 @@
         const add = (pid, role) => { (inv[pid] = inv[pid] || []).push({ id: n.id, role }); };
         if (n.owner) add(n.owner, 'owner');
         for (const s of n.stakeholders || []) add(s, 'stakeholder');
-        if (n.person) for (const c of M.subtreeIds(S.ed, n.id).slice(1)) if (!S.ed.nodes[c].kind) add(n.person, 'own task');
+        if (n.person) { const walk = (x) => { for (const c of S.ed.nodes[x].children) { const k = S.ed.nodes[c]; if (!k || k.kind === 'person') continue; if (!k.kind) add(n.person, 'own task'); walk(c); } }; walk(n.id); }
       }
       return inv;
     };
-    const groupOf = (pid) => { const nid = OTT.personNodeId(pid); if (!nid) return '—'; const p = S.ed.nodes[S.ed.nodes[nid].parent]; return p && p.kind === 'group' ? p.title : '—'; };
+    const groupOf = (pid) => { const nid = OTT.personNodeId(pid); if (!nid) return '—'; let p = S.ed.nodes[S.ed.nodes[nid].parent]; while (p && p.kind === 'person') p = S.ed.nodes[p.parent]; return p && p.kind === 'group' ? p.title : '—'; };
+    const leadOf = (pid) => { const nid = OTT.personNodeId(pid); const p = nid && S.ed.nodes[S.ed.nodes[nid].parent]; return p && p.kind === 'person' ? OTT.title(p) : ''; };
     const projectOf = (nid) => { // node directly under a category
       let n = S.ed.nodes[nid], prev = null;
       while (n && n.kind !== 'category') { prev = n; n = S.ed.nodes[n.parent]; }
       return prev && n ? { id: prev.id, title: OTT.title(prev), cat: n.cat, catTitle: n.title } : null;
     };
-    const personRow = (p, inv) => `<div class="prow" data-pid="${p.id}"><span class="oav" style="background:${OTT.catColor('people')}">${E(OTT.initials(p.name))}</span><div class="pn"><b>${E(p.name || '(no name)')}</b><span>${E([p.org, p.email].filter(Boolean).join(' · '))}</span></div><span class="pg">${E(groupOf(p.id))}</span><span class="pc">${(inv[p.id] || []).length || ''}</span></div>`;
+    const personRow = (p, inv) => `<div class="prow" data-pid="${p.id}"><span class="oav" style="background:${OTT.catColor('people')}">${E(OTT.initials(p.name))}</span><div class="pn"><b>${E(p.name || '(no name)')}</b><span>${E([p.org, p.email].filter(Boolean).join(' · '))}</span></div><span class="pg">${E(groupOf(p.id) + (leadOf(p.id) ? ' › ' + leadOf(p.id) : ''))}</span><span class="pc">${(inv[p.id] || []).length || ''}</span></div>`;
     const draw = () => {
       const inv = involvement();
       let list = Object.values(S.people.people).filter(p => !q || (p.name + ' ' + (p.org || '') + ' ' + (p.email || '')).toLowerCase().includes(q));
@@ -419,6 +420,10 @@
     const sys = await ott.sysGet();
     let templates = await ott.listTemplates();
     const st = clone(S.settings);
+    const icsSt = await ott.icsStatus(), phSt = await ott.phoneStatus();
+    st.ics = Object.assign({}, icsSt.opts);
+    const icsCats = () => st.categories.filter(c => !c.archived).map(c => `<label class="fl inline"><input type="checkbox" data-icscat="${E(c.key)}" ${st.ics.skip.includes(c.key) ? '' : 'checked'}><span class="cdot" style="background:${c.color}"></span>${E(c.name)}</label>`).join('');
+    const icsLinkRows = (l) => l ? `<span>Outlook</span><code>${E(l.https)}</code><button class="mini wide" data-copy="${E(l.https)}">Copy</button><span>iPhone / Mac</span><code>${E(l.webcal)}</code><button class="mini wide" data-copy="${E(l.webcal)}">Copy</button>` : '';
     const tplRows = () => templates.length ? templates.map((t, i) => `<div class="catrow del"><span>${ICON('tree')}</span><b>${E(t.name)}</b><span class="hint">${M.countStructure(t)} subcategories · saved ${t.created ? new Date(t.created).toLocaleDateString('en-GB') : ''}${t.from ? ' from ' + E(t.from) : ''}</span><button class="mini wide" data-deltpl="${i}">Delete</button></div>`).join('') : '<div class="hint">No templates yet. Use “Save structure as template…” in the edition menu (top left).</div>';
     if (!Array.isArray(st.semesters)) st.semesters = M.DTU_PERIODS.map(p => ({ ...p }));
     const semRows = () => st.semesters.map((p, i) => `<div class="catrow semrow" data-i="${i}"><input value="${E(p.label)}" data-sl="${i}" placeholder="Label"><input type="date" value="${p.start}" data-ss="${i}"><span class="hint">–</span><input type="date" value="${p.end}" data-se="${i}"><select data-sk="${i}"><option value="teach" ${p.kind !== 'exam' ? 'selected' : ''}>teaching</option><option value="exam" ${p.kind === 'exam' ? 'selected' : ''}>exams</option></select><button class="mini" data-delsem="${i}" title="Remove">${ICON('x')}</button></div>`).join('') || '<div class="hint">No periods.</div>';
@@ -457,6 +462,21 @@
       <label class="fl inline"><input type="checkbox" id="smorn" ${sys.morning.on ? 'checked' : ''}> Morning summary at <input type="time" id="smtime" value="${E(sys.morningTime)}"> even when the app is closed${sys.morning.on && sys.morning.next ? ' <span class="hint">(next: ' + E(sys.morning.next) + ')</span>' : ''}</label>
       <div class="irow btns"><button id="stoast">Show a test notification</button></div>
       <p class="hint">Show/hide the window anywhere with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>. Toasts appear when a task steps up in urgency or becomes overdue.</p>
+      <h4>Calendar file (Outlook, iPhone)</h4>
+      <label class="fl inline"><input type="checkbox" id="icson" ${st.ics.on ? 'checked' : ''}> Write deadlines, periods and timeline steps of the open edition into a calendar file that Outlook and the iPhone can subscribe to</label>
+      <div class="icscats">${icsCats()}</div>
+      <label class="fl inline"><input type="checkbox" id="icssteps" ${st.ics.steps ? 'checked' : ''}> Timeline steps</label>
+      <label class="fl inline"><input type="checkbox" id="icsdone" ${st.ics.done ? 'checked' : ''}> Finished tasks too</label>
+      <div class="kv"><span>File</span><b class="path">${E(icsSt.file)}</b></div>
+      <div class="irow btns"><button id="icsshow">${ICON('folder')} Show the file</button><span class="hint">It is rewritten a few seconds after each change.</span></div>
+      ${icsSt.inDropbox ? '' : '<p class="hint warn">The data folder is not inside Dropbox, so there is no Dropbox link to subscribe to.</p>'}
+      <label class="fl">Dropbox link to the file — in Explorer right-click the file › Copy Dropbox link, and paste it here<input id="icslink" value="${E(st.ics.link)}" placeholder="https://www.dropbox.com/scl/fi/…" spellcheck="false"></label>
+      <div class="icslinks" id="icslinks">${icsLinkRows(icsSt.links)}</div>
+      <p class="hint"><b>Outlook:</b> Calendar › Add calendar › Subscribe from web › paste the Outlook link, name it “${E(M.getAppName())}”. <b>iPhone:</b> tap the iPhone link in a mail or note to yourself, or Settings › Calendar › Accounts › Add Account › Other › Add Subscribed Calendar. Anyone with the link can read the calendar, so leave out categories you would rather keep private. Outlook fetches changes on its own schedule (usually every few hours).</p>
+      <h4>Phone app</h4>
+      <div class="kv"><span>Phone folder</span><b class="path">${E(phSt.dir || 'not found yet')}</b></div>
+      <p class="hint">On the iPhone open <b>${E(phSt.page)}</b> in Safari, log in to Dropbox, then Share › Add to Home Screen. Dropbox then makes the folder Dropbox › Apps › ${E(M.getAppName())}; this PC finds it by itself and keeps a copy of the open edition there for the phone. The phone only reads it — what you change on the phone comes back here as suggestions to approve.</p>
+      <div class="irow btns"><button id="phcopy">${ICON('copy')} Copy the phone page link</button><button id="phchoose">Choose the folder…</button>${phSt.configured ? '<button id="phauto">Find it automatically</button>' : ''}<button id="phrev">${ICON('phone')} Review from phone${phSt.counts.total ? ' (' + phSt.counts.total + ')' : ''}</button></div>
       <h4>Data</h4><div class="kv"><span>Data folder</span><b class="path">${E(S.boot.dataDir)}</b><span>Dropbox root</span><b class="path">${E(S.boot.dropboxRoot || '—')}</b><span>This PC</span><b>${E(S.boot.machine)}</b></div>
       <div class="irow btns"><button id="sopen">${ICON('folder')} Open data folder</button><button id="smove">Use another data folder…</button><button id="spdf">${ICON('phone')} Update phone PDF now</button><button id="spdfo">Open phone PDF</button></div>
       <div class="irow btns"><button id="sexp">${ICON('copy')} Export backup…</button><button id="simp">${ICON('history')} Import backup…</button><span class="hint">Everything in one JSON file — keep a copy outside Dropbox.</span></div>
@@ -512,6 +532,14 @@
     });
     $('#addcat', dlg).onclick = () => { const key = 'c' + M.uid().slice(-6); st.categories.push({ key, name: 'New category', color: '#7b8794' }); redraw(); };
     $('#stoast', dlg).onclick = () => ott.testToast();
+    $('#icsshow', dlg).onclick = async () => { await ott.icsNow(); ott.icsReveal(); };
+    $('#icslink', dlg).addEventListener('input', async (e) => { st.ics.link = e.target.value.trim(); const l = await ott.icsLinks(st.ics.link); $('#icslinks', dlg).innerHTML = icsLinkRows(l); });
+    dlg.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.icscat; if (k) { st.ics.skip = st.ics.skip.filter(x => x !== k); if (!e.target.checked) st.ics.skip.push(k); } });
+    dlg.addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (b) { ott.clipWrite(b.dataset.copy); OTT.toast('Link copied'); } });
+    $('#phcopy', dlg).onclick = () => { ott.clipWrite(phSt.page); OTT.toast('Phone page link copied — send it to your phone, open it in Safari'); };
+    $('#phchoose', dlg).onclick = async () => { const r = await ott.phoneChoose(); if (r && r.ok) { OTT.toast('Phone folder: ' + r.dir); close(); D.settings(); } };
+    if ($('#phauto', dlg)) $('#phauto', dlg).onclick = async () => { await ott.phoneAuto(); close(); D.settings(); };
+    $('#phrev', dlg).onclick = () => { close(); OTT.phone.review(); };
     $('#sopen', dlg).onclick = () => ott.openDataFolder();
     $('#sexp', dlg).onclick = () => { close(); D.exportBackup(); };
     $('#simp', dlg).onclick = () => { close(); D.importBackup(); };
@@ -522,6 +550,7 @@
     $('#ssave', dlg).onclick = async () => {
       st.defaultLead = Math.max(1, +$('#slead', dlg).value || 14);
       st.currency = $('#scur', dlg).value.trim().toUpperCase() || 'DKK';
+      st.ics = { on: $('#icson', dlg).checked, skip: st.ics.skip, steps: $('#icssteps', dlg).checked, done: $('#icsdone', dlg).checked, link: $('#icslink', dlg).value.trim() };
       st.nodeColors = ($('input[name="scs"]:checked', dlg) || {}).value === 'frame' ? 'frame' : 'classic';
       st.mapLayout = { mode: ($('input[name="sml"]:checked', dlg) || {}).value === 'manual' ? 'manual' : 'auto', sides: (st.mapLayout && st.mapLayout.sides) || {} };
       st.semesters = st.semesters.filter(p => p.start && p.end).map(p => p.end < p.start ? Object.assign(p, { start: p.end, end: p.start }) : p);
@@ -547,7 +576,7 @@
   D.help = () => {
     const k = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
     open(head(M.getAppName() + ' — keys & gestures') + `<div class="dbody help"><table>
-      ${k('<kbd>Tab</kbd>', 'Add subtask (in People: group → person → task)')}
+      ${k('<kbd>Tab</kbd> or <kbd>Ins</kbd>', 'Add subtask (in People: group → person → task)')}
       ${k('<kbd>Enter</kbd>', 'Add task below')}
       ${k('type / <kbd>F2</kbd>', 'Rename (double-click renames tasks without subtasks)')}
       ${k('Mouse wheel on a task without subtasks', 'Step progress: Not started → Started → Nearly done → Done')}
@@ -563,7 +592,8 @@
       ${k('<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>', 'Undo / redo (unlimited)')}
       ${k('<kbd>Del</kbd>', 'Delete (to Trash)')}
       ${k('<kbd>Ctrl</kbd>+<kbd>F</kbd>, <kbd>F3</kbd>', 'Search, next hit')}
-      ${k('<kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>5</kbd>', 'Map · Tree · Outline · Matrix · Calendar')}
+      ${k('<kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>6</kbd>', 'Map · Tree · Outline · Matrix · Calendar · Sticky notes')}
+      ${k('Sticky notes', 'what to do next, late tasks first, then most critical and urgent · click = select · double-click = show in map · right-click = menu')}
       ${k('Calendar', 'drag down over days = new period · double-click a day = deadline · click an item = status · double-click = show in tree')}
       ${k('Drop files on a task', 'Attach (Dropbox files linked in place; others or <kbd>Ctrl</kbd>+drop copied into the tree folder)')}
       ${k('<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>', 'Show / hide ' + E(M.getAppName()) + ' from anywhere')}

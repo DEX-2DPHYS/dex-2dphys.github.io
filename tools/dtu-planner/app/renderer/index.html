@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src 'self' data:">
 <title>DTU Planner</title>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -18,6 +18,7 @@
     <button data-view="outline" title="Outline (Ctrl+3)"></button>
     <button data-view="matrix" title="Urgent × Critical matrix (Ctrl+4)"></button>
     <button data-view="calendar" title="Calendar (Ctrl+5)"></button>
+    <button data-view="notes" title="Sticky notes: what to do next (Ctrl+6)"></button>
   </div>
   <div class="search no-drag"><span id="searchIc"></span><input id="search" placeholder="Search  (Ctrl+F)" spellcheck="false"><span id="searchCount"></span></div>
   <div class="tb-spacer"></div>
@@ -26,6 +27,7 @@
 </header>
 <div id="banner" hidden></div>
 <div id="updatebar" hidden>A newer version of DTU Planner is ready. <button id="upgo">Restart now</button><button id="uplater">Later</button><span class="hint">Everything is saved first.</span></div>
+<div id="phonebar" hidden><span id="phtext">From your phone: </span><button id="phgo">Review now</button><button id="phlater">Later</button><span class="hint">Nothing goes into the tree before you approve it.</span></div>
 <main id="main">
   <section id="stage">
     <div id="mapwrap" class="view">
@@ -38,6 +40,7 @@
     <div id="outline" class="view" tabindex="-1"></div>
     <div id="matrix" class="view" tabindex="-1"></div>
     <div id="calendar" class="view" tabindex="-1"></div>
+    <div id="notes" class="view" tabindex="-1"></div>
     <div id="wheeltip" hidden></div>
     <div id="dropghost" hidden></div>
   </section>
@@ -57,8 +60,10 @@
 <script src="outline.js"></script>
 <script src="matrix.js"></script>
 <script src="calendar.js"></script>
+<script src="notes.js"></script>
 <script src="inspector.js"></script>
 <script src="dialogs.js"></script>
+<script src="phone.js"></script>
 <script src="boot.js"></script>
 </body>
 </html>

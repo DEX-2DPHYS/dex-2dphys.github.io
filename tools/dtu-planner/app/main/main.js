@@ -9,6 +9,10 @@ const { execFile } = require('child_process');
 const M = require('../shared/model.js');
 const { Store, atomicWrite, monthTitle } = require('./store.js');
 const phone = require('./phone.js');
+const ics = require('./ics.js');
+const { PhoneSync, detectPhoneDir } = require('./phonesync.js');
+// the phone app (web page); Dropbox sends the phone back here after login
+const PHONE_PAGE = 'https://dex-2dphys.github.io/tools/dtu-planner/phone/';
 
 // packaged flavour (e.g. the generic "DTU Planner" build): product name, app id, starting categories
 let FLAVOR = null;
@@ -54,7 +58,8 @@ function tagShortcuts() {
 let win = null, tray = null, store = null, quitting = false;
 let config = {};
 let currentEditionId = null;
-let pdfTimer = null, notifyTimer = null, lockTimer = null;
+let pdfTimer = null, notifyTimer = null, lockTimer = null, exportTimer = null;
+let phoneSync = null, phoneCheck = null;
 
 function log(...a) {
   try { fs.appendFileSync(path.join(app.getPath('userData'), 'log.txt'), new Date().toISOString() + ' ' + a.join(' ') + '\n'); } catch (_) {}
@@ -95,6 +100,8 @@ async function ensureDataDir() {
   }
   store = new Store(config.dataDir, path.join(app.getPath('userData'), 'mirror'), log);
   store.init();
+  phoneSync = new PhoneSync(store, log, phoneDir);
+  phoneSync.onDir = () => scheduleExports(500);
   return true;
 }
 
@@ -337,10 +344,28 @@ function morningSummary(fromTray) {
   } catch (e) { log('morning failed', e.message); }
 }
 
-// ---------- phone PDF ----------
+// ---------- phone PDF, calendar file, tree copy for the phone app ----------
 function schedulePdf(delay) {
   clearTimeout(pdfTimer);
   pdfTimer = setTimeout(() => phone.writePdf(store, log).catch(e => log('pdf failed', e.message)), delay == null ? 20000 : delay);
+  scheduleExports();
+}
+/** The edition open on this PC (what the calendar file and the phone app show). */
+function activeEditionId() { return currentEditionId || config.lastEdition || null; }
+/** Phone folder: set in Settings, or Dropbox/Apps/DTU Planner once the phone has logged in. Test mode: only --phone-dir. */
+function phoneDir() {
+  if (argVal('--phone-dir')) return path.resolve(argVal('--phone-dir'));
+  if (TEST) return null;
+  if (config.phoneDir && fs.existsSync(config.phoneDir)) return config.phoneDir;
+  return detectPhoneDir(store && store.dropboxRoot, NAME);
+}
+function runExports() {
+  try { const r = ics.writeIcs(store, log, activeEditionId()); if (r && r.ok === false) log('ics', r.error); } catch (e) { log('ics failed', e.message); }
+  try { if (phoneSync) phoneSync.writeMirror(activeEditionId(), { app: NAME, version: app.getVersion() }); } catch (e) { log('phone copy failed', e.message); }
+}
+function scheduleExports(delay) {
+  clearTimeout(exportTimer);
+  exportTimer = setTimeout(runExports, delay == null ? 3000 : delay);
 }
 
 // ---------- IPC ----------
@@ -359,9 +384,11 @@ function setupIpc() {
   h('edition:load', (id) => {
     if (currentEditionId && currentEditionId !== id) store.releaseLock(currentEditionId);
     const r = store.loadEdition(id);
+    const switched = currentEditionId !== id;
     currentEditionId = id;
     config.lastEdition = id; saveConfig();
     store.touchLock(id);
+    if (switched) scheduleExports(1000);
     return r;
   });
   h('edition:save', (ed, opts) => {
@@ -379,7 +406,7 @@ function setupIpc() {
   h('edition:journalNow', (ed, reason) => { store.journalObject(ed.id, ed, reason || 'manual'); return { ok: true }; });
   h('backups:list', (id) => store.listBackups(id));
   h('backups:read', (file) => store.readBackup(file));
-  h('people:save', (d, opts) => store.savePeople(d, opts || {}));
+  h('people:save', (d, opts) => { const r = store.savePeople(d, opts || {}); if (r && r.ok) scheduleExports(); return r; });
   h('people:load', () => store.readPeople());
   h('settings:save', (s) => { const r = store.saveSettings(s); schedulePdf(2000); return r; });
   h('ui:save', (ui) => { config.ui = ui; saveConfig(); return { ok: true }; });
@@ -484,6 +511,26 @@ function setupIpc() {
   h('templates:list', () => store.listTemplates());
   h('templates:save', (tpl) => store.saveTemplate(tpl));
   h('templates:delete', (file) => store.deleteTemplate(file));
+  // calendar file (.ics)
+  h('ics:status', () => { const st = store.readSettings(); const o = ics.icsOptions(st); const file = ics.icsPath(store); return { file, exists: fs.existsSync(file), opts: o, links: ics.subscribeLinks(o.link), inDropbox: !!store.dropboxRoot && path.resolve(file).toLowerCase().startsWith(path.resolve(store.dropboxRoot).toLowerCase()) }; });
+  h('ics:now', () => ics.writeIcs(store, log, activeEditionId()));
+  h('ics:reveal', () => { const f = ics.icsPath(store); if (fs.existsSync(f)) shell.showItemInFolder(f); return { ok: true }; });
+  h('ics:links', (link) => ics.subscribeLinks(link));
+  // phone app
+  h('phone:status', () => ({ dir: phoneSync.dir(), configured: config.phoneDir || null, detected: TEST ? null : detectPhoneDir(store.dropboxRoot, NAME), page: PHONE_PAGE, counts: phoneSync.counts() }));
+  h('phone:list', () => phoneSync.list());
+  h('phone:media', (id) => phoneSync.media(id));
+  h('phone:import', (id, ctx, name) => phoneSync.importMedia(id, ctx, name));
+  h('phone:finish', (id, result) => { const r = phoneSync.finish(id, result); if (phoneCheck) setTimeout(phoneCheck, 200); return r; });
+  h('phone:choose', async () => {
+    const r = await dialog.showOpenDialog(win, { title: 'Phone app folder (Dropbox › Apps › ' + NAME + ')', defaultPath: store.dropboxRoot ? path.join(store.dropboxRoot, 'Apps') : undefined, properties: ['openDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return { canceled: true };
+    config.phoneDir = r.filePaths[0]; saveConfig();
+    scheduleExports(200); if (phoneCheck) setTimeout(phoneCheck, 300);
+    return { ok: true, dir: config.phoneDir };
+  });
+  h('phone:auto', () => { delete config.phoneDir; saveConfig(); scheduleExports(200); if (phoneCheck) setTimeout(phoneCheck, 300); return { ok: true, dir: phoneDir() }; });
+  h('phone:sync', () => { runExports(); return { ok: true, dir: phoneSync.dir() }; });
   h('clip:read', () => clipboard.readText());
   h('clip:write', (text) => { clipboard.writeText(String(text)); return { ok: true }; });
 
@@ -579,6 +626,9 @@ if (!TEST && !app.requestSingleInstanceLock()) {
     if (TEST && argVal('--update-url')) setTimeout(checkForUpdate, 2000);   // update test: isolated, see README
     createWindow(!(flag('--hidden') || morningOnly));
     schedulePdf(8000);
+    scheduleExports(4000);
+    try { phoneSync.cleanDone(); } catch (_) {}
+    phoneCheck = phoneSync.watch((counts) => { if (win && !win.isDestroyed()) win.webContents.send('phone:requests', counts); });
     if (TEST) require('./testdriver.js').run({ app, win: () => win, argv, log, store });
   });
 

@@ -29,6 +29,7 @@
     tree: '<rect x="2.5" y="10" width="6" height="4" rx="1.2"/><rect x="15.5" y="3.5" width="6" height="4" rx="1.2"/><rect x="15.5" y="10" width="6" height="4" rx="1.2"/><rect x="15.5" y="16.5" width="6" height="4" rx="1.2"/><path d="M8.5 12h3.5M12 5.5v13M12 5.5h3.5M12 12h3.5M12 18.5h3.5"/>',
     outline: '<path d="M4 5.5h2M9 5.5h11M7 12h2M12 12h8M7 18.5h2M12 18.5h8"/>',
     matrix: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/>',
+    sticky: '<path d="M4.5 4.5h15v10l-5 5h-10z"/><path d="M19.5 14.5h-5v5M8 9h8M8 12.5h5"/>',
     warn: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
     dot3: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 015 .8c0 1.8-2.5 2.2-2.5 3.9M12 17.2v.3"/>',
@@ -37,9 +38,13 @@
     flag: '<path d="M5 21V4"/><path d="M5 4.5h12l-2.5 4 2.5 4H5"/>',
     pin: '<path d="M9 3.5h6l-1 6 3.5 3.5h-11L10 9.5z"/><path d="M12 13v7.5"/>',
     copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2h3"/>',
+    camera: '<path d="M3.5 8.5a2 2 0 012-2h2l1.5-2h6l1.5 2h2a2 2 0 012 2v9a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>',
   };
   window.ICON = function (name, cls) {
     return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || '') + '</svg>';
   };
   window.ICON_PATHS = P;
+  /** Badge symbol for a task's attachments: a folder when they are all folders, else the paper clip. */
+  window.ATT_ICON = function (atts) { return atts && atts.length && atts.every(a => a.kind === 'folder') ? 'folder' : 'clip'; };
 })();

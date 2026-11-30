@@ -1,7 +1,7 @@
 {
   "name": "dtu-planner",
   "productName": "DTU Planner",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Planning tree for projects, tasks, people and deadlines",
   "main": "main/main.js",
   "author": "Peter Bøggild",

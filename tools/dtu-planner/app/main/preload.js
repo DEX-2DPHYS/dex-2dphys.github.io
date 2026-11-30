@@ -42,13 +42,25 @@ contextBridge.exposeInMainWorld('ott', {
   listTemplates: inv('templates:list'),
   saveTemplate: inv('templates:save'),
   deleteTemplate: inv('templates:delete'),
+  icsStatus: inv('ics:status'),
+  icsNow: inv('ics:now'),
+  icsReveal: inv('ics:reveal'),
+  icsLinks: inv('ics:links'),
+  phoneStatus: inv('phone:status'),
+  phoneList: inv('phone:list'),
+  phoneMedia: inv('phone:media'),
+  phoneImport: inv('phone:import'),
+  phoneFinish: inv('phone:finish'),
+  phoneChoose: inv('phone:choose'),
+  phoneAuto: inv('phone:auto'),
+  phoneSync: inv('phone:sync'),
   clipRead: inv('clip:read'),
   clipWrite: inv('clip:write'),
   pathForFile: (f) => { try { return webUtils.getPathForFile(f); } catch (_) { return ''; } },
   setTitlebar: (c) => ipcRenderer.send('app:titlebar', c),
   flushed: () => ipcRenderer.send('app:flushed'),
   on: (ch, fn) => {
-    const allowed = ['app:flush', 'app:select', 'app:theme', 'app:update', 'test:run'];
+    const allowed = ['app:flush', 'app:select', 'app:theme', 'app:update', 'test:run', 'phone:requests'];
     if (!allowed.includes(ch)) return;
     ipcRenderer.on(ch, (_e, ...a) => fn(...a));
   },

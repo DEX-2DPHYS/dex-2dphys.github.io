@@ -68,7 +68,7 @@
       }
       if (n.owner && OTT.person(n.owner)) b.push({ t: 'own', text: OTT.initials(OTT.person(n.owner).name), w: 19, name: OTT.person(n.owner).name });
       if (n.stakeholders.length) { const t = (n.owner ? '+' : '') + n.stakeholders.length; b.push({ t: 'stk', text: t, w: 14 + tw(t, 10.5, 600) }); }
-      if (n.attachments.length) { const t = n.attachments.length > 1 ? String(n.attachments.length) : ''; b.push({ t: 'att', text: t, w: 13 + (t ? tw(t, 10.5, 600) + 2 : 0) }); }
+      if (n.attachments.length) { const t = n.attachments.length > 1 ? String(n.attachments.length) : ''; b.push({ t: 'att', icon: ATT_ICON(n.attachments), text: t, w: 13 + (t ? tw(t, 10.5, 600) + 2 : 0) }); }
       if (n.notes && n.notes.trim()) b.push({ t: 'note', w: 13 });
       if (n.budget && (n.budget.alloc || n.budget.spent)) b.push({ t: 'bud', w: 13 });
       if (OTT.hasRel(id)) b.push({ t: 'rel', w: 13 });
@@ -268,7 +268,7 @@
       case 'due': return `<g class="due ${b.cls}"><rect x="${x}" y="${cy - 8.5}" width="${b.w}" height="17" rx="8.5"/><text x="${x + b.w / 2}" y="${cy + 0.5}">${E(b.text)}</text></g>`;
       case 'own': return `<g class="own"><circle cx="${x + 9.5}" cy="${cy}" r="9"/><text x="${x + 9.5}" y="${cy + 0.5}">${E(b.text)}</text><title>${E(b.name)}</title></g>`;
       case 'stk': return `<g class="bdg">${I('users', x)}<text x="${x + 14}" y="${cy + 0.5}" class="bt">${E(b.text)}</text></g>`;
-      case 'att': return `<g class="bdg act" data-attbadge="1"><rect class="hit" x="${x - 4}" y="${cy - 11}" width="${b.w + 8}" height="22" rx="6"/>${I('clip', x)}${b.text ? `<text x="${x + 14}" y="${cy + 0.5}" class="bt">${b.text}</text>` : ''}</g>`;
+      case 'att': return `<g class="bdg act" data-attbadge="1"><rect class="hit" x="${x - 4}" y="${cy - 11}" width="${b.w + 8}" height="22" rx="6"/>${I(b.icon || 'clip', x)}${b.text ? `<text x="${x + 14}" y="${cy + 0.5}" class="bt">${b.text}</text>` : ''}</g>`;
       case 'note': return `<g class="bdg act" data-notebadge="1"><rect class="hit" x="${x - 4}" y="${cy - 11}" width="${b.w + 8}" height="22" rx="6"/>${I('note', x)}</g>`;
       case 'tl': return `<g class="bdg act tlb ${b.cls}" data-tlbadge="1"><rect class="hit" x="${x - 4}" y="${cy - 11}" width="${b.w + 8}" height="22" rx="6"/>${I('steps', x)}<text x="${x + 15}" y="${cy + 0.5}" class="bt">${E(b.text)}</text></g>`;
       case 'lnk': return `<g class="bdg act" data-notebadge="1"><rect class="hit" x="${x - 4}" y="${cy - 11}" width="${b.w + 8}" height="22" rx="6"/>${I('link', x)}<text x="${x + 14}" y="${cy + 0.5}" class="bt">${E(b.text)}</text></g>`;
