@@ -478,7 +478,7 @@
       <p class="hint">On the iPhone open <b>${E(phSt.page)}</b> in Safari, log in to Dropbox, then Share › Add to Home Screen. Dropbox then makes the folder Dropbox › Apps › ${E(M.getAppName())}; this PC finds it by itself and keeps a copy of the open edition there for the phone. The phone only reads it — what you change on the phone comes back here as suggestions to approve.</p>
       <div class="irow btns"><button id="phcopy">${ICON('copy')} Copy the phone page link</button><button id="phchoose">Choose the folder…</button>${phSt.configured ? '<button id="phauto">Find it automatically</button>' : ''}<button id="phrev">${ICON('phone')} Review from phone${phSt.counts.total ? ' (' + phSt.counts.total + ')' : ''}</button></div>
       <h4>Data</h4><div class="kv"><span>Data folder</span><b class="path">${E(S.boot.dataDir)}</b><span>Dropbox root</span><b class="path">${E(S.boot.dropboxRoot || '—')}</b><span>This PC</span><b>${E(S.boot.machine)}</b></div>
-      <div class="irow btns"><button id="sopen">${ICON('folder')} Open data folder</button><button id="smove">Use another data folder…</button><button id="spdf">${ICON('phone')} Update phone PDF now</button><button id="spdfo">Open phone PDF</button></div>
+      <div class="irow btns"><button id="sopen">${ICON('folder')} Open data folder</button><button id="smove">Use another data folder…</button><button id="ssync">How to use your plan on several PCs and your phone</button><button id="spdf">${ICON('phone')} Update phone PDF now</button><button id="spdfo">Open phone PDF</button></div>
       <div class="irow btns"><button id="sexp">${ICON('copy')} Export backup…</button><button id="simp">${ICON('history')} Import backup…</button><span class="hint">Everything in one JSON file — keep a copy outside Dropbox.</span></div>
       <h4>Program</h4><div class="irow btns"><button id="srestart">Restart ${E(M.getAppName())}</button><button id="squit">Quit ${E(M.getAppName())} (Ctrl+Q)</button></div>
       <p class="hint">Closing the window only hides it (it keeps running in the tray for reminders). Quit stops it completely; everything is saved first.</p>
@@ -543,7 +543,8 @@
     $('#sopen', dlg).onclick = () => ott.openDataFolder();
     $('#sexp', dlg).onclick = () => { close(); D.exportBackup(); };
     $('#simp', dlg).onclick = () => { close(); D.importBackup(); };
-    $('#smove', dlg).onclick = async () => { if (await D.confirm('Use another data folder?', 'The app restarts and uses (or creates) data in the folder you pick. The current folder is left untouched.', 'Choose folder…')) { await OTT.saveNow(); ott.chooseDataFolder(); } };
+    $('#ssync', dlg).onclick = () => D.help('sync');
+    $('#smove', dlg).onclick = async () => { if (await D.confirm('Use another data folder?', 'Next you pick the folder. If it holds no plan yet, you can copy your current plan there; if it already holds one (set up on another PC), you can use that. The app then restarts. The current folder is left untouched.', 'Choose folder…')) { await OTT.saveNow(); ott.chooseDataFolder(); } };
     $('#spdf', dlg).onclick = async () => { const r = await ott.pdfNow(); OTT.toast(r.ok ? 'Phone PDF updated' : 'PDF failed', r.ok ? '' : 'error'); };
     $('#spdfo', dlg).onclick = () => ott.pdfOpen();
     $('#smlreset', dlg).onclick = (e) => { st.mapLayout = Object.assign({}, st.mapLayout, { sides: {} }); e.target.disabled = true; OTT.toast('Arrangement forgotten — Save to apply (the categories go back to the automatic sides).'); };
@@ -573,9 +574,9 @@
   };
 
   // ---------- help ----------
-  D.help = () => {
+  const helpKeys = () => {
     const k = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
-    open(head(M.getAppName() + ' — keys & gestures') + `<div class="dbody help"><table>
+    return `<table>
       ${k('<kbd>Tab</kbd> or <kbd>Ins</kbd>', 'Add subtask (in People: group → person → task)')}
       ${k('<kbd>Enter</kbd>', 'Add task below')}
       ${k('type / <kbd>F2</kbd>', 'Rename (double-click renames tasks without subtasks)')}
@@ -598,7 +599,53 @@
       ${k('Drop files on a task', 'Attach (Dropbox files linked in place; others or <kbd>Ctrl</kbd>+drop copied into the tree folder)')}
       ${k('<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>', 'Show / hide ' + E(M.getAppName()) + ' from anywhere')}
       </table>
-      <h4>Reading the map</h4><p><b>Ring</b> = progress. <b>Bold, coloured border</b> = more critical. <b>Amber / red glow</b> = urgent / very urgent (deadlines raise urgency automatically ${S.settings.defaultLead || 14} and ${M.FINAL_DAYS} days ahead). <b>Red border</b> = overdue. Dashed curves link related tasks across categories.</p>
-      </div><footer><button class="primary" data-close>OK</button></footer>`, 'wide');
+      <h4>Reading the map</h4><p><b>Ring</b> = progress. <b>Bold, coloured border</b> = more critical. <b>Amber / red glow</b> = urgent / very urgent (deadlines raise urgency automatically ${S.settings.defaultLead || 14} and ${M.FINAL_DAYS} days ahead). <b>Red border</b> = overdue. Dashed curves link related tasks across categories.</p>`;
+  };
+
+  // several PCs and the phone: the same guide as on the DTU Planner page on DEX (keep the two in step)
+  const helpSync = () => {
+    const app = E(M.getAppName()), b = S.boot || {};
+    const by = b.syncedBy;
+    const where = by
+      ? `<p class="hsync ok">This PC keeps your plan in <b class="path">${E(b.dataDir)}</b>, which <b>${E(by)}</b> keeps in sync. Point ${app} on your other PCs at the same folder.</p>`
+      : `<p class="hsync warn">This PC keeps your plan in <b class="path">${E(b.dataDir)}</b>. That folder is not inside OneDrive or Dropbox, so <b>only this PC sees it</b>. Follow step 2 below to move it.</p>`;
+    return `${where}
+      <h4>How it works</h4>
+      <p>Your whole plan is plain files in one <b>data folder</b>. Put that folder inside OneDrive or Dropbox, and point ${app} on each PC at it: every PC then works on the same plan, and the sync program also keeps earlier versions. ${app} itself sends nothing about your plan over the internet.</p>
+      <h4>With OneDrive (your DTU account)</h4>
+      <ol class="hsteps">
+        <li><b>Every PC: sign in to OneDrive with your DTU account.</b> At DTU this is usually done already. At home: OneDrive icon in the taskbar › Settings › Account › Add an account. A folder called <i>OneDrive - Danmarks Tekniske Universitet</i> then appears in Explorer.</li>
+        <li><b>First PC: move your plan into OneDrive.</b> Settings › Data › <i>Use another data folder…</i>, make a new folder inside the OneDrive folder (for example <i>DTU Planner Data</i>), select it and choose <b>Copy my plan there</b>. ${app} copies everything, checks the copy and restarts. The old folder is left untouched as a backup.</li>
+        <li><b>OneDrive: keep it on the PC.</b> In Explorer, right-click the new folder › <i>Always keep on this device</i>, so ${app} never waits for files that exist only online.</li>
+        <li><b>Other PCs:</b> install ${app} from the DEX page, wait until the folder (with an <i>editions</i> folder inside) has arrived through OneDrive, then Settings › Data › <i>Use another data folder…</i>, pick that folder and choose <b>Use this plan</b>.</li>
+      </ol>
+      <h4>With Dropbox</h4>
+      <p>The same steps, with a folder inside Dropbox. Dropbox also makes the <b>phone app</b> and the <b>calendar subscription</b> (Outlook, iPhone) possible; see below.</p>
+      <h4>Your phone</h4>
+      <ul class="hsteps">
+        <li><b>Read your plan anywhere:</b> ${app} writes a phone-sized PDF of the open edition to <i>phone\\${app}.pdf</i> in the data folder (Settings › Data › <i>Update phone PDF now</i>). Open it from the OneDrive or Dropbox app on the phone.</li>
+        <li><b>Change things from the phone</b> (progress, steps, new tasks, notes, photos, voice memos): the phone app at <b>${E(b.phonePage || '')}</b>. It uses a Dropbox account (the free one is enough) and only its own folder, Dropbox › Apps › ${app}, so <b>your plan itself can stay in OneDrive</b>. You need the Dropbox desktop program on at least one PC that runs ${app}. On the iPhone: open the page in Safari, log in to Dropbox, then Share › <i>Add to Home Screen</i>. What you change on the phone comes back to the PC as suggestions to approve. Details: Settings › Phone app.</li>
+      </ul>
+      <h4>Good habits</h4>
+      <ul class="hsteps">
+        <li>Work on one PC at a time. If the same month is open on two PCs, ${app} warns you; if both changed it, it asks which version to keep, and the other stays in History.</li>
+        <li>Let OneDrive or Dropbox finish syncing before you shut a PC down.</li>
+        <li>If the sync program ever keeps two versions of a month (a file with a PC name or "conflicted copy" in its name), ${app} tells you at start and nothing is lost: open the data folder and compare.</li>
+        <li>Attachments you drop on a task are copied into the data folder, so they travel with the plan. Files linked from Dropbox are opened from Dropbox on each PC.</li>
+      </ul>`;
+  };
+
+  D.help = (tab) => {
+    const tabs = [['keys', 'Keys & gestures', helpKeys], ['sync', 'Several PCs & your phone', helpSync]];
+    const cur = tabs.some(t => t[0] === tab) ? tab : 'keys';
+    const dlg = open(head(M.getAppName() + ' — help') + `<div class="htabs">${tabs.map(t => `<button data-ht="${t[0]}" class="${t[0] === cur ? 'on' : ''}">${E(t[1])}</button>`).join('')}</div><div class="dbody help" id="hbody"></div><footer><button class="primary" data-close>OK</button></footer>`, 'wide');
+    const show = (id) => {
+      const t = tabs.find(x => x[0] === id);
+      $('#hbody', dlg).innerHTML = t[2]();
+      $('#hbody', dlg).scrollTop = 0;
+      dlg.querySelectorAll('[data-ht]').forEach(x => x.classList.toggle('on', x.dataset.ht === id));
+    };
+    dlg.querySelector('.htabs').addEventListener('click', (e) => { const x = e.target.closest('[data-ht]'); if (x) show(x.dataset.ht); });
+    show(cur);
   };
 })();

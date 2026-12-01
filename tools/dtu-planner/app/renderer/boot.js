@@ -30,7 +30,7 @@
       ['trash', 'trash', 'Trash', () => D().trash()],
       ['settings', 'gear', 'Settings', () => D().settings()],
       ['theme', 'sun', 'Light / dark', cycleTheme],
-      ['help', 'help', 'Keys & gestures', () => D().help()],
+      ['help', 'help', 'Help: keys & gestures, several PCs & your phone', () => D().help()],
     ];
     $('#tools').innerHTML = tools.map(t => t[0] === 'sep' ? '<span class="tsep"></span>' : `<button class="tool" data-t="${t[0]}" title="${E(t[2])}">${ICON(t[1])}</button>`).join('');
     $('#tools').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) tools.find(t => t[0] === b.dataset.t)[3](); });
@@ -210,7 +210,7 @@
       const imp = JSON.parse(sessionStorage.getItem('ott-imported') || 'null');
       if (imp) { sessionStorage.removeItem('ott-imported'); OTT.toast('Imported ' + imp.n + ' edition' + (imp.n === 1 ? '' : 's') + (imp.people ? ', people' : '') + (imp.settings ? ', settings' : '') + '. The state before the import is in ' + imp.safety, 'info', 9000); }
     } catch (_) {}
-    if (b.conflicts && b.conflicts.length) OTT.toast('Dropbox made conflicted copies in editions/: ' + b.conflicts.join(', ') + ' — nothing was lost; open the data folder to compare.', 'warn', 10000);
+    if (b.conflicts && b.conflicts.length) OTT.toast('Your sync program (OneDrive or Dropbox) kept two versions of a month: ' + b.conflicts.join(', ') + ' in editions/. Nothing was lost; open the data folder to compare.', 'warn', 12000);
     OTT.focusStage();
   })();
 })();

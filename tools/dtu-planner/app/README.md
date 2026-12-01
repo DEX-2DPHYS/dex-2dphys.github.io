@@ -52,6 +52,8 @@ runs a script `module.exports = async (t) => {...}` with `t.exec(js)`, `t.shot(p
 `t.type()`, `t.wheel()`, `t.clip()`. The window opens off-screen; nothing touches the real data.
 Add `--phone-dir <dir>` to test the phone link against a stand-in for Dropbox › Apps › DTU Planner (without it,
 test mode never touches a phone folder).
+Add `--pick-dir <dir>` and `--answer <n>` to test Settings › Data › Use another data folder… without dialogs
+(the folder picked, and the button index answered to every question box); in test mode it does not restart.
 Self-update test: add `--update-url http://127.0.0.1:<port>/latest.json` as the LAST argument (Electron
 refuses switches after a URL) to an installed copy; it then checks at once and, in test mode, installs
 without restarting.

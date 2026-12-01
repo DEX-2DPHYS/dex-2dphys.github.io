@@ -8,9 +8,9 @@ under its version in "Released" and start an empty one.
 The phone app is a web page on DEX, not part of the desktop release: `tools\publish-dex.ps1 <dex> -PhoneOnly`
 updates it for everyone at once.
 
-Last release: **0.3.0** (2026-11-30).
+Last release: **0.4.0** (2026-12-01).
 
-## Waiting (next: 0.4.0)
+## Waiting (next: 0.5.0)
 
 (nothing yet)
 
@@ -22,7 +22,6 @@ Last release: **0.3.0** (2026-11-30).
   (version, step, app-folder contents, errors with time limits) · 1.5–1.6 Due › Calendar as month columns like the
   PC (2 portrait / 6 landscape, pinch or −/+ zoom, tap day / item) · 1.7 swipe one month with animation (zoom 1).
   Not yet checked on the real phone: pinch feel, rotation, swipe feel.
-- With the next desktop release: add an "On your phone" section + link on the DTU Planner page on DEX.
 - Setup lessons, for the page text and for the stationary PC: the Dropbox **desktop app must be running**, and
   if the PC uses **selective sync**, tick **Apps** (Dropbox › Preferences › Sync › Selective sync) — otherwise
   Dropbox\Apps\DTU Planner never reaches the PC and the phone waits for ever. Log in on the phone only after all
@@ -42,6 +41,21 @@ Last release: **0.3.0** (2026-11-30).
   PDF follow the open edition too?
 
 ## Released
+
+### 0.4.0 — 2026-12-01
+- **Help has tabs**: the **?** button opens *Keys & gestures* and *Several PCs & your phone*. The second tab is a guide to
+  using one plan on several PCs with **OneDrive** (DTU account) or Dropbox, and on the phone (PDF to read; phone app via
+  Dropbox, which works even when the plan itself is in OneDrive). It says where this PC keeps the plan and whether
+  OneDrive or Dropbox syncs it. Settings › Data has a button that opens it. The same guide is on the DEX page
+  (section "Several PCs and your phone", `#sharing`) — keep the two in step.
+- **Use another data folder… now moves the plan**: when the folder you pick holds no plan, it offers *Copy my plan there*
+  (copies everything except locks, checks every file arrived with its size and that the editions match, then
+  restarts; the old folder is left untouched) or *Start empty there*. When the folder already holds a plan (another
+  PC set it up), it says how many editions it holds and offers *Use this plan*. A folder inside the current one, or
+  containing it, is refused. Test switches: `--pick-dir <dir>` and `--answer <n>` (test mode only).
+- **OneDrive conflict copies are recognised**: OneDrive keeps a losing version as `2026-12-<PC name>.json`. Such files
+  (an existing edition + a PC name that used the folder, from the lock files or this PC) are no longer listed as
+  editions; the start-up warning names them, now worded for OneDrive or Dropbox.
 
 ### 0.3.0 — 2026-11-30
 - 2026-11-30 — **Sticky notes view** (Notes button, **Ctrl+6**; `renderer/notes.js`): what to do next as sticky notes

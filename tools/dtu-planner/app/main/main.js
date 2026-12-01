@@ -368,13 +368,54 @@ function scheduleExports(delay) {
   exportTimer = setTimeout(runExports, delay == null ? 3000 : delay);
 }
 
+// ---------- data folder: sync service, moving the plan ----------
+const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+/** True when p lies strictly inside dir (case-insensitive, as on Windows). */
+function insideDir(dir, p) { const r = path.relative(path.resolve(dir).toLowerCase(), path.resolve(p).toLowerCase()); return !!r && !r.startsWith('..') && !path.isAbsolute(r); }
+const inOrAt = (root, p) => !!root && (samePath(root, p) || insideDir(root, p));
+/** Which program keeps the data folder in sync with other devices: 'Dropbox', 'OneDrive' or null. */
+function syncServiceOf(dir) {
+  if (!dir) return null;
+  if (store && inOrAt(store.dropboxRoot, dir)) return 'Dropbox';
+  for (const k of ['OneDriveCommercial', 'OneDriveConsumer', 'OneDrive']) if (inOrAt(process.env[k], dir)) return 'OneDrive';
+  if (/[\\/]onedrive( - [^\\/]+)?([\\/]|$)/i.test(path.resolve(dir))) return 'OneDrive';
+  if (/[\\/]dropbox( \([^\\/]+\))?([\\/]|$)/i.test(path.resolve(dir))) return 'Dropbox';
+  return null;
+}
+/** Editions (not sync-conflict copies) in a folder that may hold a plan. */
+function countEditions(dir) {
+  try { return fs.readdirSync(path.join(dir, 'editions')).filter(f => f.endsWith('.json') && !/conflicted copy/i.test(f)).length; } catch (_) { return 0; }
+}
+/** Copy a whole plan into another folder (locks stay behind), then check every file arrived with the same size. */
+function copyPlan(from, to) {
+  const skip = (src) => { const r = path.relative(from, src); return r.split(path.sep)[0].toLowerCase() === 'locks' || /\.tmp$/i.test(src); };
+  fs.mkdirSync(to, { recursive: true });
+  fs.cpSync(from, to, { recursive: true, force: true, errorOnExist: false, filter: (src) => !skip(src) });
+  const bad = [];
+  let n = 0;
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const f = path.join(d, e.name);
+      if (skip(f)) continue;
+      if (e.isDirectory()) { walk(f); continue; }
+      n++;
+      const t = path.join(to, path.relative(from, f));
+      try { if (fs.statSync(t).size !== fs.statSync(f).size) bad.push(path.relative(from, f)); } catch (_) { bad.push(path.relative(from, f)); }
+    }
+  };
+  walk(from);
+  if (bad.length) throw new Error('Copied ' + n + ' files, but ' + bad.length + ' did not arrive intact: ' + bad.slice(0, 5).join(', ') + (bad.length > 5 ? ' …' : ''));
+  if (countEditions(to) !== countEditions(from)) throw new Error('The editions in the new folder do not match the current ones.');
+  return n;
+}
+
 // ---------- IPC ----------
 function setupIpc() {
   const h = (name, fn) => ipcMain.handle(name, async (_e, ...a) => {
     try { return await fn(...a); } catch (e) { log('ipc', name, e.stack || e.message); return { error: e.message }; }
   });
   h('boot', () => ({
-    dataDir: config.dataDir, dropboxRoot: store.dropboxRoot, machine: store.machine,
+    dataDir: config.dataDir, dropboxRoot: store.dropboxRoot, machine: store.machine, syncedBy: syncServiceOf(config.dataDir), phonePage: PHONE_PAGE,
     settings: store.readSettings(), people: store.readPeople(), editions: store.listEditions(),
     conflicts: store.listEditions().conflicts || [],
     lastEdition: config.lastEdition, ui: config.ui || {}, version: app.getVersion(), appName: NAME, test: TEST,
@@ -427,9 +468,45 @@ function setupIpc() {
   });
   h('data:open', () => { shell.openPath(config.dataDir); return { ok: true }; });
   h('data:choose', async () => {
-    const r = await dialog.showOpenDialog(win, { title: 'Data folder for ' + NAME, properties: ['openDirectory', 'createDirectory'] });
+    // test mode: --pick-dir stands in for the folder dialog, --answer N for every question box, and nothing restarts
+    const r = TEST && argVal('--pick-dir') ? { filePaths: [argVal('--pick-dir')] } : await dialog.showOpenDialog(win, { title: 'Data folder for ' + NAME, properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled || !r.filePaths[0]) return { canceled: true };
-    config.dataDir = r.filePaths[0]; saveConfig();
+    const ask = async (o) => { if (TEST && argVal('--answer') != null) { log('ask', o.message, '->', argVal('--answer')); return { response: Number(argVal('--answer')) }; } return dialog.showMessageBox(win, o); };
+    const to = path.resolve(r.filePaths[0]), from = path.resolve(config.dataDir);
+    if (samePath(from, to)) return { canceled: true, same: true };
+    if (insideDir(from, to) || insideDir(to, from)) {
+      await ask({ type: 'warning', title: NAME, message: 'Pick a folder outside the current data folder', detail: 'The new folder must not be inside the current data folder, nor contain it.\n\nCurrent:\n' + from });
+      return { canceled: true };
+    }
+    const n = countEditions(to);
+    if (n > 0) {
+      const a = await ask({
+        type: 'question', title: NAME, message: 'This folder already holds a ' + NAME + ' plan',
+        detail: n + (n === 1 ? ' edition' : ' editions') + ' in\n' + to + '\n\n' + NAME + ' restarts and uses that plan. The plan in the current folder is left untouched.',
+        buttons: ['Use this plan', 'Cancel'], defaultId: 0, cancelId: 1,
+      });
+      if (a.response !== 0) return { canceled: true };
+    } else {
+      const a = await ask({
+        type: 'question', title: NAME, message: 'Copy your plan to the new folder?',
+        detail: 'From:\n' + from + '\nTo:\n' + to + '\n\nCopy: everything comes along (editions, people, settings, attachments, history). The current folder is left untouched.\n'
+          + 'Start empty: a new, empty plan in the new folder.\n\n'
+          + 'Setting up a second PC? Then this folder should already hold your plan. Cancel, wait until OneDrive or Dropbox has finished downloading it (an "editions" folder appears), and choose it again.',
+        buttons: ['Copy my plan there', 'Start empty there', 'Cancel'], defaultId: 0, cancelId: 2,
+      });
+      if (a.response === 2) return { canceled: true };
+      if (a.response === 0) {
+        try { copyPlan(from, to); } catch (e) {
+          log('copy plan failed', e.message);
+          await ask({ type: 'error', title: NAME, message: 'The plan could not be copied', detail: e.message + '\n\nNothing was changed: ' + NAME + ' keeps using\n' + from });
+          return { error: e.message };
+        }
+        log('plan copied', from, '->', to);
+      }
+    }
+    if (config.lastEdition && n > 0 && !fs.existsSync(path.join(to, 'editions', config.lastEdition + '.json'))) delete config.lastEdition;
+    config.dataDir = to; saveConfig();
+    if (TEST) { log('data folder now', to); return { ok: true, dataDir: to }; }
     app.relaunch(); quit();
     return { ok: true };
   });

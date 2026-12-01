@@ -219,6 +219,9 @@
     .prose h2 { color: var(--text); font-size: clamp(1.3rem, 3vw, 1.7rem); letter-spacing: -.02em; margin: 0 0 .7rem; }
     ol.steps { color: var(--text-soft); max-width: 70ch; padding-left: 1.3rem; }
     ol.steps li { margin-bottom: .45rem; }
+    ul.steps { color: var(--text-soft); max-width: 70ch; padding-left: 1.3rem; }
+    ul.steps li { margin-bottom: .45rem; }
+    .prose h3 { color: var(--text); font-size: 1.05rem; margin: 1.3rem 0 .4rem; }
 
     footer {
       border-top: 1px solid var(--border); padding: 2rem 1.5rem;
@@ -290,6 +293,7 @@
       <div class="hero-actions">
         <a class="btn btn-primary" href="https://github.com/DEX-2DPHYS/dex-2dphys.github.io/releases/download/dtu-planner/DTUPlanner-setup.exe">Download for Windows</a>
         <a class="btn btn-ghost" href="#install">How to install</a>
+        <a class="btn btn-ghost" href="#sharing">Several PCs &amp; phone</a>
         <a class="btn btn-ghost" href="https://github.com/DEX-2DPHYS/dex-2dphys.github.io/tree/main/tools/dtu-planner/app" target="_blank" rel="noopener">Source on GitHub</a>
       </div>
       <p class="version-line" id="versionLine">Windows 10/11, 64-bit · installs for your user, no admin rights needed</p>
@@ -350,12 +354,73 @@
         code-signed, so Windows SmartScreen shows "Windows protected your PC". Click
         <strong>More info</strong>, then <strong>Run anyway</strong>. This happens once.</p>
         <p>On first start it asks where to keep your data. A synced folder (Dropbox,
-        OneDrive) keeps the same plan on all your PCs and gives you version history.</p>
+        OneDrive) keeps the same plan on all your PCs and gives you version history; see
+        <a href="#sharing">Several PCs and your phone</a>.</p>
       </div>
       <div class="hero-actions" style="margin-top:.4rem;margin-bottom:1.6rem">
         <a class="btn btn-primary" href="https://github.com/DEX-2DPHYS/dex-2dphys.github.io/releases/download/dtu-planner/DTUPlanner-setup.exe">Installer (recommended)</a>
         <a class="btn btn-ghost" href="https://github.com/DEX-2DPHYS/dex-2dphys.github.io/releases/download/dtu-planner/DTUPlanner-portable.exe">Portable .exe</a>
         <a class="btn btn-ghost" href="https://github.com/DEX-2DPHYS/dex-2dphys.github.io/releases?q=dtu-planner&amp;expanded=true">All versions</a>
+      </div>
+
+      <div class="section-label" id="sharing">Several PCs and your phone</div>
+      <div class="prose">
+        <p>Your whole plan is plain files in one <strong>data folder</strong>. Put that
+        folder inside <strong>OneDrive</strong> or <strong>Dropbox</strong> and point
+        DTU Planner on each PC at it: every PC then works on the same plan, and the sync
+        program also keeps earlier versions. The same guide is in the program under
+        <strong>?</strong> › <em>Several PCs &amp; your phone</em>, together with where
+        your data folder is right now.</p>
+
+        <h3>With OneDrive (your DTU account)</h3>
+        <ol class="steps">
+          <li><strong>Every PC: sign in to OneDrive with your DTU account.</strong> At DTU
+          this is usually done already. At home: OneDrive icon in the taskbar › Settings ›
+          Account › Add an account. A folder called <em>OneDrive - Danmarks Tekniske
+          Universitet</em> then appears in Explorer.</li>
+          <li><strong>First PC: move your plan into OneDrive.</strong> In DTU Planner,
+          Settings › Data › <em>Use another data folder…</em>, make a new folder inside the
+          OneDrive folder (for example <em>DTU Planner Data</em>), select it and choose
+          <strong>Copy my plan there</strong>. DTU Planner copies everything, checks the
+          copy and restarts. The old folder is left untouched as a backup.</li>
+          <li><strong>Keep it on the PC.</strong> In Explorer, right-click the new folder ›
+          <em>Always keep on this device</em>, so DTU Planner never waits for files that
+          exist only online.</li>
+          <li><strong>Other PCs:</strong> install DTU Planner from this page, wait until the
+          folder (with an <em>editions</em> folder inside) has arrived through OneDrive,
+          then Settings › Data › <em>Use another data folder…</em>, pick that folder and
+          choose <strong>Use this plan</strong>.</li>
+        </ol>
+
+        <h3>With Dropbox</h3>
+        <p>The same steps, with a folder inside Dropbox. Dropbox also makes the phone
+        app and the calendar subscription for Outlook and the iPhone possible.</p>
+
+        <h3>Your phone</h3>
+        <ul class="steps">
+          <li><strong>Read your plan anywhere.</strong> DTU Planner writes a phone-sized
+          PDF of the open month to <em>phone\DTU Planner.pdf</em> in the data folder.
+          Open it from the OneDrive or Dropbox app on your phone.</li>
+          <li><strong>Change things from the phone</strong>: progress, timeline steps, new
+          tasks, notes, photos and voice memos. Open
+          <a href="phone/">the phone app</a> in Safari, log in to Dropbox (a free account
+          is enough), then Share › <em>Add to Home Screen</em>. The phone app uses only its
+          own folder, Dropbox › Apps › DTU Planner, so <strong>your plan itself can stay
+          in OneDrive</strong>. You need the Dropbox desktop program on at least one PC
+          that runs DTU Planner; if you use selective sync, tick <em>Apps</em>. What you
+          change on the phone comes back to the PC as suggestions to approve.</li>
+        </ul>
+
+        <h3>Good habits</h3>
+        <ul class="steps">
+          <li>Work on one PC at a time. If the same month is open on two PCs, DTU Planner
+          warns you; if both changed it, it asks which version to keep, and the other is
+          kept in History.</li>
+          <li>Let OneDrive or Dropbox finish syncing before you shut a PC down.</li>
+          <li>If the sync program ever keeps two versions of a month (a file with a PC
+          name or "conflicted copy" in its name), DTU Planner tells you at start. Nothing
+          is lost: open the data folder and compare.</li>
+        </ul>
       </div>
 
       <div class="section-label">Updates and your data</div>

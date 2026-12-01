@@ -101,9 +101,10 @@ class Store {
     if (!fs.existsSync(dir)) return [];
     const out = [];
     const conflicts = [];
-    for (const f of fs.readdirSync(dir)) {
-      if (!f.endsWith('.json')) continue;
-      if (/conflicted copy/i.test(f)) { conflicts.push(f); continue; }
+    const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+    const syncCopy = this.syncCopyTest(files);
+    for (const f of files) {
+      if (/conflicted copy/i.test(f) || syncCopy(f)) { conflicts.push(f); continue; }
       const id = f.slice(0, -5);
       let title = id, modified = null, count = 0;
       try {
@@ -117,6 +118,27 @@ class Store {
     out.sort((a, b) => b.id.localeCompare(a.id, undefined, { numeric: true }));
     if (conflicts.length) out.conflicts = conflicts;
     return out;
+  }
+
+  /** OneDrive keeps a losing version as "<name>-<PC name>.json" (sometimes "-<PC name>-1.json").
+      A file counts as such a copy only when <name> is another edition and the PC is one that used this folder. */
+  syncCopyTest(files) {
+    const machines = new Set([String(this.machine || '').toLowerCase()]);
+    try {
+      for (const f of fs.readdirSync(this.p('locks'))) {
+        try { const l = JSON.parse(fs.readFileSync(this.p('locks', f), 'utf8')); if (l && l.machine) machines.add(String(l.machine).toLowerCase()); } catch (_) {}
+      }
+    } catch (_) {}
+    machines.delete('');
+    const ids = new Set(files.map(f => f.slice(0, -5).toLowerCase()));
+    return (f) => {
+      const id = f.slice(0, -5).toLowerCase();
+      for (const m of machines) {
+        const mm = id.match(new RegExp('^(.+)-' + m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(-\\d+)?$'));
+        if (mm && ids.has(mm[1])) return true;
+      }
+      return false;
+    };
   }
 
   loadEdition(id) {
