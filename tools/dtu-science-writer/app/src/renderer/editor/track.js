@@ -72,7 +72,8 @@ export function resolve(view, accept, opts = {}) {
   const ids = new Set(list.map(c => c.id));
   const tr = resolveChanges(state.tr, { accept, pick: (id) => ids.has(id) });
   if (!tr.docChanged) return 0;
-  view.dispatch(untracked(tr).scrollIntoView());
+  // no scrollIntoView: the selection may be anywhere (e.g. still at the top when a card's button was clicked), and the view must stay where it is
+  view.dispatch(untracked(tr));
   return list.length;
 }
 

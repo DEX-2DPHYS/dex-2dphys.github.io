@@ -77327,7 +77327,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const ids = new Set(list3.map((c) => c.id));
     const tr2 = resolveChanges(state2.tr, { accept, pick: (id2) => ids.has(id2) });
     if (!tr2.docChanged) return 0;
-    view.dispatch(untracked(tr2).scrollIntoView());
+    view.dispatch(untracked(tr2));
     return list3.length;
   }
   function gotoChange(view, dir = 1) {
