@@ -1,6 +1,6 @@
 /* User settings (per Windows user, stored by the main process in config.json): name and initials,
    used for comments, track changes and the "being edited by" lock. */
-import { app, api } from '../context.js';
+import { app, api, runCommand } from '../context.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 export const initialsOf = (name) => String(name || '').trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).join('').slice(0, 3);
@@ -32,6 +32,27 @@ async function connectZotero(dlg) {
   await showZotero(dlg);
 }
 
+/* AIssistent (main/aissistent.js): the keys stay in the main process, encrypted; only whether one is set comes here */
+const AI_NAMES = { anthropic: 'Claude (Anthropic)', mistral: 'Mistral', openai: 'ChatGPT (OpenAI)' };
+async function showAi(dlg) {
+  const st = await api.ai('status');
+  for (const p of Object.keys(AI_NAMES)) {
+    const row = dlg.querySelector('[data-ai="' + p + '"]');
+    if (!row) continue;
+    row.querySelector('.aist').textContent = st.keys[p] ? 'key stored' : 'no key';
+    row.querySelector('[data-act="aiclear"]').hidden = !st.keys[p];
+  }
+  const w = dlg.querySelector('[data-k="aiws"]'); if (w && document.activeElement !== w) w.value = st.workspace || '';
+}
+async function aiConnect(dlg, p) {
+  const input = dlg.querySelector('[data-ai="' + p + '"] input'), el = dlg.querySelector('[data-ai="' + p + '"] .aist');
+  if (!input.value.trim()) return;
+  const r = await api.ai('setKey', { provider: p, key: input.value.trim() });
+  input.value = '';                                  // the key is not kept in the page
+  if (r && r.error) { el.textContent = r.error; return; }
+  await showAi(dlg);
+}
+
 /** Settings dialog. Resolves true when saved, false when cancelled. */
 export function openSettings({ reason } = {}) {
   return new Promise((resolve) => {
@@ -48,6 +69,11 @@ export function openSettings({ reason } = {}) {
       + '<div class="zot"><span class="lab">Zotero</span> <span class="zst">…</span>'
       + '<div class="zrow"><input type="password" data-k="zkey" autocomplete="off" spellcheck="false" placeholder="API key from zotero.org/settings/keys (allow write access)">'
       + '<button data-act="zconnect">Connect</button><button data-act="zremove" class="quiet">Remove</button></div></div>'
+      + '<div class="zot ai"><span class="lab">AIssistent</span> <small>(suggestions from a language model; it never writes in your document)</small>'
+      + '<label class="check"><input type="checkbox" data-k="aiEnabled"' + (s.aiEnabled ? ' checked' : '') + '> Switch on the AIssistent <small>(a bar at the left; the text you select is sent to the provider you choose)</small></label>'
+      + Object.entries(AI_NAMES).map(([p, n]) => '<div class="zrow" data-ai="' + p + '"><span class="aiL">' + n + '</span> <span class="aist">…</span><input type="password" autocomplete="off" spellcheck="false" placeholder="API key">'
+        + '<button data-act="aiconnect" data-p="' + p + '">Store</button><button data-act="aiclear" data-p="' + p + '" class="quiet">Remove</button></div>').join('')
+      + '<label>Anthropic workspace ID <small>(only for keys that start sk-ant-usr-)</small><input data-k="aiws" spellcheck="false"></label></div>'
       + '<div class="buttons"><button data-act="cancel">Cancel</button><button data-act="save" class="primary">Save</button></div></div>';
     const name = dlg.querySelector('[data-k="name"]'), ini = dlg.querySelector('[data-k="initials"]');
     let iniTouched = !!s.initials;
@@ -58,13 +84,18 @@ export function openSettings({ reason } = {}) {
       const act = e.target.dataset.act;
       if (e.target === dlg || act === 'cancel') return close(false);
       if (act === 'zconnect') { await connectZotero(dlg); return; }
+      if (act === 'aiconnect') { await aiConnect(dlg, e.target.dataset.p); return; }
+      if (act === 'aiclear') { await api.ai('clearKey', { provider: e.target.dataset.p }); await showAi(dlg); return; }
       if (act === 'zremove') { await api.refs('zoteroClearKey'); await showZotero(dlg); return; }
       if (act === 'save') {
         const eqHidePreview = dlg.querySelector('[data-k="eqHidePreview"]').checked;
         const alwaysDocx = dlg.querySelector('[data-k="alwaysDocx"]').checked;
         const wordZotero = dlg.querySelector('[data-k="wordZotero"]').checked;
-        app.settings = { ...app.settings, name: name.value.trim(), initials: (ini.value.trim() || initialsOf(name.value)).toUpperCase(), eqHidePreview, alwaysDocx, wordZotero };
-        await api.settings('set', { name: app.settings.name, initials: app.settings.initials, eqHidePreview, alwaysDocx, wordZotero });
+        const aiEnabled = dlg.querySelector('[data-k="aiEnabled"]').checked;
+        await api.ai('setWorkspace', dlg.querySelector('[data-k="aiws"]').value);
+        app.settings = { ...app.settings, name: name.value.trim(), initials: (ini.value.trim() || initialsOf(name.value)).toUpperCase(), eqHidePreview, alwaysDocx, wordZotero, aiEnabled };
+        await api.settings('set', { name: app.settings.name, initials: app.settings.initials, eqHidePreview, alwaysDocx, wordZotero, aiEnabled });
+        runCommand('aissistentRefresh');
         close(true);
       }
     };
@@ -73,7 +104,7 @@ export function openSettings({ reason } = {}) {
       if (e.key === 'Enter' && e.target.dataset.k === 'zkey') { e.preventDefault(); connectZotero(dlg); return; }
       if (e.key === 'Enter') dlg.querySelector('[data-act="save"]').click();
     };
-    showZotero(dlg);
+    showZotero(dlg); showAi(dlg);
     dlg.hidden = false;
     name.focus(); name.select();
   });

@@ -28,3 +28,5 @@ export { splitListItem } from 'prosemirror-schema-list';
 export { history, undo, redo } from 'prosemirror-history';
 export { Slice, Fragment } from 'prosemirror-model';
 export { pageBreaks, PAGE_GEOMETRY } from '../src/core/pages.js';
+export { manuscriptModel, selectionInfo, buildContext, formulaContext, rangeText, sectionRange, blockAt, textOf, placeholder } from '../src/core/aitext.js';
+export { locateQuote, proposeTextEdit, proposeFormulaEdit, wordHunks, diffOps, isOnlyTracked, findFormula } from '../src/core/aiapply.js';

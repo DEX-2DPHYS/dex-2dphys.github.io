@@ -1,6 +1,6 @@
 /* DTU Science Writer — renderer entry. Wires the modules together and opens the first document.
    Structure (see context.js): editor/ = editing surface, ui/ = toolbar, dialogs, status; doc/ = files, preview, export. */
-import { app, api, onLoad } from './context.js';
+import { app, api, onLoad, runCommand } from './context.js';
 import { NEW_DOC } from './editor/editor.js';
 import { loadDocument, openPath } from './doc/files.js';
 import { togglePreview } from './doc/preview.js';
@@ -14,6 +14,7 @@ import './ui/figviewer.js';
 import './ui/status.js';
 import './ui/limits.js';
 import './ui/commentspane.js';
+import './ui/aissistent.js';
 import { wireToolbar } from './ui/toolbar.js';
 import { wireUpdateBar } from './ui/updatebar.js';
 import { loadSettings } from './ui/settings.js';
@@ -25,6 +26,7 @@ import './testhook.js';
 (async function boot() {
   app.info = await api.boot();
   await loadSettings();
+  runCommand('aissistentRefresh');                   // the AIssistent button only when switched on in Settings
   wireToolbar();
   wireZoom();
   wireSplitter();

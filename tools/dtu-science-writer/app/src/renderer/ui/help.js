@@ -17,7 +17,7 @@ export const GUIDE = [
     ['In the text', '<kbd>Ctrl+M</kbd>, or type <code>$x^2$</code>. Type as you would say it: <code>x^2</code>, <code>a_n</code>, <code>\\alpha</code>, <code>/</code> for a fraction. <kbd>Enter</kbd> or <kbd>Esc</kbd> leaves the equation.'],
     ['On its own line', '<kbd>Ctrl+Shift+M</kbd>. The <b>#</b> button switches its number on or off.'],
     ['Symbols', 'While an equation is open, palettes stand left and right of the page: structures, Greek, operators, arrows.'],
-    ['Bold, upright, text', 'Inside an equation: <kbd>Ctrl+B</kbd> bold (vectors), <kbd>Ctrl+I</kbd> upright (units, labels), <kbd>Ctrl+T</kbd> ordinary text.'],
+    ['Bold, upright, text', 'Inside an equation: <kbd>Ctrl+B</kbd> bold (vectors), <kbd>Ctrl+I</kbd> upright (units, labels), <kbd>Ctrl+T</kbd> text: upright, in the equation font, spaces kept, and <code>^2</code> still works (units such as m^2 s^-1). In Text, <code>/</code> is a plain slash (J/m^2); elsewhere <code>/</code> makes a fraction, and <kbd>Ctrl+/</kbd> types a plain slash.'],
     ['From LaTeX', 'Paste LaTeX source into the text: <code>$…$</code>, <code>equation</code>, <code>align</code> and the references between them become real equations.'],
   ]],
   ['Figures and tables', [
@@ -42,6 +42,7 @@ export const GUIDE = [
   ['Working with others', [
     ['Comments', 'Select text (or click an equation), <kbd>Ctrl+Alt+M</kbd>, type, <kbd>Ctrl+Enter</kbd>. Reply and resolve on the card beside the page.'],
     ['Hide the margin', '<b>Hide</b> at the top of the comment margin (or View → Comments and changes beside the page) gives the page its full width. Click the count at the bottom of the window to show it again.'],
+    ['AIssistent (optional)', 'Off until you tick it in <b>File → Settings → AIssistent</b> and store an API key for Claude, Mistral or ChatGPT (kept encrypted on this PC). Then <b>AIssistent</b> in the toolbar (<kbd>Ctrl+Shift+A</kbd>) opens a bar at the left: pick provider and model, select text, press Improve / Shorten / Grammar / Explain or write your own request. Click an equation or inline formula and press <b>Check formula</b>: syntax, internal consistency, meaning against the text. It never writes in your document. Each suggestion is shown old → new; only your button press turns it into a <i>tracked change</i> by the AIssistent (accept or reject like any other, Ctrl+Z undoes it). What you select and its section is sent to the chosen provider.'],
     ['Track changes', '<b>Track</b> (<kbd>Ctrl+Shift+T</kbd>): from then on what you type, delete or move is a suggestion in your colour. Each has a card with ✓ Accept and ✗ Reject. Review menu: next change <kbd>F7</kbd>, accept or reject all, show the final or the original text.'],
     ['On a shared drive', 'The first to open a paper edits it; the others get it read-only and can still comment. A save never overwrites someone else’s newer version.'],
     ['Co-authors in Word', '<b>Word</b> exports a real Word file: equations, numbered captions, cross-references, comments, tracked changes. File → <b>Import Word document…</b> brings their version back, with their comments and tracked changes.'],

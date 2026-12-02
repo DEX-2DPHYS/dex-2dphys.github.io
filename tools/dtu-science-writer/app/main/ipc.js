@@ -11,6 +11,7 @@ const docs = require('./docs.js');
 const refs = require('./refs.js');
 const csl = require('./csl.js');
 const zweb = require('./zotero.js');
+const ai = require('./aissistent.js');
 
 /* Every call is checked to come from our own page in our own window (guard.js). */
 const refuse = (what) => { const e = new Error(what + ' is not allowed: the program only reads and writes files you chose yourself.'); e.code = 'NOT_ALLOWED'; return e; };
@@ -29,7 +30,7 @@ function registerIpc() {
   on('view:state', (_e, s) => {                          // keep the View menu ticks in step with the page
     const m = Menu.getApplicationMenu(), it = m && m.getMenuItemById('preview');
     if (it && s && typeof s.preview === 'boolean') it.checked = s.preview;
-    for (const k of ['comments', 'showResolved']) { const it2 = m && m.getMenuItemById(k); if (it2 && s && typeof s[k] === 'boolean') it2.checked = s[k]; }
+    for (const k of ['comments', 'showResolved', 'aissistent']) { const it2 = m && m.getMenuItemById(k); if (it2 && s && typeof s[k] === 'boolean') it2.checked = s[k]; }
     const pb = m && m.getMenuItemById('pageBreaks');
     if (pb && s && typeof s.pageBreaks === 'boolean') pb.checked = s.pageBreaks;
     const tk = m && m.getMenuItemById('tracking');
@@ -46,6 +47,9 @@ function registerIpc() {
     if (op === 'set') { ctx.config.user = { ...ctx.config.user, ...data }; ctx.saveConfig(); }
     return { ...ctx.config.user, suggestedName: ctx.config.user.name ? undefined : os.userInfo().username };
   });
+
+  /* the AIssistent (main/aissistent.js): keys and calls to the language models; it gets text and returns suggestions only */
+  h('ai', (op, data) => ai.handle(op, data));
 
   /* recent files */
   // the document that was open when the app last closed (main.js), if it still exists; older settings files: the newest recent one

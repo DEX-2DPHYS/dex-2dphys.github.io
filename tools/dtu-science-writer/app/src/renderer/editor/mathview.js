@@ -17,16 +17,25 @@ export const mathEvents = new EventTarget();
 export const MATH_MODES = {
   bold: { label: 'Bold', key: 'b', title: 'Bold, for vectors and matrices (Ctrl+B)' },
   up: { label: 'Upright', key: 'i', title: 'Italic off: upright letters for units, labels, d, e, i (Ctrl+I)' },
-  text: { label: 'Text', key: 't', title: 'Plain text with spaces, e.g. “for all”, “if” (Ctrl+T)' },
+  text: { label: 'Text', key: 't', title: 'Upright text with spaces in the equation font, e.g. “for all”, “m^2” (Ctrl+T)' },
 };
+/* "Text" stays in MATH mode (like MathType's Text style): upright letters in the equation font, spaces kept, and
+   ^ _ \frac etc. still work, so units such as m^2 can be typed. MathLive's own \text{} mode would switch to the
+   body font (Arial) and make ^ a literal character. */
 export function mathModeOn(f, mode) {
   try {
-    if (mode === 'text') return f.mode === 'text';
+    if (mode === 'text') return !!f._textMode;
     return f.queryStyle({ variantStyle: mode === 'bold' ? 'bold' : 'up' }) === 'all';
   } catch (_) { return false; }
 }
 export function toggleMathMode(f, mode) {
-  if (mode === 'text') f.executeCommand(['switchMode', f.mode === 'text' ? 'math' : 'text']);
+  if (mode === 'text') {
+    const on = !f._textMode;
+    f._textMode = on;
+    if (f.mode === 'text') f.executeCommand(['switchMode', 'math']);
+    const isUp = f.queryStyle({ variantStyle: 'up' }) === 'all';
+    if (on !== isUp) f.applyStyle({ variantStyle: 'up' }, { operation: 'toggle' });
+  }
   else f.applyStyle({ variantStyle: mode === 'bold' ? 'bold' : 'up' }, { operation: 'toggle' });
   f.focus();
   mathEvents.dispatchEvent(new Event('mode'));
@@ -86,6 +95,14 @@ class MathView {
       if (e.key === 'Escape') { e.preventDefault(); this.leave('after'); }
       const mode = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && Object.keys(MATH_MODES).find(m => MATH_MODES[m].key === e.key.toLowerCase());
       if (mode) { e.preventDefault(); e.stopPropagation(); toggleMathMode(f, mode); return; }
+      // "/" makes a fraction, except in Text mode (units: J/m^2) and with Ctrl+/ : then it is a plain slash
+      if (e.key === '/' && !e.altKey && ((f._textMode && !e.ctrlKey && !e.metaKey) || ((e.ctrlKey || e.metaKey) && !e.shiftKey)) && f.mode === 'math') {
+        e.preventDefault(); e.stopPropagation(); f.insert('/', { format: 'latex' });
+        if (f._textMode && f.queryStyle({ variantStyle: 'up' }) !== 'all') f.applyStyle({ variantStyle: 'up' }, { operation: 'set' });
+        return;
+      }
+      // in Text mode a space is a real (visible) space
+      if (e.key === ' ' && f._textMode && !e.ctrlKey && !e.metaKey && f.mode === 'math') { e.preventDefault(); e.stopPropagation(); f.insert('\\ ', { format: 'latex' }); if (f.queryStyle({ variantStyle: 'up' }) !== 'all') f.applyStyle({ variantStyle: 'up' }, { operation: 'set' }); return; }
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'y')) e.stopPropagation();
     }, true);
     f.addEventListener('focusout', () => { setTimeout(() => { if (this.field && !this.field.hasFocus()) this.close(true); }, 0); });

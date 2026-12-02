@@ -26,12 +26,12 @@
     }
     return to2;
   };
-  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  var __toESM = (mod, isNodeMode, target2) => (target2 = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
     // If the importer is in node compatibility mode or this is not an ESM
     // file that has been converted to a CommonJS file using a Babel-
     // compatible transform (i.e. "__esModule" has not been set), then set
     // "default" to the CommonJS "module.exports" for node compatibility.
-    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target2, "default", { value: mod, enumerable: true }) : target2,
     mod
   ));
 
@@ -4826,7 +4826,7 @@
         }
         return next;
       };
-      CSL2.expandMacro = function(macro_key_token, target) {
+      CSL2.expandMacro = function(macro_key_token, target2) {
         var mkey, macro_nodes, end_of_macro, func;
         mkey = macro_key_token.postponed_macro;
         var sort_direction = macro_key_token.strings.sort_direction;
@@ -4857,7 +4857,7 @@
           macro_key_token.juris = mkey;
           this.opt.update_mode = CSL2.POSITION;
         }
-        CSL2.Node.group.build.call(macro_key_token, this, target, true);
+        CSL2.Node.group.build.call(macro_key_token, this, target2, true);
         if (!this.cslXml.getNodeValue(macro_nodes)) {
           CSL2.error('CSL style error: undefined macro "' + mkey + '"');
         }
@@ -4877,7 +4877,7 @@
           })(mkey);
           var text_node = new CSL2.Token("text", CSL2.SINGLETON);
           text_node.execs.push(func);
-          target.push(text_node);
+          target2.push(text_node);
         }
         end_of_macro = new CSL2.Token("group", CSL2.END);
         end_of_macro.strings.sort_direction = sort_direction;
@@ -4892,7 +4892,7 @@
         if (macro_key_token.juris) {
           end_of_macro.juris = mkey;
         }
-        CSL2.Node.group.build.call(end_of_macro, this, target, true);
+        CSL2.Node.group.build.call(end_of_macro, this, target2, true);
         this.build.macro_stack.pop();
       };
       CSL2.getMacroTarget = function(mkey) {
@@ -4921,7 +4921,7 @@
         }
       };
       CSL2.XmlToToken = function(state2, tokentype, explicitTarget, var_stack) {
-        var name, txt2, attrfuncs, attributes, decorations4, token, key2, target;
+        var name, txt2, attrfuncs, attributes, decorations4, token, key2, target2;
         name = state2.cslXml.nodename(this);
         if (state2.build.skip && state2.build.skip !== name) {
           return;
@@ -4970,11 +4970,11 @@
           }
         }
         if (explicitTarget) {
-          target = explicitTarget;
+          target2 = explicitTarget;
         } else {
-          target = state2[state2.build.area].tokens;
+          target2 = state2[state2.build.area].tokens;
         }
-        CSL2.Node[name].build.call(token, state2, target, true);
+        CSL2.Node[name].build.call(token, state2, target2, true);
       };
       CSL2.DateParser = function() {
         var epochPairs = [
@@ -5393,12 +5393,12 @@
         this.sys = sys;
         if (typeof Object.assign != "function") {
           Object.defineProperty(Object, "assign", {
-            value: function assign(target) {
+            value: function assign(target2) {
               "use strict";
-              if (target == null) {
+              if (target2 == null) {
                 throw new TypeError("Cannot convert undefined or null to object");
               }
-              var to2 = Object(target);
+              var to2 = Object(target2);
               for (var index = 1; index < arguments.length; index++) {
                 var nextSource = arguments[index];
                 if (nextSource != null) {
@@ -5572,19 +5572,19 @@
         ret.push("'");
         this.opt.close_quotes_array = ret;
       };
-      CSL2.makeBuilder = function(me3, target) {
+      CSL2.makeBuilder = function(me3, target2) {
         var var_stack = [];
         var node_stack = [];
         function runStart(node) {
           node_stack.push(node);
-          CSL2.XmlToToken.call(node, me3, CSL2.START, target, var_stack);
+          CSL2.XmlToToken.call(node, me3, CSL2.START, target2, var_stack);
         }
         function runEnd() {
           var node = node_stack.pop();
-          CSL2.XmlToToken.call(node, me3, CSL2.END, target, var_stack);
+          CSL2.XmlToToken.call(node, me3, CSL2.END, target2, var_stack);
         }
         function runSingle(node) {
-          CSL2.XmlToToken.call(node, me3, CSL2.SINGLETON, target, var_stack);
+          CSL2.XmlToToken.call(node, me3, CSL2.SINGLETON, target2, var_stack);
         }
         function buildStyle(nodes2, parent, node_stack2) {
           if (!node_stack2) {
@@ -5616,11 +5616,11 @@
         }
         return buildStyle;
       };
-      CSL2.Engine.prototype.buildTokenLists = function(area_nodes, target) {
+      CSL2.Engine.prototype.buildTokenLists = function(area_nodes, target2) {
         if (!this.cslXml.getNodeValue(area_nodes)) {
           return;
         }
-        var builder = CSL2.makeBuilder(this, target);
+        var builder = CSL2.makeBuilder(this, target2);
         var mynode;
         if ("undefined" === typeof area_nodes.length) {
           mynode = area_nodes;
@@ -5746,18 +5746,18 @@
         len = CSL2.AREAS.length;
         for (pos = 0; pos < len; pos += 1) {
           area = CSL2.AREAS[pos];
-          var tokens = this[area].tokens;
-          this.configureTokenList(tokens);
+          var tokens2 = this[area].tokens;
+          this.configureTokenList(tokens2);
         }
         this.version = CSL2.version;
         return this.state;
       };
-      CSL2.Engine.prototype.configureTokenList = function(tokens) {
+      CSL2.Engine.prototype.configureTokenList = function(tokens2) {
         var dateparts_master, token, dateparts, part, ppos, pppos, llen, lllen;
         dateparts_master = ["year", "month", "day"];
-        llen = tokens.length - 1;
+        llen = tokens2.length - 1;
         for (ppos = llen; ppos > -1; ppos += -1) {
-          token = tokens[ppos];
+          token = tokens2[ppos];
           if ("date" === token.name && CSL2.END === token.tokentype) {
             dateparts = [];
           }
@@ -9623,7 +9623,7 @@
         }
       };
       CSL2.Engine.prototype.localeSet = function(myxml, lang_in, lang_out) {
-        var blob, locale, nodes2, attributes, pos, term, form, termname, styleopts, date, attrname, len, genderform, target, i2, ilen;
+        var blob, locale, nodes2, attributes, pos, term, form, termname, styleopts, date, attrname, len, genderform, target2, i2, ilen;
         lang_in = lang_in.replace("_", "-");
         lang_out = lang_out.replace("_", "-");
         if (this.opt.development_extensions.normalize_lang_keys_to_lowercase) {
@@ -9737,24 +9737,24 @@
           if (genderform) {
             this.locale[lang_out].terms[termname][genderform] = {};
             this.locale[lang_out].terms[termname][genderform][form] = [];
-            target = this.locale[lang_out].terms[termname][genderform];
+            target2 = this.locale[lang_out].terms[termname][genderform];
             genderized_terms[termname] = true;
           } else {
             this.locale[lang_out].terms[termname][form] = [];
-            target = this.locale[lang_out].terms[termname];
+            target2 = this.locale[lang_out].terms[termname];
           }
           if (myxml.numberofnodes(myxml.getNodesByName(term, "multiple"))) {
-            target[form][0] = myxml.getNodeValue(term, "single");
-            if (target[form][0].indexOf("%s") > -1) {
+            target2[form][0] = myxml.getNodeValue(term, "single");
+            if (target2[form][0].indexOf("%s") > -1) {
               this.opt.hasPlaceholderTerm = true;
             }
-            target[form][1] = myxml.getNodeValue(term, "multiple");
-            if (target[form][1].indexOf("%s") > -1) {
+            target2[form][1] = myxml.getNodeValue(term, "multiple");
+            if (target2[form][1].indexOf("%s") > -1) {
               this.opt.hasPlaceholderTerm = true;
             }
           } else {
-            target[form] = myxml.getNodeValue(term);
-            if (target[form].indexOf("%s") > -1) {
+            target2[form] = myxml.getNodeValue(term);
+            if (target2[form].indexOf("%s") > -1) {
               this.opt.hasPlaceholderTerm = true;
             }
           }
@@ -9894,7 +9894,7 @@
       };
       CSL2.Node = {};
       CSL2.Node.bibliography = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           if (this.tokentype === CSL2.START) {
             state2.build.area = "bibliography";
             state2.build.root = "bibliography";
@@ -9906,11 +9906,11 @@
             };
             this.execs.push(func);
           }
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.Node.choose = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func;
           if (this.tokentype === CSL2.START) {
             func = function(state3) {
@@ -9923,7 +9923,7 @@
             };
           }
           this.execs.push(func);
-          target.push(this);
+          target2.push(this);
         },
         configure: function(state2, pos) {
           if (this.tokentype === CSL2.END) {
@@ -9936,7 +9936,7 @@
         }
       };
       CSL2.Node.citation = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           if (this.tokentype === CSL2.START) {
             state2.build.area = "citation";
             state2.build.root = "citation";
@@ -9956,7 +9956,7 @@
             }
             state2.citation.srt = new CSL2.Registry.Comparifier(state2, "citation_sort");
           }
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.Node["#comment"] = {
@@ -9965,7 +9965,7 @@
         }
       };
       CSL2.Node.date = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func, date_obj, len, pos, part, dpx, parts, mypos, start, end;
           if (this.tokentype === CSL2.START || this.tokentype === CSL2.SINGLETON) {
             state2.dateput.string(state2, state2.dateput.queue);
@@ -9976,7 +9976,7 @@
             state2.build.date_parts = [];
             state2.build.date_variables = this.variables;
             if (!state2.build.extension) {
-              CSL2.Util.substituteStart.call(this, state2, target);
+              CSL2.Util.substituteStart.call(this, state2, target2);
             }
             if (state2.build.extension) {
               func = CSL2.dateMacroAsSortKey;
@@ -10063,16 +10063,16 @@
             };
             this.execs.push(func);
           }
-          target.push(this);
+          target2.push(this);
           if (this.tokentype === CSL2.END || this.tokentype === CSL2.SINGLETON) {
             if (!state2.build.extension) {
-              CSL2.Util.substituteEnd.call(this, state2, target);
+              CSL2.Util.substituteEnd.call(this, state2, target2);
             }
           }
         }
       };
       CSL2.Node["date-part"] = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func, pos, len, first_date, value, value_end, real, have_collapsed, invoked, precondition, known_year, bc2, ad2, bc_end, ad_end, ready, curr, dcurr, number, num2, formatter, item, blob;
           if (!this.strings.form) {
             this.strings.form = "long";
@@ -10314,23 +10314,23 @@
             }
           };
           this.execs.push(func);
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.Node["else-if"] = {
         //
         // these function are the same as those in if, might just clone
-        build: function(state2, target) {
-          CSL2.Conditions.TopNode.call(this, state2, target);
-          target.push(this);
+        build: function(state2, target2) {
+          CSL2.Conditions.TopNode.call(this, state2, target2);
+          target2.push(this);
         },
         configure: function(state2, pos) {
           CSL2.Conditions.Configure.call(this, state2, pos);
         }
       };
       CSL2.Node["else"] = {
-        build: function(state2, target) {
-          target.push(this);
+        build: function(state2, target2) {
+          target2.push(this);
         },
         configure: function(state2, pos) {
           if (this.tokentype === CSL2.START) {
@@ -10339,7 +10339,7 @@
         }
       };
       CSL2.Node["et-al"] = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           if (state2.build.area === "citation" || state2.build.area === "bibliography") {
             var func = function(state3) {
               state3.tmp.etal_node = this;
@@ -10349,20 +10349,20 @@
             };
             this.execs.push(func);
           }
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.Node.group = {
-        build: function(state2, target, realGroup) {
+        build: function(state2, target2, realGroup) {
           var func, execs;
           this.realGroup = realGroup;
           if (this.tokentype === CSL2.START) {
-            CSL2.Util.substituteStart.call(this, state2, target);
+            CSL2.Util.substituteStart.call(this, state2, target2);
             if (state2.build.substitute_level.value()) {
               state2.build.substitute_level.replace(state2.build.substitute_level.value() + 1);
             }
             if (!this.juris) {
-              target.push(this);
+              target2.push(this);
             }
             func = function(state3) {
               state3.output.startTag("group", this);
@@ -10491,7 +10491,7 @@
             }
             if (this.juris) {
               var choose_start = new CSL2.Token("choose", CSL2.START);
-              CSL2.Node.choose.build.call(choose_start, state2, target);
+              CSL2.Node.choose.build.call(choose_start, state2, target2);
               var if_start = new CSL2.Token("if", CSL2.START);
               func = /* @__PURE__ */ (function(macroName) {
                 return function(Item2, item) {
@@ -10501,7 +10501,7 @@
               if_start.tests ? {} : if_start.tests = [];
               if_start.tests.push(func);
               if_start.test = state2.fun.match.any(if_start, state2, if_start.tests);
-              target.push(if_start);
+              target2.push(if_start);
               var text_node = new CSL2.Token("text", CSL2.SINGLETON);
               func = function(state3, Item2, item) {
                 var itemItem = Item2;
@@ -10517,11 +10517,11 @@
               };
               text_node.juris = this.juris;
               text_node.execs.push(func);
-              target.push(text_node);
+              target2.push(text_node);
               var if_end = new CSL2.Token("if", CSL2.END);
-              CSL2.Node["if"].build.call(if_end, state2, target);
+              CSL2.Node["if"].build.call(if_end, state2, target2);
               var else_start = new CSL2.Token("else", CSL2.START);
-              CSL2.Node["else"].build.call(else_start, state2, target);
+              CSL2.Node["else"].build.call(else_start, state2, target2);
             }
           }
           if (this.tokentype === CSL2.END) {
@@ -10618,26 +10618,26 @@
             this.execs.push(func);
             if (this.juris) {
               var else_end = new CSL2.Token("else", CSL2.END);
-              CSL2.Node["else"].build.call(else_end, state2, target);
+              CSL2.Node["else"].build.call(else_end, state2, target2);
               var choose_end = new CSL2.Token("choose", CSL2.END);
-              CSL2.Node.choose.build.call(choose_end, state2, target);
+              CSL2.Node.choose.build.call(choose_end, state2, target2);
             }
           }
           if (this.tokentype === CSL2.END) {
             if (!this.juris) {
-              target.push(this);
+              target2.push(this);
             }
             if (state2.build.substitute_level.value()) {
               state2.build.substitute_level.replace(state2.build.substitute_level.value() - 1);
             }
-            CSL2.Util.substituteEnd.call(this, state2, target);
+            CSL2.Util.substituteEnd.call(this, state2, target2);
           }
         }
       };
       CSL2.Node["if"] = {
-        build: function(state2, target) {
-          CSL2.Conditions.TopNode.call(this, state2, target);
-          target.push(this);
+        build: function(state2, target2) {
+          CSL2.Conditions.TopNode.call(this, state2, target2);
+          target2.push(this);
         },
         configure: function(state2, pos) {
           CSL2.Conditions.Configure.call(this, state2, pos);
@@ -10747,7 +10747,7 @@
         }
       };
       CSL2.Node.institution = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           if ([CSL2.SINGLETON, CSL2.START].indexOf(this.tokentype) > -1) {
             var func = function(state3) {
               if ("string" === typeof this.strings.delimiter) {
@@ -10810,7 +10810,7 @@
             };
             this.execs.push(func);
           }
-          target.push(this);
+          target2.push(this);
         },
         configure: function(state2) {
           if ([CSL2.SINGLETON, CSL2.START].indexOf(this.tokentype) > -1) {
@@ -10819,7 +10819,7 @@
         }
       };
       CSL2.Node["institution-part"] = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func;
           if ("long" === this.strings.name) {
             if (this.strings["if-short"]) {
@@ -10837,12 +10837,12 @@
             };
           }
           this.execs.push(func);
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.Node.key = {
-        build: function(state2, target) {
-          target = state2[state2.build.root + "_sort"].tokens;
+        build: function(state2, target2) {
+          target2 = state2[state2.build.root + "_sort"].tokens;
           var func;
           var debug = false;
           var start_key = new CSL2.Token("key", CSL2.START);
@@ -10883,14 +10883,14 @@
             }
           };
           start_key.execs.push(func);
-          target.push(start_key);
+          target2.push(start_key);
           if (this.variables.length) {
             var variable = this.variables[0];
             if (CSL2.NAME_VARIABLES.indexOf(variable) > -1) {
               var names_start_token = new CSL2.Token("names", CSL2.START);
               names_start_token.tokentype = CSL2.START;
               names_start_token.variables = this.variables;
-              CSL2.Node.names.build.call(names_start_token, state2, target);
+              CSL2.Node.names.build.call(names_start_token, state2, target2);
               var name_token = new CSL2.Token("name", CSL2.SINGLETON);
               name_token.tokentype = CSL2.SINGLETON;
               name_token.strings["name-as-sort-order"] = "all";
@@ -10898,13 +10898,13 @@
               name_token.strings["et-al-use-last"] = state2.inheritOpt(this, "et-al-use-last");
               name_token.strings["et-al-min"] = state2.inheritOpt(this, "et-al-min");
               name_token.strings["et-al-use-first"] = state2.inheritOpt(this, "et-al-use-first");
-              CSL2.Node.name.build.call(name_token, state2, target);
+              CSL2.Node.name.build.call(name_token, state2, target2);
               var institution_token = new CSL2.Token("institution", CSL2.SINGLETON);
               institution_token.tokentype = CSL2.SINGLETON;
-              CSL2.Node.institution.build.call(institution_token, state2, target);
+              CSL2.Node.institution.build.call(institution_token, state2, target2);
               var names_end_token = new CSL2.Token("names", CSL2.END);
               names_end_token.tokentype = CSL2.END;
-              CSL2.Node.names.build.call(names_end_token, state2, target);
+              CSL2.Node.names.build.call(names_end_token, state2, target2);
             } else {
               var single_text = new CSL2.Token("text", CSL2.SINGLETON);
               single_text.strings.sort_direction = this.strings.sort_direction;
@@ -10966,13 +10966,13 @@
                 };
               }
               single_text.execs.push(func);
-              target.push(single_text);
+              target2.push(single_text);
             }
           } else {
             var token = new CSL2.Token("text", CSL2.SINGLETON);
             token.strings.sort_direction = this.strings.sort_direction;
             token.postponed_macro = this.postponed_macro;
-            CSL2.expandMacro.call(state2, token, target);
+            CSL2.expandMacro.call(state2, token, target2);
           }
           var end_key = new CSL2.Token("key", CSL2.END);
           func = function(state3) {
@@ -11016,11 +11016,11 @@
             state3.tmp.sort_key_flag = false;
           };
           end_key.execs.push(func);
-          target.push(end_key);
+          target2.push(end_key);
         }
       };
       CSL2.Node.label = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           if (this.strings.term) {
             var func = function(state3, Item2, item) {
               var termtxt = CSL2.evaluateLabel(this, state3, Item2, item);
@@ -11062,11 +11062,11 @@
               }
             }
           }
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.Node.layout = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func, prefix_token, suffix_token, tok;
           function setSuffix() {
             if (state2.build.area === "bibliography") {
@@ -11091,7 +11091,7 @@
                 }
               };
               suffix_token.execs.push(func);
-              target.push(suffix_token);
+              target2.push(suffix_token);
             }
           }
           if (this.tokentype === CSL2.START) {
@@ -11147,7 +11147,7 @@
               state3.output.openLevel(tok2);
             };
             this.execs.push(func);
-            target.push(this);
+            target2.push(this);
             if (state2.build.area === "citation") {
               prefix_token = new CSL2.Token("text", CSL2.SINGLETON);
               func = function(state3, Item2, item) {
@@ -11161,7 +11161,7 @@
                 }
               };
               prefix_token.execs.push(func);
-              target.push(prefix_token);
+              target2.push(prefix_token);
             }
           }
           var my_tok;
@@ -11185,20 +11185,20 @@
               state2[state2.build.area].opt.layout_decorations = this.decorations;
               if (state2.tmp.cite_affixes[state2.build.area]) {
                 tok = new CSL2.Token("else", CSL2.START);
-                CSL2.Node["else"].build.call(tok, state2, target);
+                CSL2.Node["else"].build.call(tok, state2, target2);
               }
             }
             if (this.locale_raw) {
               if (!state2.build.layout_locale_flag) {
                 var choose_tok = new CSL2.Token("choose", CSL2.START);
-                CSL2.Node.choose.build.call(choose_tok, state2, target);
+                CSL2.Node.choose.build.call(choose_tok, state2, target2);
                 my_tok.name = "if";
                 CSL2.Attributes["@locale-internal"].call(my_tok, state2, this.locale_raw);
-                CSL2.Node["if"].build.call(my_tok, state2, target);
+                CSL2.Node["if"].build.call(my_tok, state2, target2);
               } else {
                 my_tok.name = "else-if";
                 CSL2.Attributes["@locale-internal"].call(my_tok, state2, this.locale_raw);
-                CSL2.Node["else-if"].build.call(my_tok, state2, target);
+                CSL2.Node["else-if"].build.call(my_tok, state2, target2);
               }
               state2.tmp.cite_affixes[state2.build.area][my_tok.locale] = {};
               state2.tmp.cite_affixes[state2.build.area][my_tok.locale].delimiter = this.strings.delimiter;
@@ -11212,13 +11212,13 @@
                 my_tok.name = "if";
                 my_tok.tokentype = CSL2.END;
                 CSL2.Attributes["@locale-internal"].call(my_tok, state2, this.locale_raw);
-                CSL2.Node["if"].build.call(my_tok, state2, target);
+                CSL2.Node["if"].build.call(my_tok, state2, target2);
                 state2.build.layout_locale_flag = true;
               } else {
                 my_tok.name = "else-if";
                 my_tok.tokentype = CSL2.END;
                 CSL2.Attributes["@locale-internal"].call(my_tok, state2, this.locale_raw);
-                CSL2.Node["else-if"].build.call(my_tok, state2, target);
+                CSL2.Node["else-if"].build.call(my_tok, state2, target2);
               }
             }
             if (!this.locale_raw) {
@@ -11226,9 +11226,9 @@
               if (state2.tmp.cite_affixes[state2.build.area]) {
                 if (state2.build.layout_locale_flag) {
                   tok = new CSL2.Token("else", CSL2.END);
-                  CSL2.Node["else"].build.call(tok, state2, target);
+                  CSL2.Node["else"].build.call(tok, state2, target2);
                   tok = new CSL2.Token("choose", CSL2.END);
-                  CSL2.Node.choose.build.call(tok, state2, target);
+                  CSL2.Node.choose.build.call(tok, state2, target2);
                 }
               }
               state2.build_layout_locale_flag = true;
@@ -11245,7 +11245,7 @@
                   }
                 };
                 suffix_token.execs.push(func);
-                target.push(suffix_token);
+                target2.push(suffix_token);
               }
               func = function(state3) {
                 state3.output.closeLevel();
@@ -11257,7 +11257,7 @@
                 }
               };
               this.execs.push(func);
-              target.push(this);
+              target2.push(this);
               state2.build.layout_flag = false;
               state2.build.layout_locale_flag = false;
             }
@@ -11269,13 +11269,13 @@
         }
       };
       CSL2.Node.alternative = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           if (this.tokentype === CSL2.START) {
             var choose_tok = new CSL2.Token("choose", CSL2.START);
-            CSL2.Node["choose"].build.call(choose_tok, state2, target);
+            CSL2.Node["choose"].build.call(choose_tok, state2, target2);
             var if_tok = new CSL2.Token("if", CSL2.START);
             CSL2.Attributes["@alternative-node-internal"].call(if_tok, state2);
-            CSL2.Node["if"].build.call(if_tok, state2, target);
+            CSL2.Node["if"].build.call(if_tok, state2, target2);
             var func = function(state3, Item2) {
               state3.tmp.oldItem = Item2;
               state3.tmp.oldLang = state3.opt.lang;
@@ -11346,21 +11346,21 @@
               state3.nameOutput = new CSL2.NameOutput(state3, newItem);
             };
             this.execs.push(func);
-            target.push(this);
+            target2.push(this);
             var choose_tok = new CSL2.Token("choose", CSL2.START);
-            CSL2.Node["choose"].build.call(choose_tok, state2, target);
+            CSL2.Node["choose"].build.call(choose_tok, state2, target2);
             var if_tok = new CSL2.Token("if", CSL2.START);
             CSL2.Attributes["@alternative-node-internal"].call(if_tok, state2);
             var func = function(state3) {
               state3.tmp.abort_alternative = true;
             };
             if_tok.execs.push(func);
-            CSL2.Node["if"].build.call(if_tok, state2, target);
+            CSL2.Node["if"].build.call(if_tok, state2, target2);
           } else if (this.tokentype === CSL2.END) {
             var if_tok = new CSL2.Token("if", CSL2.END);
-            CSL2.Node["if"].build.call(if_tok, state2, target);
+            CSL2.Node["if"].build.call(if_tok, state2, target2);
             var choose_tok = new CSL2.Token("choose", CSL2.END);
-            CSL2.Node["choose"].build.call(choose_tok, state2, target);
+            CSL2.Node["choose"].build.call(choose_tok, state2, target2);
             var func = function(state3, Item2) {
               state3.output.closeLevel();
               state3.registry.refhash[Item2.id] = state3.tmp.oldItem;
@@ -11369,16 +11369,16 @@
               state3.tmp.abort_alternative = false;
             };
             this.execs.push(func);
-            target.push(this);
+            target2.push(this);
             var if_tok = new CSL2.Token("if", CSL2.END);
-            CSL2.Node["if"].build.call(if_tok, state2, target);
+            CSL2.Node["if"].build.call(if_tok, state2, target2);
             var choose_tok = new CSL2.Token("choose", CSL2.END);
-            CSL2.Node["choose"].build.call(choose_tok, state2, target);
+            CSL2.Node["choose"].build.call(choose_tok, state2, target2);
           }
         }
       };
       CSL2.Node["alternative-text"] = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           if (this.tokentype === CSL2.SINGLETON) {
             var func = function(state3, Item2) {
               var Item2 = state3.refetchItem(Item2.id);
@@ -11386,7 +11386,7 @@
             };
             this.execs.push(func);
           }
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.NameOutput = function(state2, Item2, item) {
@@ -13665,7 +13665,7 @@
         return ret;
       };
       CSL2.Node.name = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func;
           if ([CSL2.SINGLETON, CSL2.START].indexOf(this.tokentype) > -1) {
             var oldTmpRoot;
@@ -13767,7 +13767,7 @@
             state2.build.name_flag = true;
             this.execs.push(func);
           }
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.Node["name-part"] = {
@@ -13776,10 +13776,10 @@
         }
       };
       CSL2.Node.names = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func;
           if (this.tokentype === CSL2.START || this.tokentype === CSL2.SINGLETON) {
-            CSL2.Util.substituteStart.call(this, state2, target);
+            CSL2.Util.substituteStart.call(this, state2, target2);
             state2.build.substitute_level.push(1);
           }
           if (this.tokentype === CSL2.SINGLETON) {
@@ -13905,17 +13905,17 @@
             this.execs.push(func);
             state2.build.name_flag = false;
           }
-          target.push(this);
+          target2.push(this);
           if (this.tokentype === CSL2.END || this.tokentype === CSL2.SINGLETON) {
             state2.build.substitute_level.pop();
-            CSL2.Util.substituteEnd.call(this, state2, target);
+            CSL2.Util.substituteEnd.call(this, state2, target2);
           }
         }
       };
       CSL2.Node.number = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func;
-          CSL2.Util.substituteStart.call(this, state2, target);
+          CSL2.Util.substituteStart.call(this, state2, target2);
           if (this.strings.form === "roman") {
             this.formatter = state2.fun.romanizer;
           } else if (this.strings.form === "ordinal") {
@@ -13977,13 +13977,13 @@
             }
           };
           this.execs.push(func);
-          target.push(this);
-          CSL2.Util.substituteEnd.call(this, state2, target);
+          target2.push(this);
+          CSL2.Util.substituteEnd.call(this, state2, target2);
         }
       };
       CSL2.Node.sort = {
-        build: function(state2, target) {
-          target = state2[state2.build.root + "_sort"].tokens;
+        build: function(state2, target2) {
+          target2 = state2[state2.build.root + "_sort"].tokens;
           if (this.tokentype === CSL2.START) {
             if (state2.build.area === "citation") {
               state2.opt.sort_citations = true;
@@ -14024,15 +14024,15 @@
             };
             this.execs.push(func);
           }
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.Node.substitute = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func;
           if (this.tokentype === CSL2.START) {
             var choose_start = new CSL2.Token("choose", CSL2.START);
-            CSL2.Node.choose.build.call(choose_start, state2, target);
+            CSL2.Node.choose.build.call(choose_start, state2, target2);
             var if_singleton = new CSL2.Token("if", CSL2.SINGLETON);
             func = function() {
               if (state2.tmp.value.length && !state2.tmp.common_term_match_fail) {
@@ -14042,7 +14042,7 @@
             };
             if_singleton.tests = [func];
             if_singleton.test = state2.fun.match.any(if_singleton, state2, if_singleton.tests);
-            target.push(if_singleton);
+            target2.push(if_singleton);
             func = function(state3) {
               state3.tmp.can_block_substitute = true;
               if (state3.tmp.value.length && !state3.tmp.common_term_match_fail) {
@@ -14051,33 +14051,33 @@
               state3.tmp.common_term_match_fail = false;
             };
             this.execs.push(func);
-            target.push(this);
+            target2.push(this);
           }
           if (this.tokentype === CSL2.END) {
-            target.push(this);
+            target2.push(this);
             var choose_end = new CSL2.Token("choose", CSL2.END);
-            CSL2.Node.choose.build.call(choose_end, state2, target);
+            CSL2.Node.choose.build.call(choose_end, state2, target2);
           }
         }
       };
       CSL2.Node.text = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           var func, form, plural, id2, num2, number, formatter, firstoutput, specialdelimiter, label4, suffix, term;
           if (this.postponed_macro) {
             var group_start = CSL2.Util.cloneToken(this);
             group_start.name = "group";
             group_start.tokentype = CSL2.START;
-            CSL2.Node.group.build.call(group_start, state2, target);
-            CSL2.expandMacro.call(state2, this, target);
+            CSL2.Node.group.build.call(group_start, state2, target2);
+            CSL2.expandMacro.call(state2, this, target2);
             var group_end = CSL2.Util.cloneToken(this);
             group_end.name = "group";
             group_end.tokentype = CSL2.END;
             if (this.postponed_macro === "juris-locator-label") {
               group_end.isJurisLocatorLabel = true;
             }
-            CSL2.Node.group.build.call(group_end, state2, target);
+            CSL2.Node.group.build.call(group_end, state2, target2);
           } else {
-            CSL2.Util.substituteStart.call(this, state2, target);
+            CSL2.Util.substituteStart.call(this, state2, target2);
             if (!this.variables_real) {
               this.variables_real = [];
             }
@@ -14384,13 +14384,13 @@
                 this.execs.push(func);
               }
             }
-            target.push(this);
-            CSL2.Util.substituteEnd.call(this, state2, target);
+            target2.push(this);
+            CSL2.Util.substituteEnd.call(this, state2, target2);
           }
         }
       };
       CSL2.Node.intext = {
-        build: function(state2, target) {
+        build: function(state2, target2) {
           if (this.tokentype === CSL2.START) {
             state2.build.area = "intext";
             state2.build.root = "intext";
@@ -14410,7 +14410,7 @@
             };
             state2.intext.srt = state2.citation.srt;
           }
-          target.push(this);
+          target2.push(this);
         }
       };
       CSL2.Attributes = {};
@@ -17194,7 +17194,7 @@
         }
         return str2;
       };
-      CSL2.Util.substituteStart = function(state2, target) {
+      CSL2.Util.substituteStart = function(state2, target2) {
         var element_trace, display, bib_first, func, choose_start, if_start, nodetypes;
         func = function(state3, Item2, item) {
           for (var i2 = 0, ilen = this.decorations.length; i2 < ilen; i2 += 1) {
@@ -17257,7 +17257,7 @@
               }
             };
             bib_first.execs.push(func);
-            target.push(bib_first);
+            target2.push(bib_first);
           } else if (CSL2.DISPLAY_CLASSES.indexOf(display) > -1) {
             bib_first = new CSL2.Token("group", CSL2.START);
             bib_first.decorations = [["@display", display]];
@@ -17266,14 +17266,14 @@
               state3.output.startTag("bib_first", bib_first);
             };
             bib_first.execs.push(func);
-            target.push(bib_first);
+            target2.push(bib_first);
           }
           state2.build.cls = display;
         }
         state2.build.render_nesting_level += 1;
         if (state2.build.substitute_level.value() === 1) {
           choose_start = new CSL2.Token("choose", CSL2.START);
-          CSL2.Node.choose.build.call(choose_start, state2, target);
+          CSL2.Node.choose.build.call(choose_start, state2, target2);
           if_start = new CSL2.Token("if", CSL2.START);
           func = function() {
             if (state2.tmp.can_substitute.value()) {
@@ -17284,7 +17284,7 @@
           if_start.tests ? {} : if_start.tests = [];
           if_start.tests.push(func);
           if_start.test = state2.fun.match.any(this, state2, if_start.tests);
-          target.push(if_start);
+          target2.push(if_start);
         }
         if (state2.sys.variableWrapper && this.variables_real && this.variables_real.length) {
           func = function(state3, Item2, item) {
@@ -17345,7 +17345,7 @@
           this.execs.push(func);
         }
       };
-      CSL2.Util.substituteEnd = function(state2, target) {
+      CSL2.Util.substituteEnd = function(state2, target2) {
         var func, bib_first_end, bib_other, if_end, choose_end, author_substitute, str2;
         if (state2.sys.variableWrapper && (this.hasVariable || this.variables_real && this.variables_real.length)) {
           func = function(state3) {
@@ -17380,7 +17380,7 @@
               }
             };
             bib_first_end.execs.push(func);
-            target.push(bib_first_end);
+            target2.push(bib_first_end);
             bib_other = new CSL2.Token("group", CSL2.START);
             bib_other.decorations = [["@display", "right-inline"]];
             func = function(state3) {
@@ -17390,14 +17390,14 @@
               }
             };
             bib_other.execs.push(func);
-            target.push(bib_other);
+            target2.push(bib_other);
           }
         }
         if (state2.build.substitute_level.value() === 1) {
           if_end = new CSL2.Token("if", CSL2.END);
-          target.push(if_end);
+          target2.push(if_end);
           choose_end = new CSL2.Token("choose", CSL2.END);
-          CSL2.Node.choose.build.call(choose_end, state2, target);
+          CSL2.Node.choose.build.call(choose_end, state2, target2);
         }
         if ("names" === this.name || "text" === this.name && this.variables_real !== "title") {
           author_substitute = new CSL2.Token("text", CSL2.SINGLETON);
@@ -20685,11 +20685,11 @@
         }
       };
       CSL2.Disambiguation.prototype.disYears = function() {
-        var pos, len, tokens, token;
+        var pos, len, tokens2, token;
         if (this.debug) {
           this.state.sys.print("[3] === disYears ==");
         }
-        tokens = [];
+        tokens2 = [];
         var base2 = this.lists[this.listpos][0];
         if (this.clashes[1]) {
           for (var i2 = 0, ilen = this.state.registry.mylist.length; i2 < ilen; i2 += 1) {
@@ -20697,19 +20697,19 @@
             for (var j2 = 0, jlen = this.lists[this.listpos][1].length; j2 < jlen; j2 += 1) {
               var token = this.lists[this.listpos][1][j2];
               if (token.id == origid) {
-                tokens.push(this.registry[token.id]);
+                tokens2.push(this.registry[token.id]);
                 break;
               }
             }
           }
         }
-        tokens.sort(this.state.registry.sorter.compareKeys);
-        for (var pos = 0, len = tokens.length; pos < len; pos += 1) {
+        tokens2.sort(this.state.registry.sorter.compareKeys);
+        for (var pos = 0, len = tokens2.length; pos < len; pos += 1) {
           base2.year_suffix = "" + pos;
-          var oldBase = this.state.registry.registry[tokens[pos].id].disambig;
-          this.state.registry.registerAmbigToken(this.akey, "" + tokens[pos].id, base2);
+          var oldBase = this.state.registry.registry[tokens2[pos].id].disambig;
+          this.state.registry.registerAmbigToken(this.akey, "" + tokens2[pos].id, base2);
           if (CSL2.ambigConfigDiff(oldBase, base2)) {
-            this.state.tmp.taintedItemIDs[tokens[pos].id] = true;
+            this.state.tmp.taintedItemIDs[tokens2[pos].id] = true;
           }
         }
         this.lists[this.listpos] = [this.betterbase, []];
@@ -22297,14 +22297,14 @@
     checkJoin(node, $after.node(depth));
     return node;
   }
-  function addNode(child, target) {
-    let last2 = target.length - 1;
-    if (last2 >= 0 && child.isText && child.sameMarkup(target[last2]))
-      target[last2] = child.withText(target[last2].text + child.text);
+  function addNode(child, target2) {
+    let last2 = target2.length - 1;
+    if (last2 >= 0 && child.isText && child.sameMarkup(target2[last2]))
+      target2[last2] = child.withText(target2[last2].text + child.text);
     else
-      target.push(child);
+      target2.push(child);
   }
-  function addRange($start, $end, depth, target) {
+  function addRange($start, $end, depth, target2) {
     let node = ($end || $start).node(depth);
     let startIndex = 0, endIndex = $end ? $end.index(depth) : node.childCount;
     if ($start) {
@@ -22312,14 +22312,14 @@
       if ($start.depth > depth) {
         startIndex++;
       } else if ($start.textOffset) {
-        addNode($start.nodeAfter, target);
+        addNode($start.nodeAfter, target2);
         startIndex++;
       }
     }
     for (let i2 = startIndex; i2 < endIndex; i2++)
-      addNode(node.child(i2), target);
+      addNode(node.child(i2), target2);
     if ($end && $end.depth == depth && $end.textOffset)
-      addNode($end.nodeBefore, target);
+      addNode($end.nodeBefore, target2);
   }
   function close(node, content) {
     if (!node.type.validContent(content))
@@ -23265,22 +23265,22 @@
     (when it fits directly) and will be null when no such wrapping
     exists.
     */
-    findWrapping(target) {
+    findWrapping(target2) {
       for (let i2 = 0; i2 < this.wrapCache.length; i2 += 2)
-        if (this.wrapCache[i2] == target)
+        if (this.wrapCache[i2] == target2)
           return this.wrapCache[i2 + 1];
-      let computed = this.computeWrapping(target);
-      this.wrapCache.push(target, computed);
+      let computed = this.computeWrapping(target2);
+      this.wrapCache.push(target2, computed);
       return computed;
     }
     /**
     @internal
     */
-    computeWrapping(target) {
+    computeWrapping(target2) {
       let seen2 = /* @__PURE__ */ Object.create(null), active = [{ match: this, type: null, via: null }];
       while (active.length) {
         let current = active.shift(), match = current.match;
-        if (match.matchType(target)) {
+        if (match.matchType(target2)) {
           let result = [];
           for (let obj = current; obj.type; obj = obj.via)
             result.push(obj.type);
@@ -24668,10 +24668,10 @@
     document, should be passed so that the serializer can create
     nodes.
     */
-    serializeFragment(fragment, options = {}, target) {
-      if (!target)
-        target = doc(options).createDocumentFragment();
-      let top = target, active = [];
+    serializeFragment(fragment, options = {}, target2) {
+      if (!target2)
+        target2 = doc(options).createDocumentFragment();
+      let top = target2, active = [];
       fragment.forEach((node) => {
         if (active.length || node.marks.length) {
           let keep = 0, rendered = 0;
@@ -24700,7 +24700,7 @@
         }
         top.appendChild(this.serializeNodeInner(node, options));
       });
-      return target;
+      return target2;
     }
     /**
     @internal
@@ -25363,12 +25363,12 @@
     }
   };
   Step.jsonID("removeMark", RemoveMarkStep);
-  function pushMarkStep(cls, from2, to2, mark, target) {
-    let last2 = target.length ? target[target.length - 1] : null;
+  function pushMarkStep(cls, from2, to2, mark, target2) {
+    let last2 = target2.length ? target2[target2.length - 1] : null;
     if (last2 && last2 instanceof cls && last2.to == from2 && last2.mark.eq(mark)) {
-      target[target.length - 1] = new cls(last2.from, to2, mark);
+      target2[target2.length - 1] = new cls(last2.from, to2, mark);
     } else {
-      target.push(new cls(from2, to2, mark));
+      target2.push(new cls(from2, to2, mark));
     }
   }
   var MarkSetStep = class _MarkSetStep extends Step {
@@ -25754,12 +25754,12 @@
     }
     return null;
   }
-  function lift(tr2, range, target) {
+  function lift(tr2, range, target2) {
     let { $from, $to, depth } = range;
     let gapStart = $from.before(depth + 1), gapEnd = $to.after(depth + 1);
     let start = gapStart, end = gapEnd;
     let before = Fragment.empty, openStart = 0;
-    for (let d = depth, splitting = false; d > target; d--)
+    for (let d = depth, splitting = false; d > target2; d--)
       if (splitting || $from.index(d) > 0) {
         splitting = true;
         before = Fragment.from($from.node(d).copy(before));
@@ -25768,7 +25768,7 @@
         start--;
       }
     let after = Fragment.empty, openEnd = 0;
-    for (let d = depth, splitting = false; d > target; d--)
+    for (let d = depth, splitting = false; d > target2; d--)
       if (splitting || $to.after(d + 1) < $to.end(d)) {
         splitting = true;
         after = Fragment.from($to.node(d).copy(after));
@@ -26648,8 +26648,8 @@
     [`liftTarget`](https://prosemirror.net/docs/ref/#transform.liftTarget) to compute `target`, to make
     sure the lift is valid.
     */
-    lift(range, target) {
-      lift(this, range, target);
+    lift(range, target2) {
+      lift(this, range, target2);
       return this;
     }
     /**
@@ -27638,16 +27638,16 @@
       return instance;
     }
   };
-  function bindProps(obj, self2, target) {
+  function bindProps(obj, self2, target2) {
     for (let prop in obj) {
       let val2 = obj[prop];
       if (val2 instanceof Function)
         val2 = val2.bind(self2);
       else if (prop == "handleDOMEvents")
         val2 = bindProps(val2, self2, {});
-      target[prop] = val2;
+      target2[prop] = val2;
     }
-    return target;
+    return target2;
   }
   var Plugin = class {
     /**
@@ -28204,14 +28204,14 @@
   function nonZero(rect) {
     return rect.top < rect.bottom || rect.left < rect.right;
   }
-  function singleRect(target, bias) {
-    let rects = target.getClientRects();
+  function singleRect(target2, bias) {
+    let rects = target2.getClientRects();
     if (rects.length) {
       let first = rects[bias < 0 ? 0 : rects.length - 1];
       if (nonZero(first))
         return first;
     }
-    return Array.prototype.find.call(rects, nonZero) || target.getBoundingClientRect();
+    return Array.prototype.find.call(rects, nonZero) || target2.getBoundingClientRect();
   }
   var BIDI = /[\u0590-\u05f4\u0600-\u06ff\u0700-\u08ac]/;
   function coordsAtPos(view, pos, side) {
@@ -28261,17 +28261,17 @@
     }
     if (atom == null && offset2 && (side < 0 || offset2 == nodeSize(node))) {
       let before = node.childNodes[offset2 - 1];
-      let target = isText(before) ? textRange(before, nodeSize(before) - (supportEmptyRange ? 0 : 1)) : isElt(before) && (before.nodeName != "BR" || !before.nextSibling) ? before : null;
-      if (target)
-        return flattenV(singleRect(target, 1), false);
+      let target2 = isText(before) ? textRange(before, nodeSize(before) - (supportEmptyRange ? 0 : 1)) : isElt(before) && (before.nodeName != "BR" || !before.nextSibling) ? before : null;
+      if (target2)
+        return flattenV(singleRect(target2, 1), false);
     }
     if (atom == null && offset2 < nodeSize(node)) {
       let after = node.childNodes[offset2];
       while (after.pmViewDesc && after.pmViewDesc.ignoreForCoords)
         after = after.nextSibling;
-      let target = !after ? null : isText(after) ? textRange(after, 0, supportEmptyRange ? 0 : 1) : isElt(after) ? after : null;
-      if (target)
-        return flattenV(singleRect(target, -1), true);
+      let target2 = !after ? null : isText(after) ? textRange(after, 0, supportEmptyRange ? 0 : 1) : isElt(after) ? after : null;
+      if (target2)
+        return flattenV(singleRect(target2, -1), true);
     }
     return flattenV(singleRect(isText(node) ? textRange(node) : node, -side), side >= 0);
   }
@@ -31076,8 +31076,8 @@
   }
   function clickedRange(view, doc4, pos) {
     if (pos.inside > -1) {
-      let target = doc4.nodeAt(pos.inside);
-      if (target.isAtom && NodeSelection.isSelectable(target))
+      let target2 = doc4.nodeAt(pos.inside);
+      if (target2.isAtom && NodeSelection.isSelectable(target2))
         return NodeSelection.create(doc4, pos.inside);
     }
     let $pos = doc4.resolve(pos.pos);
@@ -31266,20 +31266,20 @@
     if (!view.dom.parentNode)
       return;
     let plainText2 = view.input.shiftKey || view.state.selection.$from.parent.type.spec.code;
-    let target = view.dom.parentNode.appendChild(document.createElement(plainText2 ? "textarea" : "div"));
+    let target2 = view.dom.parentNode.appendChild(document.createElement(plainText2 ? "textarea" : "div"));
     if (!plainText2)
-      target.contentEditable = "true";
-    target.style.cssText = "position: fixed; left: -10000px; top: 10px";
-    target.focus();
+      target2.contentEditable = "true";
+    target2.style.cssText = "position: fixed; left: -10000px; top: 10px";
+    target2.focus();
     let plain = view.input.shiftKey && view.input.lastKeyCode != 45;
     setTimeout(() => {
       view.focus();
-      if (target.parentNode)
-        target.parentNode.removeChild(target);
+      if (target2.parentNode)
+        target2.parentNode.removeChild(target2);
       if (plainText2)
-        doPaste(view, target.value, null, plain, event);
+        doPaste(view, target2.value, null, plain, event);
       else
-        doPaste(view, target.textContent, target.innerHTML, plain, event);
+        doPaste(view, target2.textContent, target2.innerHTML, plain, event);
     }, 50);
   }
   function doPaste(view, text2, html, preferPlain, event) {
@@ -32853,9 +32853,9 @@
       if (!startDOM || !this.domSel.active) ;
       else if (this.someProp("handleScrollToSelection", (f) => f(this))) ;
       else if (this.state.selection instanceof NodeSelection) {
-        let target = this.docView.domAfterPos(this.state.selection.from);
-        if (isElt(target))
-          scrollRectIntoView(this, target.getBoundingClientRect(), startDOM);
+        let target2 = this.docView.domAfterPos(this.state.selection.from);
+        if (isElt(target2))
+          scrollRectIntoView(this, target2.getBoundingClientRect(), startDOM);
       } else {
         scrollRectIntoView(this, this.coordsAtPos(this.state.selection.head, 1), startDOM);
       }
@@ -33931,11 +33931,11 @@
       return false;
     let $cut = findCutBefore($cursor);
     if (!$cut) {
-      let range = $cursor.blockRange(), target = range && liftTarget(range);
-      if (target == null)
+      let range = $cursor.blockRange(), target2 = range && liftTarget(range);
+      if (target2 == null)
         return false;
       if (dispatch)
-        dispatch(state2.tr.lift(range, target).scrollIntoView());
+        dispatch(state2.tr.lift(range, target2).scrollIntoView());
       return true;
     }
     let before = $cut.nodeBefore;
@@ -34116,11 +34116,11 @@
         return true;
       }
     }
-    let range = $cursor.blockRange(), target = range && liftTarget(range);
-    if (target == null)
+    let range = $cursor.blockRange(), target2 = range && liftTarget(range);
+    if (target2 == null)
       return false;
     if (dispatch)
-      dispatch(state2.tr.lift(range, target).scrollIntoView());
+      dispatch(state2.tr.lift(range, target2).scrollIntoView());
     return true;
   };
   function splitBlockAs(splitNode) {
@@ -34219,10 +34219,10 @@
       return true;
     }
     let selAfter = after.type.spec.isolating || dir > 0 && isolated ? null : Selection.findFrom($cut, 1);
-    let range = selAfter && selAfter.$from.blockRange(selAfter.$to), target = range && liftTarget(range);
-    if (target != null && target >= $cut.depth) {
+    let range = selAfter && selAfter.$from.blockRange(selAfter.$to), target2 = range && liftTarget(range);
+    if (target2 != null && target2 >= $cut.depth) {
       if (dispatch)
-        dispatch(state2.tr.lift(range, target).scrollIntoView());
+        dispatch(state2.tr.lift(range, target2).scrollIntoView());
       return true;
     }
     if (canDelAfter && textblockAt(after, "start", true) && textblockAt(before, "end")) {
@@ -34450,11 +34450,11 @@
     update(editorView, prevState) {
       if (this.cursorPos != null && prevState.doc != editorView.state.doc) {
         if (this.lastDragEvent) {
-          let target = this.computeTarget(this.lastDragEvent);
-          if (target == this.cursorPos)
+          let target2 = this.computeTarget(this.lastDragEvent);
+          if (target2 == this.cursorPos)
             this.updateOverlay();
           else
-            this.setCursor(target);
+            this.setCursor(target2);
         } else {
           this.updateOverlay();
         }
@@ -34533,21 +34533,21 @@
       let disabled = typeof disableDropCursor == "function" ? disableDropCursor(this.editorView, pos, event) : disableDropCursor;
       if (!pos || disabled)
         return null;
-      let target = pos.pos;
+      let target2 = pos.pos;
       if (this.editorView.dragging && this.editorView.dragging.slice) {
-        let point = dropPoint(this.editorView.state.doc, target, this.editorView.dragging.slice);
+        let point = dropPoint(this.editorView.state.doc, target2, this.editorView.dragging.slice);
         if (point != null)
-          target = point;
+          target2 = point;
       }
-      return target;
+      return target2;
     }
     dragover(event) {
       if (!this.editorView.editable)
         return;
       this.lastDragEvent = event;
-      let target = this.computeTarget(event);
-      if (target != null) {
-        this.setCursor(target);
+      let target2 = this.computeTarget(event);
+      if (target2 != null) {
+        this.setCursor(target2);
         this.scheduleRemoval(5e3);
       }
     }
@@ -34900,10 +34900,10 @@
       tr2.step(new ReplaceAroundStep(end - 1, endOfList, end, endOfList, new Slice(Fragment.from(itemType.create(null, range.parent.copy())), 1, 0), 1, true));
       range = new NodeRange(tr2.doc.resolve(range.$from.pos), tr2.doc.resolve(endOfList), range.depth);
     }
-    const target = liftTarget(range);
-    if (target == null)
+    const target2 = liftTarget(range);
+    if (target2 == null)
       return false;
-    tr2.lift(range, target);
+    tr2.lift(range, target2);
     let $after = tr2.doc.resolve(tr2.mapping.map(end, -1) - 1);
     if (canJoin(tr2.doc, $after.pos) && $after.nodeBefore.type == $after.nodeAfter.type)
       tr2.join($after.pos);
@@ -36127,11 +36127,11 @@
     const direction = indexesOrigin[0] > indexesTarget[0] ? -1 : 1;
     const rowsExtracted = rows.splice(indexesOrigin[0], indexesOrigin.length);
     const positionOffset = rowsExtracted.length % 2 === 0 ? 1 : 0;
-    let target;
-    if (directionOverride === -1 && direction === 1) target = indexesTarget[0] - 1;
-    else if (directionOverride === 1 && direction === -1) target = indexesTarget[indexesTarget.length - 1] - positionOffset + 1;
-    else target = direction === -1 ? indexesTarget[0] : indexesTarget[indexesTarget.length - 1] - positionOffset;
-    rows.splice(target, 0, ...rowsExtracted);
+    let target2;
+    if (directionOverride === -1 && direction === 1) target2 = indexesTarget[0] - 1;
+    else if (directionOverride === 1 && direction === -1) target2 = indexesTarget[indexesTarget.length - 1] - positionOffset + 1;
+    else target2 = direction === -1 ? indexesTarget[0] : indexesTarget[indexesTarget.length - 1] - positionOffset;
+    rows.splice(target2, 0, ...rowsExtracted);
     return rows;
   }
   function findTable($pos) {
@@ -37263,10 +37263,10 @@
     const pluginState = columnResizingPluginKey.getState(view.state);
     if (!pluginState) return;
     if (!pluginState.dragging) {
-      const target = domCellAround(event.target);
+      const target2 = domCellAround(event.target);
       let cell = -1;
-      if (target) {
-        const { left: left2, right: right2 } = target.getBoundingClientRect();
+      if (target2) {
+        const { left: left2, right: right2 } = target2.getBoundingClientRect();
         if (event.clientX - left2 <= handleWidth) cell = edgeCell(view, event, "left", handleWidth);
         else if (right2 - event.clientX <= handleWidth) cell = edgeCell(view, event, "right", handleWidth);
       }
@@ -37336,9 +37336,9 @@
     }
     return domWidth / parts;
   }
-  function domCellAround(target) {
-    while (target && target.nodeName != "TD" && target.nodeName != "TH") target = target.classList && target.classList.contains("ProseMirror") ? null : target.parentNode;
-    return target;
+  function domCellAround(target2) {
+    while (target2 && target2.nodeName != "TD" && target2.nodeName != "TH") target2 = target2.classList && target2.classList.contains("ProseMirror") ? null : target2.parentNode;
+    return target2;
   }
   function edgeCell(view, event, side, handleWidth) {
     const offset2 = side == "right" ? -handleWidth : handleWidth;
@@ -37866,12 +37866,12 @@
         continue;
       let startPos = from2 - (match[0].length - text2.length);
       if (!rule.inCodeMark) {
-        let hasMark = false;
+        let hasMark2 = false;
         state2.doc.nodesBetween(startPos, $from.pos, (node) => {
           if (node.isInline && node.marks.some((m) => m.type.spec.code))
-            hasMark = true;
+            hasMark2 = true;
         });
-        if (hasMark)
+        if (hasMark2)
           continue;
       }
       let tr2 = rule.handler(state2, match, startPos, to2, text2);
@@ -37972,8 +37972,8 @@
   var MARGIN_RANGE = [1, 5];
   var MARGIN_SIDES = ["top", "bottom", "left", "right"];
   var CM = 72 / 2.54;
-  function pageGeometry(st2) {
-    const m = st2 && st2.margin || DEFAULT_STYLE.margin, height = 841.89;
+  function pageGeometry(st3) {
+    const m = st3 && st3.margin || DEFAULT_STYLE.margin, height = 841.89;
     return { height, width: 595.28, top: m.top * CM, bottom: height - m.bottom * CM, left: m.left * CM, right: m.right * CM };
   }
   var FIG_LABELS = ["Fig.", "Figure"];
@@ -38022,7 +38022,7 @@
     return out;
   }
   var styleOf = (doc4) => resolveStyle(doc4 && doc4.attrs ? doc4.attrs.style : null);
-  var levelSize = (st2, k) => st2.size + st2[k].delta;
+  var levelSize = (st3, k) => st3.size + st3[k].delta;
   function toRoman(n) {
     const t40 = [[1e3, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]];
     let s = "";
@@ -38055,10 +38055,10 @@
         return String(n);
     }
   }
-  function headingLabel(st2, counters, l) {
-    const fmt = st2["h" + l].num;
+  function headingLabel(st3, counters, l) {
+    const fmt = st3["h" + l].num;
     if (fmt === "none") return null;
-    const chainArabic = fmt === "1" && [...Array(l).keys()].every((i2) => st2["h" + (i2 + 1)].num === "1");
+    const chainArabic = fmt === "1" && [...Array(l).keys()].every((i2) => st3["h" + (i2 + 1)].num === "1");
     if (chainArabic) return counters.slice(0, l).map((c) => c || 1).join(".");
     return formatCounter(counters[l - 1], fmt);
   }
@@ -38109,13 +38109,13 @@
       if (!taken || !taken.has(id2)) return id2;
     }
   }
-  function appendixLabel(st2, sec, lv) {
-    if (st2["h" + lv].num === "none") return null;
+  function appendixLabel(st3, sec, lv) {
+    if (st3["h" + lv].num === "none") return null;
     return [toAlpha(sec[0] || 1).toUpperCase(), ...sec.slice(1, lv).map((c) => c || 1)].join(".");
   }
   function computeNumbers(doc4) {
     const byId2 = /* @__PURE__ */ new Map(), byPos2 = /* @__PURE__ */ new Map(), footnotes = /* @__PURE__ */ new Map();
-    const st2 = styleOf(doc4);
+    const st3 = styleOf(doc4);
     let sec = [0, 0, 0, 0];
     let fig = 0, eq = 0, tab = 0, inAppendix = false;
     let si2 = doc4.attrs && doc4.attrs.part === "si";
@@ -38149,7 +38149,7 @@
           sec[l]++;
           for (let i2 = l + 1; i2 < 4; i2++) sec[i2] = 0;
           for (let i2 = 0; i2 < l; i2++) if (!sec[i2]) sec[i2] = 1;
-          num2 = si2 ? st2["h" + lv].num === "none" ? null : "S" + sec.slice(0, lv).map((c) => c || 1).join(".") : inAppendix ? appendixLabel(st2, sec, lv) : headingLabel(st2, sec, lv);
+          num2 = si2 ? st3["h" + lv].num === "none" ? null : "S" + sec.slice(0, lv).map((c) => c || 1).join(".") : inAppendix ? appendixLabel(st3, sec, lv) : headingLabel(st3, sec, lv);
         }
         const snippet = node.textContent.slice(0, 60);
         const info2 = { type: t40, num: num2, ref: num2 ? inAppendix ? FORMS.appendix(num2) : FORMS.heading(num2) : "\u201C" + snippet + "\u201D", pos, snippet, level: node.attrs.level, appendix: inAppendix, si: si2 };
@@ -38160,7 +38160,7 @@
       if (t40 === "figure") {
         fig++;
         const cap = node.lastChild ? node.lastChild.textContent : "";
-        const info2 = { type: t40, num: P4() + fig, ref: FORMS.figure(P4() + fig, st2.figLabel), label: st2.figLabel, pos, snippet: cap.slice(0, 60), si: si2 };
+        const info2 = { type: t40, num: P4() + fig, ref: FORMS.figure(P4() + fig, st3.figLabel), label: st3.figLabel, pos, snippet: cap.slice(0, 60), si: si2 };
         byPos2.set(pos, info2);
         if (node.attrs.id) byId2.set(node.attrs.id, info2);
         return false;
@@ -38314,8 +38314,8 @@
         decos.push(Decoration.node(pos, pos + node.nodeSize, info2 ? { "data-ref": refText(info2, prev) } : { "data-ref": "??", class: "xref-missing" }));
       }
       if (t40 === "authors") {
-        const st2 = styleOf(doc4);
-        decos.push(Decoration.node(pos, pos + node.nodeSize, { "data-affil": st2.affil.marker + "/" + st2.affil.fields }));
+        const st3 = styleOf(doc4);
+        decos.push(Decoration.node(pos, pos + node.nodeSize, { "data-affil": st3.affil.marker + "/" + st3.affil.fields }));
         return false;
       }
       if (t40 === "footnote") {
@@ -54516,12 +54516,12 @@ data-command='["setEnvironment","pmatrix"]'>
         }
         case 5:
         case 6: {
-          const tokens = [];
+          const tokens2 = [];
           for (const c of this.head.value) {
             const token_type = c === " " ? 5 : 6;
-            tokens.push(new TexToken(token_type, c));
+            tokens2.push(new TexToken(token_type, c));
           }
-          return tokens;
+          return tokens2;
         }
         default:
           throw new Error(`Unknown terminal token type: ${this.head.type}`);
@@ -54576,9 +54576,9 @@ data-command='["setEnvironment","pmatrix"]'>
       this.sub = data.sub;
     }
     serialize() {
-      let tokens = [];
+      let tokens2 = [];
       const { base: base2, sup, sub } = this;
-      tokens = tokens.concat(base2.serialize());
+      tokens2 = tokens2.concat(base2.serialize());
       function should_wrap_in_braces(node) {
         if (node.type === "ordgroup" || node.type === "supsub" || node.head.type === 0) {
           return true;
@@ -54589,26 +54589,26 @@ data-command='["setEnvironment","pmatrix"]'>
         }
       }
       if (sub) {
-        tokens.push(new TexToken(7, "_"));
+        tokens2.push(new TexToken(7, "_"));
         if (should_wrap_in_braces(sub)) {
-          tokens.push(new TexToken(1, "{"));
-          tokens = tokens.concat(sub.serialize());
-          tokens.push(new TexToken(1, "}"));
+          tokens2.push(new TexToken(1, "{"));
+          tokens2 = tokens2.concat(sub.serialize());
+          tokens2.push(new TexToken(1, "}"));
         } else {
-          tokens = tokens.concat(sub.serialize());
+          tokens2 = tokens2.concat(sub.serialize());
         }
       }
       if (sup) {
-        tokens.push(new TexToken(7, "^"));
+        tokens2.push(new TexToken(7, "^"));
         if (should_wrap_in_braces(sup)) {
-          tokens.push(new TexToken(1, "{"));
-          tokens = tokens.concat(sup.serialize());
-          tokens.push(new TexToken(1, "}"));
+          tokens2.push(new TexToken(1, "{"));
+          tokens2 = tokens2.concat(sup.serialize());
+          tokens2.push(new TexToken(1, "}"));
         } else {
-          tokens = tokens.concat(sup.serialize());
+          tokens2 = tokens2.concat(sup.serialize());
         }
       }
-      return tokens;
+      return tokens2;
     }
     bottomTopTraversalTransform(operationFn) {
       const s = new _TexSupSub({
@@ -54629,19 +54629,19 @@ data-command='["setEnvironment","pmatrix"]'>
       this.data = data;
     }
     serialize() {
-      let tokens = [];
-      tokens.push(this.head);
+      let tokens2 = [];
+      tokens2.push(this.head);
       if (this.head.value === "\\sqrt" && this.data) {
-        tokens.push(new TexToken(1, "["));
-        tokens = tokens.concat(this.data.serialize());
-        tokens.push(new TexToken(1, "]"));
+        tokens2.push(new TexToken(1, "["));
+        tokens2 = tokens2.concat(this.data.serialize());
+        tokens2.push(new TexToken(1, "]"));
       }
       for (const arg2 of this.args) {
-        tokens.push(new TexToken(1, "{"));
-        tokens = tokens.concat(arg2.serialize());
-        tokens.push(new TexToken(1, "}"));
+        tokens2.push(new TexToken(1, "{"));
+        tokens2 = tokens2.concat(arg2.serialize());
+        tokens2.push(new TexToken(1, "}"));
       }
-      return tokens;
+      return tokens2;
     }
     bottomTopTraversalTransform(operationFn) {
       const f = new _TexFuncCall(this.head, this.args.map((n) => n.bottomTopTraversalTransform(operationFn)), this.data);
@@ -54659,13 +54659,13 @@ data-command='["setEnvironment","pmatrix"]'>
       this.right = data.right;
     }
     serialize() {
-      let tokens = [];
-      tokens.push(new TexToken(2, "\\left"));
-      tokens.push(new TexToken(1, this.left ? this.left.value : "."));
-      tokens = tokens.concat(this.body.serialize());
-      tokens.push(new TexToken(2, "\\right"));
-      tokens.push(new TexToken(1, this.right ? this.right.value : "."));
-      return tokens;
+      let tokens2 = [];
+      tokens2.push(new TexToken(2, "\\left"));
+      tokens2.push(new TexToken(1, this.left ? this.left.value : "."));
+      tokens2 = tokens2.concat(this.body.serialize());
+      tokens2.push(new TexToken(2, "\\right"));
+      tokens2.push(new TexToken(1, this.right ? this.right.value : "."));
+      return tokens2;
     }
     bottomTopTraversalTransform(operationFn) {
       const l = new _TexLeftRight({
@@ -54690,32 +54690,32 @@ data-command='["setEnvironment","pmatrix"]'>
       this.data = data;
     }
     serialize() {
-      let tokens = [];
+      let tokens2 = [];
       const matrix2 = this.matrix;
-      tokens.push(new TexToken(2, "\\begin"));
-      tokens.push(new TexToken(1, "{"));
-      tokens = tokens.concat(this.head);
-      tokens.push(new TexToken(1, "}"));
-      tokens.push(new TexToken(6, "\n"));
+      tokens2.push(new TexToken(2, "\\begin"));
+      tokens2.push(new TexToken(1, "{"));
+      tokens2 = tokens2.concat(this.head);
+      tokens2.push(new TexToken(1, "}"));
+      tokens2.push(new TexToken(6, "\n"));
       for (let i2 = 0; i2 < matrix2.length; i2++) {
         const row = matrix2[i2];
         for (let j2 = 0; j2 < row.length; j2++) {
           const cell = row[j2];
-          tokens = tokens.concat(cell.serialize());
+          tokens2 = tokens2.concat(cell.serialize());
           if (j2 !== row.length - 1) {
-            tokens.push(new TexToken(7, "&"));
+            tokens2.push(new TexToken(7, "&"));
           }
         }
         if (i2 !== matrix2.length - 1) {
-          tokens.push(new TexToken(7, "\\\\"));
+          tokens2.push(new TexToken(7, "\\\\"));
         }
       }
-      tokens.push(new TexToken(6, "\n"));
-      tokens.push(new TexToken(2, "\\end"));
-      tokens.push(new TexToken(1, "{"));
-      tokens = tokens.concat(this.head);
-      tokens.push(new TexToken(1, "}"));
-      return tokens;
+      tokens2.push(new TexToken(6, "\n"));
+      tokens2.push(new TexToken(2, "\\end"));
+      tokens2.push(new TexToken(1, "{"));
+      tokens2 = tokens2.concat(this.head);
+      tokens2.push(new TexToken(1, "}"));
+      return tokens2;
     }
     bottomTopTraversalTransform(operationFn) {
       const m = this.matrix.map((row) => row.map((cell) => cell.bottomTopTraversalTransform(operationFn)));
@@ -54882,16 +54882,16 @@ data-command='["setEnvironment","pmatrix"]'>
      * @return {array} List of tokens, may contain an Error at the end.
      */
     collect(input) {
-      const tokens = [];
+      const tokens2 = [];
       const callback = function(item) {
         if (Array.isArray(item)) {
-          tokens.push(...item);
+          tokens2.push(...item);
         } else {
-          tokens.push(item);
+          tokens2.push(item);
         }
       };
       this.lex(input, callback);
-      return tokens;
+      return tokens2;
     }
   };
   var TEX_UNARY_COMMANDS = [
@@ -55071,19 +55071,19 @@ data-command='["setEnvironment","pmatrix"]'>
   var RIGHT_CURLY_BRACKET = new TexToken(7, "}");
   var LEFT_SQUARE_BRACKET = new TexToken(1, "[");
   var RIGHT_SQUARE_BRACKET = new TexToken(1, "]");
-  function eat_whitespaces(tokens, start) {
+  function eat_whitespaces(tokens2, start) {
     let pos = start;
-    while (pos < tokens.length && [
+    while (pos < tokens2.length && [
       5,
       6
       /* NEWLINE */
-    ].includes(tokens[pos].type)) {
+    ].includes(tokens2[pos].type)) {
       pos++;
     }
-    return tokens.slice(start, pos);
+    return tokens2.slice(start, pos);
   }
-  function eat_parenthesis(tokens, start) {
-    const firstToken = tokens[start];
+  function eat_parenthesis(tokens2, start) {
+    const firstToken = tokens2[start];
     if (firstToken.type === 1 && ["(", ")", "[", "]", "|", "\\{", "\\}", ".", "\\|", "<", ">"].includes(firstToken.value)) {
       return firstToken;
     } else if (firstToken.type === 2 && ["lfloor", "rfloor", "lceil", "rceil", "langle", "rangle", "lparen", "rparen", "lbrace", "rbrace"].includes(firstToken.value.slice(1))) {
@@ -55092,9 +55092,9 @@ data-command='["setEnvironment","pmatrix"]'>
       return null;
     }
   }
-  function eat_primes(tokens, start) {
+  function eat_primes(tokens2, start) {
     let pos = start;
-    while (pos < tokens.length && tokens[pos].eq(new TexToken(1, "'"))) {
+    while (pos < tokens2.length && tokens2[pos].eq(new TexToken(1, "'"))) {
       pos += 1;
     }
     return pos - start;
@@ -55152,23 +55152,23 @@ data-command='["setEnvironment","pmatrix"]'>
       this.space_sensitive = space_sensitive;
       this.newline_sensitive = newline_sensitive;
     }
-    parse(tokens) {
-      return this.parseGroup(tokens.slice(0));
+    parse(tokens2) {
+      return this.parseGroup(tokens2.slice(0));
     }
-    parseGroup(tokens) {
-      const [tree, _] = this.parseClosure(tokens, 0, null);
+    parseGroup(tokens2) {
+      const [tree, _] = this.parseClosure(tokens2, 0, null);
       return tree;
     }
     // return pos: (position of closingToken) + 1
     // pos will be -1 if closingToken is not found
-    parseClosure(tokens, start, closingToken) {
+    parseClosure(tokens2, start, closingToken) {
       const results = [];
       let pos = start;
-      while (pos < tokens.length) {
-        if (closingToken !== null && tokens[pos].eq(closingToken)) {
+      while (pos < tokens2.length) {
+        if (closingToken !== null && tokens2[pos].eq(closingToken)) {
           break;
         }
-        const [res, newPos] = this.parseNextExpr(tokens, pos);
+        const [res, newPos] = this.parseNextExpr(tokens2, pos);
         pos = newPos;
         if (res.head.type === 5 || res.head.type === 6) {
           if (!this.space_sensitive && res.head.value.replace(/ /g, "").length === 0) {
@@ -55180,7 +55180,7 @@ data-command='["setEnvironment","pmatrix"]'>
         }
         results.push(res);
       }
-      if (pos >= tokens.length && closingToken !== null) {
+      if (pos >= tokens2.length && closingToken !== null) {
         return [EMPTY_NODE, -1];
       }
       const styledResults = process_styled_parts(results);
@@ -55192,34 +55192,34 @@ data-command='["setEnvironment","pmatrix"]'>
       }
       return [node, pos + 1];
     }
-    parseNextExpr(tokens, start) {
-      let [base2, pos] = this.parseNextExprWithoutSupSub(tokens, start);
+    parseNextExpr(tokens2, start) {
+      let [base2, pos] = this.parseNextExprWithoutSupSub(tokens2, start);
       let sub = null;
       let sup = null;
       let num_prime = 0;
-      num_prime += eat_primes(tokens, pos);
+      num_prime += eat_primes(tokens2, pos);
       pos += num_prime;
-      if (pos < tokens.length) {
-        const next_token = tokens[pos];
+      if (pos < tokens2.length) {
+        const next_token = tokens2[pos];
         if (next_token.eq(SUB_SYMBOL)) {
-          [sub, pos] = this.parseNextExprWithoutSupSub(tokens, pos + 1);
-          const new_primes = eat_primes(tokens, pos);
+          [sub, pos] = this.parseNextExprWithoutSupSub(tokens2, pos + 1);
+          const new_primes = eat_primes(tokens2, pos);
           num_prime += new_primes;
           pos += new_primes;
-          if (pos < tokens.length && tokens[pos].eq(SUP_SYMBOL)) {
-            [sup, pos] = this.parseNextExprWithoutSupSub(tokens, pos + 1);
-            if (eat_primes(tokens, pos) > 0) {
+          if (pos < tokens2.length && tokens2[pos].eq(SUP_SYMBOL)) {
+            [sup, pos] = this.parseNextExprWithoutSupSub(tokens2, pos + 1);
+            if (eat_primes(tokens2, pos) > 0) {
               throw new LatexParserError("Double superscript");
             }
           }
         } else if (next_token.eq(SUP_SYMBOL)) {
-          [sup, pos] = this.parseNextExprWithoutSupSub(tokens, pos + 1);
-          if (eat_primes(tokens, pos) > 0) {
+          [sup, pos] = this.parseNextExprWithoutSupSub(tokens2, pos + 1);
+          if (eat_primes(tokens2, pos) > 0) {
             throw new LatexParserError("Double superscript");
           }
-          if (pos < tokens.length && tokens[pos].eq(SUB_SYMBOL)) {
-            [sub, pos] = this.parseNextExprWithoutSupSub(tokens, pos + 1);
-            if (eat_primes(tokens, pos) > 0) {
+          if (pos < tokens2.length && tokens2[pos].eq(SUB_SYMBOL)) {
+            [sub, pos] = this.parseNextExprWithoutSupSub(tokens2, pos + 1);
+            if (eat_primes(tokens2, pos) > 0) {
               throw new LatexParserError("Double superscript");
             }
           }
@@ -55247,11 +55247,11 @@ data-command='["setEnvironment","pmatrix"]'>
         return [base2, pos];
       }
     }
-    parseNextExprWithoutSupSub(tokens, start) {
-      if (start >= tokens.length) {
+    parseNextExprWithoutSupSub(tokens2, start) {
+      if (start >= tokens2.length) {
         throw new LatexParserError("Unexpected end of input");
       }
-      const firstToken = tokens[start];
+      const firstToken = tokens2[start];
       switch (firstToken.type) {
         case 1:
         case 3:
@@ -55262,24 +55262,24 @@ data-command='["setEnvironment","pmatrix"]'>
         case 2:
           const commandName = firstToken.value.slice(1);
           if (IGNORED_COMMANDS.includes(commandName)) {
-            return this.parseNextExprWithoutSupSub(tokens, start + 1);
+            return this.parseNextExprWithoutSupSub(tokens2, start + 1);
           }
           if (firstToken.eq(BEGIN_COMMAND)) {
-            return this.parseBeginEndExpr(tokens, start);
+            return this.parseBeginEndExpr(tokens2, start);
           } else if (firstToken.eq(END_COMMAND)) {
             throw LatexParserError.UNMATCHED_COMMAND_END;
           } else if (firstToken.eq(LEFT_COMMAND)) {
-            return this.parseLeftRightExpr(tokens, start);
+            return this.parseLeftRightExpr(tokens2, start);
           } else if (firstToken.eq(RIGHT_COMMAND)) {
             throw LatexParserError.UNMATCHED_COMMAND_RIGHT;
           } else {
-            return this.parseCommandExpr(tokens, start);
+            return this.parseCommandExpr(tokens2, start);
           }
         case 7:
           const controlChar = firstToken.value;
           switch (controlChar) {
             case "{":
-              const [group2, newPos] = this.parseClosure(tokens, start + 1, RIGHT_CURLY_BRACKET);
+              const [group2, newPos] = this.parseClosure(tokens2, start + 1, RIGHT_CURLY_BRACKET);
               if (newPos === -1) {
                 throw LatexParserError.UNMATCHED_LEFT_BRACE;
               }
@@ -55311,12 +55311,12 @@ data-command='["setEnvironment","pmatrix"]'>
           throw new LatexParserError("Unknown token type");
       }
     }
-    parseCommandExpr(tokens, start) {
+    parseCommandExpr(tokens2, start) {
       assert(
-        tokens[start].type === 2
+        tokens2[start].type === 2
         /* COMMAND */
       );
-      const command_token = tokens[start];
+      const command_token = tokens2[start];
       const command = command_token.value;
       let pos = start + 1;
       const paramNum = get_command_param_num(command.slice(1));
@@ -55324,43 +55324,43 @@ data-command='["setEnvironment","pmatrix"]'>
         case 0:
           return [command_token.toNode(), pos];
         case 1: {
-          if (pos >= tokens.length) {
+          if (pos >= tokens2.length) {
             throw new LatexParserError("Expecting argument for " + command);
           }
-          if (command === "\\sqrt" && pos < tokens.length && tokens[pos].eq(LEFT_SQUARE_BRACKET)) {
-            const [exponent, newPos1] = this.parseClosure(tokens, pos + 1, RIGHT_SQUARE_BRACKET);
+          if (command === "\\sqrt" && pos < tokens2.length && tokens2[pos].eq(LEFT_SQUARE_BRACKET)) {
+            const [exponent, newPos1] = this.parseClosure(tokens2, pos + 1, RIGHT_SQUARE_BRACKET);
             if (newPos1 === -1) {
               throw LatexParserError.UNMATCHED_LEFT_BRACKET;
             }
-            const [arg12, newPos2] = this.parseNextArg(tokens, newPos1);
+            const [arg12, newPos2] = this.parseNextArg(tokens2, newPos1);
             return [new TexFuncCall(command_token, [arg12], exponent), newPos2];
           } else if (command === "\\text") {
-            if (pos + 2 >= tokens.length) {
+            if (pos + 2 >= tokens2.length) {
               throw new LatexParserError("Expecting content for \\text command");
             }
-            assert(tokens[pos].eq(LEFT_CURLY_BRACKET));
+            assert(tokens2[pos].eq(LEFT_CURLY_BRACKET));
             assert(
-              tokens[pos + 1].type === 3
+              tokens2[pos + 1].type === 3
               /* LITERAL */
             );
-            assert(tokens[pos + 2].eq(RIGHT_CURLY_BRACKET));
-            const literal = tokens[pos + 1];
+            assert(tokens2[pos + 2].eq(RIGHT_CURLY_BRACKET));
+            const literal = tokens2[pos + 1];
             return [new TexText(literal), pos + 3];
           } else if (command === "\\displaylines") {
-            assert(tokens[pos].eq(LEFT_CURLY_BRACKET));
-            const [matrix2, newPos2] = this.parseAligned(tokens, pos + 1, RIGHT_CURLY_BRACKET);
+            assert(tokens2[pos].eq(LEFT_CURLY_BRACKET));
+            const [matrix2, newPos2] = this.parseAligned(tokens2, pos + 1, RIGHT_CURLY_BRACKET);
             if (newPos2 === -1) {
               throw LatexParserError.UNMATCHED_LEFT_BRACE;
             }
             const group2 = new TexGroup(array_join(matrix2, CONTROL_LINEBREAK.toNode()));
             return [new TexFuncCall(command_token, [group2]), newPos2];
           }
-          let [arg1, newPos] = this.parseNextArg(tokens, pos);
+          let [arg1, newPos] = this.parseNextArg(tokens2, pos);
           return [new TexFuncCall(command_token, [arg1]), newPos];
         }
         case 2: {
-          const [arg1, pos1] = this.parseNextArg(tokens, pos);
-          const [arg2, pos2] = this.parseNextArg(tokens, pos1);
+          const [arg1, pos1] = this.parseNextArg(tokens2, pos);
+          const [arg2, pos2] = this.parseNextArg(tokens2, pos1);
           return [new TexFuncCall(command_token, [arg1, arg2]), pos2];
         }
         default:
@@ -55374,12 +55374,12 @@ data-command='["setEnvironment","pmatrix"]'>
         rather than
         TypstFuncCall{ head: '\frac', args: [ELEMENT_12, SPACE] }, ELEMENT_3
     */
-    parseNextArg(tokens, start) {
+    parseNextArg(tokens2, start) {
       let pos = start;
       let arg2 = null;
-      while (pos < tokens.length) {
+      while (pos < tokens2.length) {
         let node;
-        [node, pos] = this.parseNextExprWithoutSupSub(tokens, pos);
+        [node, pos] = this.parseNextExprWithoutSupSub(tokens2, pos);
         if (!(node.head.type === 5 || node.head.type === 6)) {
           arg2 = node;
           break;
@@ -55390,28 +55390,28 @@ data-command='["setEnvironment","pmatrix"]'>
       }
       return [arg2, pos];
     }
-    parseLeftRightExpr(tokens, start) {
-      assert(tokens[start].eq(LEFT_COMMAND));
+    parseLeftRightExpr(tokens2, start) {
+      assert(tokens2[start].eq(LEFT_COMMAND));
       let pos = start + 1;
-      pos += eat_whitespaces(tokens, pos).length;
-      if (pos >= tokens.length) {
+      pos += eat_whitespaces(tokens2, pos).length;
+      if (pos >= tokens2.length) {
         throw new LatexParserError("Expecting a delimiter after \\left");
       }
-      const leftDelimiter = eat_parenthesis(tokens, pos);
+      const leftDelimiter = eat_parenthesis(tokens2, pos);
       if (leftDelimiter === null) {
         throw new LatexParserError("Invalid delimiter after \\left");
       }
       pos++;
-      const [body, idx] = this.parseClosure(tokens, pos, RIGHT_COMMAND);
+      const [body, idx] = this.parseClosure(tokens2, pos, RIGHT_COMMAND);
       if (idx === -1) {
         throw LatexParserError.UNMATCHED_COMMAND_LEFT;
       }
       pos = idx;
-      pos += eat_whitespaces(tokens, pos).length;
-      if (pos >= tokens.length) {
+      pos += eat_whitespaces(tokens2, pos).length;
+      if (pos >= tokens2.length) {
         throw new LatexParserError("Expecting a delimiter after \\right");
       }
-      const rightDelimiter = eat_parenthesis(tokens, pos);
+      const rightDelimiter = eat_parenthesis(tokens2, pos);
       if (rightDelimiter === null) {
         throw new LatexParserError("Invalid delimiter after \\right");
       }
@@ -55421,34 +55421,34 @@ data-command='["setEnvironment","pmatrix"]'>
       const res = new TexLeftRight({ body, left: left2, right: right2 });
       return [res, pos];
     }
-    parseBeginEndExpr(tokens, start) {
-      assert(tokens[start].eq(BEGIN_COMMAND));
+    parseBeginEndExpr(tokens2, start) {
+      assert(tokens2[start].eq(BEGIN_COMMAND));
       let pos = start + 1;
-      assert(tokens[pos].eq(LEFT_CURLY_BRACKET));
+      assert(tokens2[pos].eq(LEFT_CURLY_BRACKET));
       assert(
-        tokens[pos + 1].type === 3
+        tokens2[pos + 1].type === 3
         /* LITERAL */
       );
-      assert(tokens[pos + 2].eq(RIGHT_CURLY_BRACKET));
-      const envName = tokens[pos + 1].value;
+      assert(tokens2[pos + 2].eq(RIGHT_CURLY_BRACKET));
+      const envName = tokens2[pos + 1].value;
       pos += 3;
       let data = null;
       if (["array", "subarray"].includes(envName)) {
-        pos += eat_whitespaces(tokens, pos).length;
-        [data, pos] = this.parseNextArg(tokens, pos);
+        pos += eat_whitespaces(tokens2, pos).length;
+        [data, pos] = this.parseNextArg(tokens2, pos);
       }
-      const [body, endIdx] = this.parseAligned(tokens, pos, END_COMMAND);
+      const [body, endIdx] = this.parseAligned(tokens2, pos, END_COMMAND);
       if (endIdx === -1) {
         throw LatexParserError.UNMATCHED_COMMAND_BEGIN;
       }
       pos = endIdx;
-      assert(tokens[pos].eq(LEFT_CURLY_BRACKET));
+      assert(tokens2[pos].eq(LEFT_CURLY_BRACKET));
       assert(
-        tokens[pos + 1].type === 3
+        tokens2[pos + 1].type === 3
         /* LITERAL */
       );
-      assert(tokens[pos + 2].eq(RIGHT_CURLY_BRACKET));
-      if (tokens[pos + 1].value !== envName) {
+      assert(tokens2[pos + 2].eq(RIGHT_CURLY_BRACKET));
+      if (tokens2[pos + 1].value !== envName) {
         throw new LatexParserError("\\begin and \\end environments mismatch");
       }
       pos += 3;
@@ -55457,12 +55457,12 @@ data-command='["setEnvironment","pmatrix"]'>
     }
     // return pos: (position of closingToken) + 1
     // pos will be -1 if closingToken is not found
-    parseAligned(tokens, start, closingToken) {
+    parseAligned(tokens2, start, closingToken) {
       this.alignmentDepth++;
       let pos = start;
-      pos += eat_whitespaces(tokens, pos).length;
+      pos += eat_whitespaces(tokens2, pos).length;
       let closure;
-      [closure, pos] = this.parseClosure(tokens, pos, closingToken);
+      [closure, pos] = this.parseClosure(tokens2, pos, closingToken);
       if (pos === -1) {
         return [[], -1];
       }
@@ -55486,23 +55486,23 @@ data-command='["setEnvironment","pmatrix"]'>
       return [allRows, pos];
     }
   };
-  function passIgnoreWhitespaceBeforeScriptMark(tokens) {
+  function passIgnoreWhitespaceBeforeScriptMark(tokens2) {
     const is_script_mark = (token) => token.eq(SUB_SYMBOL) || token.eq(SUP_SYMBOL);
     let out_tokens = [];
-    for (let i2 = 0; i2 < tokens.length; i2++) {
-      if (tokens[i2].type === 5 && i2 + 1 < tokens.length && is_script_mark(tokens[i2 + 1])) {
+    for (let i2 = 0; i2 < tokens2.length; i2++) {
+      if (tokens2[i2].type === 5 && i2 + 1 < tokens2.length && is_script_mark(tokens2[i2 + 1])) {
         continue;
       }
-      if (tokens[i2].type === 5 && i2 - 1 >= 0 && is_script_mark(tokens[i2 - 1])) {
+      if (tokens2[i2].type === 5 && i2 - 1 >= 0 && is_script_mark(tokens2[i2 - 1])) {
         continue;
       }
-      out_tokens.push(tokens[i2]);
+      out_tokens.push(tokens2[i2]);
     }
     return out_tokens;
   }
-  function passExpandCustomTexMacros(tokens, customTexMacros) {
+  function passExpandCustomTexMacros(tokens2, customTexMacros) {
     let out_tokens = [];
-    for (const token of tokens) {
+    for (const token of tokens2) {
       if (token.type === 2 && customTexMacros[token.value]) {
         const expanded_tokens = tokenize_tex(customTexMacros[token.value]);
         out_tokens = out_tokens.concat(expanded_tokens);
@@ -55514,10 +55514,10 @@ data-command='["setEnvironment","pmatrix"]'>
   }
   function parseTex(tex, customTexMacros = {}) {
     const parser = new LatexParser();
-    let tokens = tokenize_tex(tex);
-    tokens = passIgnoreWhitespaceBeforeScriptMark(tokens);
-    tokens = passExpandCustomTexMacros(tokens, customTexMacros);
-    return parser.parse(tokens);
+    let tokens2 = tokenize_tex(tex);
+    tokens2 = passIgnoreWhitespaceBeforeScriptMark(tokens2);
+    tokens2 = passExpandCustomTexMacros(tokens2, customTexMacros);
+    return parser.parse(tokens2);
   }
   var shorthandMap = /* @__PURE__ */ new Map([
     // The following snippet is generated with tools/make-short-hand-map.py
@@ -55577,8 +55577,8 @@ data-command='["setEnvironment","pmatrix"]'>
     eq(other) {
       return this.type === other.type && this.value === other.value;
     }
-    isOneOf(tokens) {
-      return array_includes(tokens, this);
+    isOneOf(tokens2) {
+      return array_includes(tokens2, this);
     }
     toNode() {
       return new TypstTerminal(this);
@@ -55745,18 +55745,18 @@ data-command='["setEnvironment","pmatrix"]'>
       }
       this.queue.push(SOFT_SPACE);
     }
-    pushAll(tokens) {
-      if (tokens.length == 0) {
+    pushAll(tokens2) {
+      if (tokens2.length == 0) {
         return;
-      } else if (tokens[0].eq(SOFT_SPACE) && this.queue.length === 0) {
-        this.queue.push(...tokens.slice(1));
+      } else if (tokens2[0].eq(SOFT_SPACE) && this.queue.length === 0) {
+        this.queue.push(...tokens2.slice(1));
       } else {
-        if ([")", "}", "]"].includes(tokens[0].value)) {
+        if ([")", "}", "]"].includes(tokens2[0].value)) {
           while (this.queue.at(-1)?.eq(SOFT_SPACE)) {
             this.queue.pop();
           }
         }
-        this.queue.push(...tokens);
+        this.queue.push(...tokens2);
       }
     }
     getQueue() {
@@ -55795,11 +55795,11 @@ data-command='["setEnvironment","pmatrix"]'>
       const q2 = new TypstTokenQueue();
       for (let i2 = 0; i2 < this.items.length; i2++) {
         const n = this.items[i2];
-        const tokens = n.serialize(env, options);
+        const tokens2 = n.serialize(env, options);
         if (n.isLeftSpaceful()) {
           q2.pushSoftSpace();
         }
-        q2.pushAll(tokens);
+        q2.pushAll(tokens2);
         if (n.isRightSpaceful()) {
           q2.pushSoftSpace();
         }
@@ -60947,17 +60947,17 @@ data-command='["setEnvironment","pmatrix"]'>
     return `\\@char{${number}}`;
   });
   function recreateArgStr(context) {
-    const tokens = context.consumeArgs(1)[0];
+    const tokens2 = context.consumeArgs(1)[0];
     let str2 = "";
-    let expectedLoc = tokens[tokens.length - 1].loc.start;
-    for (let i2 = tokens.length - 1; i2 >= 0; i2--) {
-      const actualLoc = tokens[i2].loc.start;
+    let expectedLoc = tokens2[tokens2.length - 1].loc.start;
+    for (let i2 = tokens2.length - 1; i2 >= 0; i2--) {
+      const actualLoc = tokens2[i2].loc.start;
       if (actualLoc > expectedLoc) {
         str2 += " ";
         expectedLoc = actualLoc;
       }
-      str2 += tokens[i2].text;
-      expectedLoc += tokens[i2].text.length;
+      str2 += tokens2[i2].text;
+      expectedLoc += tokens2[i2].text.length;
     }
     return str2;
   }
@@ -61253,16 +61253,16 @@ data-command='["setEnvironment","pmatrix"]'>
   defineMacro("\\tripleDashOverLine", `\\kern0.075em\\mathrlap{\\raise0.125em{\\uniDash}}\\raise0.34em{\\triDash}\\kern0.075em`);
   defineMacro("\\tripleDashOverDoubleLine", `\\kern0.075em\\mathrlap{\\mathrlap{\\raise0.48em{\\triDash}}\\raise0.27em{\\uniDash}}{\\raise0.05em{\\uniDash}}\\kern0.075em`);
   defineMacro("\\tripleDashBetweenDoubleLine", `\\kern0.075em\\mathrlap{\\mathrlap{\\raise0.48em{\\uniDash}}\\raise0.27em{\\triDash}}{\\raise0.05em{\\uniDash}}\\kern0.075em`);
-  var chemParse = function(tokens, stateMachine) {
+  var chemParse = function(tokens2, stateMachine) {
     var str2 = "";
-    var expectedLoc = tokens.length && tokens[tokens.length - 1].loc.start;
-    for (var i2 = tokens.length - 1; i2 >= 0; i2--) {
-      if (tokens[i2].loc.start > expectedLoc) {
+    var expectedLoc = tokens2.length && tokens2[tokens2.length - 1].loc.start;
+    for (var i2 = tokens2.length - 1; i2 >= 0; i2--) {
+      if (tokens2[i2].loc.start > expectedLoc) {
         str2 += " ";
-        expectedLoc = tokens[i2].loc.start;
+        expectedLoc = tokens2[i2].loc.start;
       }
-      str2 += tokens[i2].text;
-      expectedLoc += tokens[i2].text.length;
+      str2 += tokens2[i2].text;
+      expectedLoc += tokens2[i2].text.length;
     }
     var tex = texify.go(mhchemParser.go(str2, stateMachine));
     return tex;
@@ -64574,20 +64574,20 @@ data-command='["setEnvironment","pmatrix"]'>
           delimiters2[numArgs].push(tok.text);
         }
       }
-      let { tokens } = parser.gullet.consumeArg();
+      let { tokens: tokens2 } = parser.gullet.consumeArg();
       if (insert) {
-        tokens.unshift(insert);
+        tokens2.unshift(insert);
       }
       if (funcName === "\\edef" || funcName === "\\xdef") {
-        tokens = parser.gullet.expandTokens(tokens);
-        if (tokens.length > parser.gullet.settings.maxExpand) {
+        tokens2 = parser.gullet.expandTokens(tokens2);
+        if (tokens2.length > parser.gullet.settings.maxExpand) {
           throw new ParseError("Too many expansions in an " + funcName);
         }
-        tokens.reverse();
+        tokens2.reverse();
       }
       parser.gullet.macros.set(
         name,
-        { tokens, numArgs, delimiters: delimiters2 },
+        { tokens: tokens2, numArgs, delimiters: delimiters2 },
         funcName === globalMap[funcName]
       );
       return { type: "internal", mode: parser.mode };
@@ -64676,11 +64676,11 @@ data-command='["setEnvironment","pmatrix"]'>
           throw new ParseError(`Invalid argument "${tok2.text}"`);
         }
       }
-      const { tokens } = parser.gullet.consumeArg();
+      const { tokens: tokens2 } = parser.gullet.consumeArg();
       if (!(funcName === "\\providecommand" && parser.gullet.macros.has(name))) {
         parser.gullet.macros.set(
           name,
-          { tokens, numArgs }
+          { tokens: tokens2, numArgs }
         );
       }
       return { type: "internal", mode: parser.mode };
@@ -66833,11 +66833,11 @@ data-command='["setEnvironment","pmatrix"]'>
     },
     mathmlBuilder: mathmlBuilder$3
   });
-  var buildGroup = (el4, style, noneNode) => {
-    if (!el4) {
+  var buildGroup = (el5, style, noneNode) => {
+    if (!el5) {
       return noneNode;
     }
-    const node = buildGroup$1(el4, style);
+    const node = buildGroup$1(el5, style);
     if (node.type === "mrow" && node.children.length === 0) {
       return noneNode;
     }
@@ -68591,8 +68591,8 @@ data-command='["setEnvironment","pmatrix"]'>
     /**
      * Append an array of tokens to the token stack.
      */
-    pushTokens(tokens) {
-      this.stack.push(...tokens);
+    pushTokens(tokens2) {
+      this.stack.push(...tokens2);
     }
     /**
      * Find an macro argument without expanding tokens and append the array of
@@ -68601,19 +68601,19 @@ data-command='["setEnvironment","pmatrix"]'>
     scanArgument(isOptional) {
       let start;
       let end;
-      let tokens;
+      let tokens2;
       if (isOptional) {
         this.consumeSpaces();
         if (this.future().text !== "[") {
           return null;
         }
         start = this.popToken();
-        ({ tokens, end } = this.consumeArg(["]"]));
+        ({ tokens: tokens2, end } = this.consumeArg(["]"]));
       } else {
-        ({ tokens, start, end } = this.consumeArg());
+        ({ tokens: tokens2, start, end } = this.consumeArg());
       }
       this.pushToken(new Token("EOF", end.loc));
-      this.pushTokens(tokens);
+      this.pushTokens(tokens2);
       return new Token("", SourceLocation.range(start, end));
     }
     /**
@@ -68634,7 +68634,7 @@ data-command='["setEnvironment","pmatrix"]'>
      * of tokens and start/end token.
      */
     consumeArg(delims) {
-      const tokens = [];
+      const tokens2 = [];
       const isDelimited = delims && delims.length > 0;
       if (!isDelimited) {
         this.consumeSpaces();
@@ -68645,7 +68645,7 @@ data-command='["setEnvironment","pmatrix"]'>
       let match = 0;
       do {
         tok = this.popToken();
-        tokens.push(tok);
+        tokens2.push(tok);
         if (tok.text === "{") {
           ++depth;
         } else if (tok.text === "}") {
@@ -68663,7 +68663,7 @@ data-command='["setEnvironment","pmatrix"]'>
           if ((depth === 0 || depth === 1 && delims[match] === "{") && tok.text === delims[match]) {
             ++match;
             if (match === delims.length) {
-              tokens.splice(-match, match);
+              tokens2.splice(-match, match);
               break;
             }
           } else {
@@ -68671,12 +68671,12 @@ data-command='["setEnvironment","pmatrix"]'>
           }
         }
       } while (depth !== 0 || isDelimited);
-      if (start.text === "{" && tokens[tokens.length - 1].text === "}") {
-        tokens.pop();
-        tokens.shift();
+      if (start.text === "{" && tokens2[tokens2.length - 1].text === "}") {
+        tokens2.pop();
+        tokens2.shift();
       }
-      tokens.reverse();
-      return { tokens, start, end: tok };
+      tokens2.reverse();
+      return { tokens: tokens2, start, end: tok };
     }
     /**
      * Consume the specified number of (delimited) arguments from the token
@@ -68737,29 +68737,29 @@ data-command='["setEnvironment","pmatrix"]'>
           "Too many expansions: infinite loop or need to increase maxExpand setting"
         );
       }
-      let tokens = expansion.tokens;
+      let tokens2 = expansion.tokens;
       const args = this.consumeArgs(expansion.numArgs, expansion.delimiters);
       if (expansion.numArgs) {
-        tokens = tokens.slice();
-        for (let i2 = tokens.length - 1; i2 >= 0; --i2) {
-          let tok = tokens[i2];
+        tokens2 = tokens2.slice();
+        for (let i2 = tokens2.length - 1; i2 >= 0; --i2) {
+          let tok = tokens2[i2];
           if (tok.text === "#") {
             if (i2 === 0) {
               throw new ParseError("Incomplete placeholder at end of macro body", tok);
             }
-            tok = tokens[--i2];
+            tok = tokens2[--i2];
             if (tok.text === "#") {
-              tokens.splice(i2 + 1, 1);
+              tokens2.splice(i2 + 1, 1);
             } else if (/^[1-9]$/.test(tok.text)) {
-              tokens.splice(i2, 2, ...args[+tok.text - 1]);
+              tokens2.splice(i2, 2, ...args[+tok.text - 1]);
             } else {
               throw new ParseError("Not a valid argument number", tok);
             }
           }
         }
       }
-      this.pushTokens(tokens);
-      return tokens.length;
+      this.pushTokens(tokens2);
+      return tokens2.length;
     }
     /**
      * Expand the next token only once (if possible), and return the resulting
@@ -68798,10 +68798,10 @@ data-command='["setEnvironment","pmatrix"]'>
      * tokens.  Note that the input tokens are in reverse order, but the
      * output tokens are in forward order.
      */
-    expandTokens(tokens) {
+    expandTokens(tokens2) {
       const output = [];
       const oldStackLength = this.stack.length;
-      this.pushTokens(tokens);
+      this.pushTokens(tokens2);
       while (this.stack.length > oldStackLength) {
         if (this.expandOnce(true) === false) {
           const token = this.stack.pop();
@@ -68819,11 +68819,11 @@ data-command='["setEnvironment","pmatrix"]'>
      * or return `undefined` if no such macro is defined.
      */
     expandMacroAsText(name) {
-      const tokens = this.expandMacro(name);
-      if (tokens) {
-        return tokens.map((token) => token.text).join("");
+      const tokens2 = this.expandMacro(name);
+      if (tokens2) {
+        return tokens2.map((token) => token.text).join("");
       } else {
-        return tokens;
+        return tokens2;
       }
     }
     /**
@@ -68851,14 +68851,14 @@ data-command='["setEnvironment","pmatrix"]'>
           }
         }
         const bodyLexer = new Lexer(expansion, this.settings);
-        const tokens = [];
+        const tokens2 = [];
         let tok = bodyLexer.lex();
         while (tok.text !== "EOF") {
-          tokens.push(tok);
+          tokens2.push(tok);
           tok = bodyLexer.lex();
         }
-        tokens.reverse();
-        const expanded = { tokens, numArgs };
+        tokens2.reverse();
+        const expanded = { tokens: tokens2, numArgs };
         return expanded;
       }
       return expansion;
@@ -69427,11 +69427,11 @@ data-command='["setEnvironment","pmatrix"]'>
      * Fully parse a separate sequence of tokens as a separate job.
      * Tokens should be specified in reverse order, as in a MacroDefinition.
      */
-    subparse(tokens) {
+    subparse(tokens2) {
       const oldToken = this.nextToken;
       this.consume();
       this.gullet.pushToken(new Token("}"));
-      this.gullet.pushTokens(tokens);
+      this.gullet.pushTokens(tokens2);
       const parse = this.parseExpression(false);
       this.expect("}");
       this.nextToken = oldToken;
@@ -70694,9 +70694,9 @@ data-command='["setEnvironment","pmatrix"]'>
       } else if (m[2]) {
         const attrs = {};
         for (const a of m[3].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) attrs[a[1]] = decode(a[2] ?? a[3]);
-        const el4 = { name: m[2].replace(/^\w+:/, ""), attrs, children: [] };
-        top.children.push(el4);
-        if (!m[4]) stack.push(el4);
+        const el5 = { name: m[2].replace(/^\w+:/, ""), attrs, children: [] };
+        top.children.push(el5);
+        if (!m[4]) stack.push(el5);
       } else if (m[5] !== void 0) {
         if (m[5].trim() || top.name === "mtext") top.children.push({ text: decode(m[5]) });
       }
@@ -70705,8 +70705,8 @@ data-command='["setEnvironment","pmatrix"]'>
   }
   var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   var attr = (s) => esc(s);
-  var textOf = (el4) => el4.text !== void 0 ? el4.text : el4.children.map(textOf).join("");
-  var elems = (el4) => el4.children.filter((c) => c.name);
+  var textOf = (el5) => el5.text !== void 0 ? el5.text : el5.children.map(textOf).join("");
+  var elems = (el5) => el5.children.filter((c) => c.name);
   function r(text2, sty, nor) {
     text2 = String(text2 || "").replace(/[︎️]/g, "");
     if (!text2) return "";
@@ -70728,18 +70728,18 @@ data-command='["setEnvironment","pmatrix"]'>
     const v = parseFloat(m[1]);
     return m[2] === "ex" ? v * 0.43 : m[2] === "pt" ? v / 10 : m[2] === "mu" ? v / 18 : v;
   }
-  var isFenceMo = (el4, form) => el4 && el4.name === "mo" && (el4.attrs.fence === "true" || el4.attrs.stretchy === "true") && (!form || el4.attrs.form === form);
-  var moText = (el4) => el4 && el4.name === "mo" ? textOf(el4) : null;
-  function core(el4) {
-    let e = el4;
+  var isFenceMo = (el5, form) => el5 && el5.name === "mo" && (el5.attrs.fence === "true" || el5.attrs.stretchy === "true") && (!form || el5.attrs.form === form);
+  var moText = (el5) => el5 && el5.name === "mo" ? textOf(el5) : null;
+  function core(el5) {
+    let e = el5;
     while (e && (e.name === "mrow" || e.name === "mstyle" || e.name === "mpadded") && elems(e).length === 1) e = elems(e)[0];
     return e;
   }
   function seq(list3) {
     let out = "";
     for (let i2 = 0; i2 < list3.length; i2++) {
-      const el4 = list3[i2];
-      const n = naryParts(el4);
+      const el5 = list3[i2];
+      const n = naryParts(el5);
       if (n) {
         let j2 = i2 + 1;
         const operand = [];
@@ -70748,23 +70748,23 @@ data-command='["setEnvironment","pmatrix"]'>
         i2 = j2 - 1;
         continue;
       }
-      out += conv(el4);
+      out += conv(el5);
     }
     return out;
   }
-  function naryParts(el4) {
-    el4 = core(el4);
-    if (!el4 || !el4.name) return null;
-    const k = elems(el4);
-    if (el4.name === "mo" && NARY.has(textOf(el4).trim())) return { chr: textOf(el4).trim(), sub: null, sup: null, loc: "subSup" };
-    if (["msub", "msup", "msubsup", "munder", "mover", "munderover"].includes(el4.name)) {
+  function naryParts(el5) {
+    el5 = core(el5);
+    if (!el5 || !el5.name) return null;
+    const k = elems(el5);
+    if (el5.name === "mo" && NARY.has(textOf(el5).trim())) return { chr: textOf(el5).trim(), sub: null, sup: null, loc: "subSup" };
+    if (["msub", "msup", "msubsup", "munder", "mover", "munderover"].includes(el5.name)) {
       const base2 = core(k[0]);
       if (base2 && base2.name === "mo" && NARY.has(textOf(base2).trim())) {
-        const under = el4.name === "munder" || el4.name === "munderover";
-        const loc = under || el4.name === "mover" ? "undOvr" : "subSup";
+        const under = el5.name === "munder" || el5.name === "munderover";
+        const loc = under || el5.name === "mover" ? "undOvr" : "subSup";
         let sub = null, sup = null;
-        if (el4.name === "msub" || el4.name === "munder") sub = k[1];
-        else if (el4.name === "msup" || el4.name === "mover") sup = k[1];
+        if (el5.name === "msub" || el5.name === "munder") sub = k[1];
+        else if (el5.name === "msup" || el5.name === "mover") sup = k[1];
         else {
           sub = k[1];
           sup = k[2];
@@ -70781,8 +70781,8 @@ data-command='["setEnvironment","pmatrix"]'>
   function delim(beg, end, inner2) {
     return '<m:d><m:dPr><m:begChr m:val="' + attr(beg) + '"/><m:endChr m:val="' + attr(end) + '"/>' + ctrl + "</m:dPr>" + wrap2("e", inner2) + "</m:d>";
   }
-  function rowContent(el4) {
-    const k = elems(el4);
+  function rowContent(el5) {
+    const k = elems(el5);
     if (k.length >= 2 && isFenceMo(k[0]) && isFenceMo(k[k.length - 1]) && k[0].attrs.form !== "postfix" && k[k.length - 1].attrs.form !== "prefix") {
       return delim(textOf(k[0]).trim(), textOf(k[k.length - 1]).trim(), seq(k.slice(1, -1)));
     }
@@ -70791,37 +70791,37 @@ data-command='["setEnvironment","pmatrix"]'>
     }
     return seq(k);
   }
-  function conv(el4) {
-    if (!el4) return "";
-    if (el4.text !== void 0) return r(el4.text);
-    const k = elems(el4);
-    const variant = el4.attrs.mathvariant;
-    switch (el4.name) {
+  function conv(el5) {
+    if (!el5) return "";
+    if (el5.text !== void 0) return r(el5.text);
+    const k = elems(el5);
+    const variant = el5.attrs.mathvariant;
+    switch (el5.name) {
       case "math":
       case "semantics":
       case "mstyle":
       case "mpadded":
       case "mrow":
-        return rowContent(el4);
+        return rowContent(el5);
       case "annotation":
       case "annotation-xml":
         return "";
       case "mi": {
-        const t40 = textOf(el4);
+        const t40 = textOf(el5);
         const upright = variant === "normal" || [...t40].length > 1;
         return r(t40, upright ? "p" : variant === "bold" ? "b" : variant === "bold-italic" ? "bi" : null);
       }
       case "mn":
-        return r(textOf(el4));
+        return r(textOf(el5));
       case "mo": {
-        const t40 = [...textOf(el4)].filter((c) => !INVISIBLE.has(c)).join("");
+        const t40 = [...textOf(el5)].filter((c) => !INVISIBLE.has(c)).join("");
         return r(t40, /^[A-Za-z]{2,}$/.test(t40) ? "p" : null);
       }
       case "mtext":
       case "ms":
-        return r(textOf(el4), "p", true);
+        return r(textOf(el5), "p", true);
       case "mspace":
-        return r(SPACE_CH(emWidth(el4.attrs.width)));
+        return r(SPACE_CH(emWidth(el5.attrs.width)));
       case "msub":
         return "<m:sSub><m:sSubPr>" + ctrl + "</m:sSubPr>" + wrap2("e", conv(k[0])) + wrap2("sub", conv(k[1])) + "</m:sSub>";
       case "msup":
@@ -70829,7 +70829,7 @@ data-command='["setEnvironment","pmatrix"]'>
       case "msubsup":
         return "<m:sSubSup><m:sSubSupPr>" + ctrl + "</m:sSubSupPr>" + wrap2("e", conv(k[0])) + wrap2("sub", conv(k[1])) + wrap2("sup", conv(k[2])) + "</m:sSubSup>";
       case "mfrac": {
-        const noBar = el4.attrs.linethickness !== void 0 && /^0(\.0*)?\D*$/.test(el4.attrs.linethickness);
+        const noBar = el5.attrs.linethickness !== void 0 && /^0(\.0*)?\D*$/.test(el5.attrs.linethickness);
         return "<m:f><m:fPr>" + (noBar ? '<m:type m:val="noBar"/>' : "") + ctrl + "</m:fPr>" + wrap2("num", conv(k[0])) + wrap2("den", conv(k[1])) + "</m:f>";
       }
       case "msqrt":
@@ -70838,7 +70838,7 @@ data-command='["setEnvironment","pmatrix"]'>
         return "<m:rad><m:radPr>" + ctrl + "</m:radPr>" + wrap2("deg", conv(k[1])) + wrap2("e", conv(k[0])) + "</m:rad>";
       case "mover":
       case "munder": {
-        const over = el4.name === "mover";
+        const over = el5.name === "mover";
         const mark = core(k[1]);
         const ch2 = mark && mark.name === "mo" ? textOf(mark).trim() : null;
         if (ch2 && BARS.has(ch2) && mark.attrs.stretchy !== "false") return '<m:bar><m:barPr><m:pos m:val="' + (over ? "top" : "bot") + '"/>' + ctrl + "</m:barPr>" + wrap2("e", conv(k[0])) + "</m:bar>";
@@ -70864,7 +70864,7 @@ data-command='["setEnvironment","pmatrix"]'>
         return '<m:m><m:mPr><m:mcs><m:mc><m:mcPr><m:count m:val="' + cols + '"/><m:mcJc m:val="' + jc2 + '"/></m:mcPr></m:mc></m:mcs>' + ctrl + "</m:mPr>" + mr2 + "</m:m>";
       }
       case "menclose": {
-        const n = el4.attrs.notation || "";
+        const n = el5.attrs.notation || "";
         if (/^top$/.test(n)) return '<m:bar><m:barPr><m:pos m:val="top"/>' + ctrl + "</m:barPr>" + wrap2("e", seq(k)) + "</m:bar>";
         if (/^bottom$/.test(n)) return '<m:bar><m:barPr><m:pos m:val="bot"/>' + ctrl + "</m:barPr>" + wrap2("e", seq(k)) + "</m:bar>";
         return "<m:borderBox><m:borderBoxPr>" + ctrl + "</m:borderBoxPr>" + wrap2("e", seq(k)) + "</m:borderBox>";
@@ -70872,7 +70872,7 @@ data-command='["setEnvironment","pmatrix"]'>
       case "mphantom":
         return '<m:phant><m:phantPr><m:show m:val="0"/>' + ctrl + "</m:phantPr>" + wrap2("e", seq(k)) + "</m:phant>";
       case "merror":
-        return r(textOf(el4), "p", true);
+        return r(textOf(el5), "p", true);
       default:
         return seq(k);
     }
@@ -70928,19 +70928,24 @@ data-command='["setEnvironment","pmatrix"]'>
   var MATH_MODES = {
     bold: { label: "Bold", key: "b", title: "Bold, for vectors and matrices (Ctrl+B)" },
     up: { label: "Upright", key: "i", title: "Italic off: upright letters for units, labels, d, e, i (Ctrl+I)" },
-    text: { label: "Text", key: "t", title: "Plain text with spaces, e.g. \u201Cfor all\u201D, \u201Cif\u201D (Ctrl+T)" }
+    text: { label: "Text", key: "t", title: "Upright text with spaces in the equation font, e.g. \u201Cfor all\u201D, \u201Cm^2\u201D (Ctrl+T)" }
   };
   function mathModeOn(f, mode2) {
     try {
-      if (mode2 === "text") return f.mode === "text";
+      if (mode2 === "text") return !!f._textMode;
       return f.queryStyle({ variantStyle: mode2 === "bold" ? "bold" : "up" }) === "all";
     } catch (_) {
       return false;
     }
   }
   function toggleMathMode(f, mode2) {
-    if (mode2 === "text") f.executeCommand(["switchMode", f.mode === "text" ? "math" : "text"]);
-    else f.applyStyle({ variantStyle: mode2 === "bold" ? "bold" : "up" }, { operation: "toggle" });
+    if (mode2 === "text") {
+      const on4 = !f._textMode;
+      f._textMode = on4;
+      if (f.mode === "text") f.executeCommand(["switchMode", "math"]);
+      const isUp = f.queryStyle({ variantStyle: "up" }) === "all";
+      if (on4 !== isUp) f.applyStyle({ variantStyle: "up" }, { operation: "toggle" });
+    } else f.applyStyle({ variantStyle: mode2 === "bold" ? "bold" : "up" }, { operation: "toggle" });
     f.focus();
     mathEvents.dispatchEvent(new Event("mode"));
   }
@@ -71023,6 +71028,20 @@ data-command='["setEnvironment","pmatrix"]'>
           e.preventDefault();
           e.stopPropagation();
           toggleMathMode(f, mode2);
+          return;
+        }
+        if (e.key === "/" && !e.altKey && (f._textMode && !e.ctrlKey && !e.metaKey || (e.ctrlKey || e.metaKey) && !e.shiftKey) && f.mode === "math") {
+          e.preventDefault();
+          e.stopPropagation();
+          f.insert("/", { format: "latex" });
+          if (f._textMode && f.queryStyle({ variantStyle: "up" }) !== "all") f.applyStyle({ variantStyle: "up" }, { operation: "set" });
+          return;
+        }
+        if (e.key === " " && f._textMode && !e.ctrlKey && !e.metaKey && f.mode === "math") {
+          e.preventDefault();
+          e.stopPropagation();
+          f.insert("\\ ", { format: "latex" });
+          if (f.queryStyle({ variantStyle: "up" }) !== "all") f.applyStyle({ variantStyle: "up" }, { operation: "set" });
           return;
         }
         if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "y")) e.stopPropagation();
@@ -75917,8 +75936,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
   ];
   var AUTHOR_YEAR = /* @__PURE__ */ new Set(["apa", "harvard"]);
   var storedCsl = (doc4, key2) => {
-    const st2 = doc4 && doc4.attrs && doc4.attrs.style;
-    return st2 && st2.csl && typeof st2.csl.xml === "string" && "csl:" + st2.csl.name === key2 ? st2.csl : null;
+    const st3 = doc4 && doc4.attrs && doc4.attrs.style;
+    return st3 && st3.csl && typeof st3.csl.xml === "string" && "csl:" + st3.csl.name === key2 ? st3.csl : null;
   };
   var xmlFor = (doc4, key2) => {
     const c = storedCsl(doc4, key2);
@@ -76270,8 +76289,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
 
   // src/renderer/editor/citations.js
   var refsKey = new PluginKey("references");
-  function fillSegments(el4, html) {
-    el4.textContent = "";
+  function fillSegments(el5, html) {
+    el5.textContent = "";
     const TAG = { italic: "i", bold: "b", sup: "sup", sub: "sub" };
     for (const s of htmlSegments(html)) {
       let node = document.createTextNode(s.text);
@@ -76281,7 +76300,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
         w2.appendChild(node);
         node = w2;
       }
-      el4.appendChild(node);
+      el5.appendChild(node);
     }
   }
   function bibDom(dom, title2, bib, auto) {
@@ -77489,10 +77508,10 @@ Waals I Si Ge GaAs`.split(/\s+/));
       const a = sup.node.attrs;
       const box2 = el2("div", "si-head");
       box2.contentEditable = "false";
-      const field2 = (cls, value, placeholder, title2, commit) => {
+      const field2 = (cls, value, placeholder2, title2, commit) => {
         const i2 = el2("input", cls);
         i2.value = value || "";
-        i2.placeholder = placeholder;
+        i2.placeholder = placeholder2;
         i2.title = title2;
         i2.spellcheck = false;
         i2.onchange = () => commit(i2.value.trim());
@@ -84393,23 +84412,23 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return null;
   }
   function venueStyle(venue, type) {
-    let st2 = JSON.parse(JSON.stringify(DEFAULT_STYLE));
-    if (journalById(venue.id)) st2 = applyJournal(st2, venue.id);
+    let st3 = JSON.parse(JSON.stringify(DEFAULT_STYLE));
+    if (journalById(venue.id)) st3 = applyJournal(st3, venue.id);
     else {
       const f = venue.format || {};
-      if (/arial|helvetica|calibri|sans/i.test(String(f.font || ""))) st2.font = "arial";
+      if (/arial|helvetica|calibri|sans/i.test(String(f.font || ""))) st3.font = "arial";
       const min = Number(f.fontSizeMin) || 0;
-      st2.size = min >= 12 ? 12 : min > 11 ? 12 : 11;
-      st2.figLabel = "Figure";
-      for (const k of ["h1", "h2", "h3", "h4"]) st2[k].num = "1";
+      st3.size = min >= 12 ? 12 : min > 11 ? 12 : 11;
+      st3.figLabel = "Figure";
+      for (const k of ["h1", "h2", "h3", "h4"]) st3[k].num = "1";
     }
     const sp2 = formatSpacing(venue.format && venue.format.spacing);
-    if (sp2) st2.spacing = sp2;
+    if (sp2) st3.spacing = sp2;
     const mg2 = formatMargins(venue.format && venue.format.margins_cm);
-    if (mg2) st2.margin = mg2;
-    if (venue.format && venue.format.lineNumbers === true) st2.lineNumbers = true;
-    st2.venue = venue.id + "/" + type.id;
-    return st2;
+    if (mg2) st3.margin = mg2;
+    if (venue.format && venue.format.lineNumbers === true) st3.lineNumbers = true;
+    st3.venue = venue.id + "/" + type.id;
+    return st3;
   }
   function venueDoc(venueId, typeId) {
     const v = venueOf(venueId + "/" + (typeId || ""));
@@ -84483,8 +84502,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return sec ? sec.nodes.map((n) => plainText(n)).join(" ") : "";
   }
   function checkLimits(doc4, info2 = {}) {
-    const st2 = doc4.attrs && doc4.attrs.style;
-    const v = venueOf(st2 && st2.venue);
+    const st3 = doc4.attrs && doc4.attrs.style;
+    const v = venueOf(st3 && st3.venue);
     if (!v) return null;
     const { venue, type } = v;
     const L2 = type.limits || {};
@@ -84536,8 +84555,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return { venue, type, rows };
   }
   function pageLimitedSections(doc4) {
-    const st2 = doc4.attrs && doc4.attrs.style;
-    const v = venueOf(st2 && st2.venue);
+    const st3 = doc4.attrs && doc4.attrs.style;
+    const v = venueOf(st3 && st3.venue);
     return v ? (v.type.sections || []).filter((s) => s.title && s.limit && s.limit.pages).map((s) => s.title) : [];
   }
   function sectionPageSpans(doc4, positions, blockOf, geom) {
@@ -84928,34 +84947,34 @@ Waals I Si Ge GaAs`.split(/\s+/));
   var MATH_OPTS = { textFn: "bodytext" };
   var MARK_FN = { bold: "strong", italic: "emph", underline: "underline", sup: "super", sub: "sub" };
   var MARK_ORDER = ["bold", "italic", "underline", "sup", "sub"];
-  function levelText(st2, k) {
-    const v = st2[k];
-    return "size: " + levelSize(st2, k) + "pt, weight: " + (v.bold ? '"bold"' : '"regular"') + ", style: " + (v.italic ? '"italic"' : '"normal"') + ", fill: rgb(" + str(v.color) + ")";
+  function levelText(st3, k) {
+    const v = st3[k];
+    return "size: " + levelSize(st3, k) + "pt, weight: " + (v.bold ? '"bold"' : '"regular"') + ", style: " + (v.italic ? '"italic"' : '"normal"') + ", fill: rgb(" + str(v.color) + ")";
   }
-  function preamble(st2, part) {
-    const f = FONTS[st2.font];
+  function preamble(st3, part) {
+    const f = FONTS[st3.font];
     return [
       '#import "@preview/meander:0.4.6"',
-      `#set page(paper: ${str(PAGE.paper)}, margin: (top: ${st2.margin.top}cm, bottom: ${st2.margin.bottom}cm, left: ${st2.margin.left}cm, right: ${st2.margin.right}cm), numbering: "1")`,
-      `#set text(font: ${str(f.body)}, size: ${st2.size}pt, lang: ${str(st2.lang.slice(0, 2))}, region: ${str(st2.lang.slice(3).toLowerCase())})`,
+      `#set page(paper: ${str(PAGE.paper)}, margin: (top: ${st3.margin.top}cm, bottom: ${st3.margin.bottom}cm, left: ${st3.margin.left}cm, right: ${st3.margin.right}cm), numbering: "1")`,
+      `#set text(font: ${str(f.body)}, size: ${st3.size}pt, lang: ${str(st3.lang.slice(0, 2))}, region: ${str(st3.lang.slice(3).toLowerCase())})`,
       `#show math.equation: set text(font: ${str(f.math)})`,
       // plain text inside equations (\text{…}) is set in the body font, like the text around it
       `#let bodytext(s) = text(font: ${str(f.body)}, s)`,
       // line spacing 1 / 1.5 / 2: Typst's "leading" is the gap between lines (0.65em when single)
-      "#set par(justify: true, leading: " + (0.65 + (st2.spacing - 1) * 1.2).toFixed(2) + "em, spacing: " + (0.9 + (st2.spacing - 1) * 1.2).toFixed(2) + "em)",
-      ...st2.lineNumbers ? ["#set par.line(numbering: n => text(size: 0.7em, fill: luma(110))[#n])", "#show figure: set par.line(numbering: none)", "#show footnote.entry: set par.line(numbering: none)"] : [],
+      "#set par(justify: true, leading: " + (0.65 + (st3.spacing - 1) * 1.2).toFixed(2) + "em, spacing: " + (0.9 + (st3.spacing - 1) * 1.2).toFixed(2) + "em)",
+      ...st3.lineNumbers ? ["#set par.line(numbering: n => text(size: 0.7em, fill: luma(110))[#n])", "#show figure: set par.line(numbering: none)", "#show footnote.entry: set par.line(numbering: none)"] : [],
       // heading numbers are precomputed (numbering.js) and given per heading, so editor, PDF and Word agree
       "#set heading(supplement: [Section])",
       "#show heading: set block(above: 1.5em, below: 0.9em)",
-      "#show heading.where(level: 1): set text(" + levelText(st2, "h1") + ")",
-      "#show heading.where(level: 2): set text(" + levelText(st2, "h2") + ")",
-      "#show heading.where(level: 3): set text(" + levelText(st2, "h3") + ")",
-      "#show heading.where(level: 4): set text(" + levelText(st2, "h4") + ")",
+      "#show heading.where(level: 1): set text(" + levelText(st3, "h1") + ")",
+      "#show heading.where(level: 2): set text(" + levelText(st3, "h2") + ")",
+      "#show heading.where(level: 3): set text(" + levelText(st3, "h3") + ")",
+      "#show heading.where(level: 4): set text(" + levelText(st3, "h4") + ")",
       part === "si" ? '#set math.equation(numbering: n => "(S" + str(n) + ")", supplement: [Eq.])' : '#set math.equation(numbering: "(1)", supplement: [Eq.])',
       ...part === "si" ? ['#set figure(numbering: n => "S" + str(n))'] : [],
       // equation references read "Eq. (3)", like the equation number itself
       "#show ref: it => { let el = it.element; if el != none and el.func() == math.equation { link(el.location(), [Eq.~#numbering(el.numbering, ..counter(math.equation).at(el.location()))]) } else { it } }",
-      "#show figure.where(kind: image): set figure(supplement: [" + st2.figLabel + "])",
+      "#show figure.where(kind: image): set figure(supplement: [" + st3.figLabel + "])",
       "#show figure.where(kind: table): set figure.caption(position: top)",
       "#show figure.where(kind: table): set block(breakable: true)",
       "#show table: set text(size: 0.95em)",
@@ -85050,15 +85069,15 @@ Waals I Si Ge GaAs`.split(/\s+/));
       return "#text(fill: red)[\\[math error\\]]";
     }
   }
-  function xref(target, ctx, prevText) {
-    if (!target || !ctx.ids.has(target)) {
-      ctx.problems.push({ kind: "xref", target, message: "reference to a missing item" });
+  function xref(target2, ctx, prevText) {
+    if (!target2 || !ctx.ids.has(target2)) {
+      ctx.problems.push({ kind: "xref", target: target2, message: "reference to a missing item" });
       return "#text(fill: red)[??]";
     }
-    const info2 = ctx.nums.byId.get(target);
-    if (info2 && info2.type === "heading" && !info2.num) return "#link(<" + safeLabel2(target) + ">)[" + escText(info2.ref) + "]";
-    if (numberOnly(info2, prevText)) return "#link(<" + safeLabel2(target) + ">)[" + escText(refText(info2, prevText)) + "]";
-    return "#ref(<" + safeLabel2(target) + ">)";
+    const info2 = ctx.nums.byId.get(target2);
+    if (info2 && info2.type === "heading" && !info2.num) return "#link(<" + safeLabel2(target2) + ">)[" + escText(info2.ref) + "]";
+    if (numberOnly(info2, prevText)) return "#link(<" + safeLabel2(target2) + ">)[" + escText(refText(info2, prevText)) + "]";
+    return "#ref(<" + safeLabel2(target2) + ">)";
   }
   var safeLabel2 = (id2) => String(id2).replace(/[^A-Za-z0-9._-]/g, "_");
   function label2(id2) {
@@ -85306,21 +85325,21 @@ Waals I Si Ge GaAs`.split(/\s+/));
     refreshLimits();
   }
   function refreshLimits() {
-    const el4 = $("#st-limits");
-    if (!el4 || !app.view) return;
+    const el5 = $("#st-limits");
+    if (!el5 || !app.view) return;
     last = checkLimits(app.view.state.doc, info);
     if (!last) {
-      el4.hidden = true;
-      el4.innerHTML = "";
+      el5.hidden = true;
+      el5.innerHTML = "";
       closePanel();
       return;
     }
-    el4.hidden = false;
+    el5.hidden = false;
     const worst = last.rows.some((r2) => r2.state === "over") ? "over" : last.rows.some((r2) => r2.state === "near") ? "near" : "ok";
-    el4.className = "lim-" + worst;
+    el5.className = "lim-" + worst;
     const age = venueAge(last.venue);
-    el4.title = "Limits of " + last.venue.name + " \xB7 " + last.type.name + (age.stale ? " \u2014 rules checked " + ageText(age) + ", a newer " + (last.venue.kind === "funder" ? "call" : "guide") + " may differ" : "") + " \u2014 click for details";
-    el4.innerHTML = "<b>" + esc6(last.venue.short || last.venue.name) + "</b>" + (age.stale ? ' <span class="lim-stale">(rules of ' + esc6(ageText(age).replace(/^\d+ /, "")) + ")</span>" : "") + last.rows.map((r2) => ' \xB7 <span class="lim-' + r2.state + '">' + esc6(short2(r2.label)) + " " + num(r2.value) + "/" + num(r2.max) + "</span>").join("");
+    el5.title = "Limits of " + last.venue.name + " \xB7 " + last.type.name + (age.stale ? " \u2014 rules checked " + ageText(age) + ", a newer " + (last.venue.kind === "funder" ? "call" : "guide") + " may differ" : "") + " \u2014 click for details";
+    el5.innerHTML = "<b>" + esc6(last.venue.short || last.venue.name) + "</b>" + (age.stale ? ' <span class="lim-stale">(rules of ' + esc6(ageText(age).replace(/^\d+ /, "")) + ")</span>" : "") + last.rows.map((r2) => ' \xB7 <span class="lim-' + r2.state + '">' + esc6(short2(r2.label)) + " " + num(r2.value) + "/" + num(r2.max) + "</span>").join("");
     const p2 = $("#limpanel");
     if (p2 && !p2.hidden) renderPanel(p2);
   }
@@ -85334,9 +85353,9 @@ Waals I Si Ge GaAs`.split(/\s+/));
     p2.innerHTML = '<div class="lim-head"><b>' + esc6(venue.name) + "</b> \xB7 " + types + '<span class="grow"></span><button class="lim-x" title="Close">\xD7</button></div>' + (rows.length ? "<table>" + rows.map((r2) => '<tr class="lim-' + r2.state + '"><td>' + esc6(r2.label) + '</td><td class="n">' + num(r2.value) + "</td><td>of " + num(r2.max) + (r2.unit ? " " + esc6(r2.unit) : "") + "</td></tr>").join("") + "</table>" : '<p class="muted">The guide states no limits this program can count for this type.</p>') + (type.limits && type.limits.mainScope ? '<p class="small">Main text: ' + esc6(type.limits.mainScope) + "</p>" : "") + (type.notes ? '<p class="small">' + esc6(type.notes) + "</p>" : "") + (rows.some((r2) => r2.unit === "pages") ? "" : type.limits && type.limits.pages || (type.sections || []).some((s) => s.limit && s.limit.pages) ? '<p class="small muted">Page counts appear once the page preview has run.</p>' : "") + (venueAge(venue).stale ? '<p class="small stale">These rules were checked ' + esc6(ageText(venueAge(venue))) + (venue.kind === "funder" ? ", before the latest call. Check the current call text: limits, sections and format may have changed." : ". Check the journal\u2019s current guide.") + "</p>" : "") + '<p class="small muted">From the ' + (venue.kind === "funder" ? "call text" : "author guide") + ", checked " + esc6(venue.checked || "?") + (venue.sources && venue.sources[0] ? ': <span class="lim-src">' + esc6(venue.sources[0]) + "</span>" : "") + '. Guides change \u2014 check the current one before you submit.</p><div class="lim-foot"><button class="lim-stop">Stop checking</button></div>';
   }
   function setVenue(key2) {
-    const st2 = JSON.parse(JSON.stringify(styleOf(app.view.state.doc)));
-    st2.venue = key2;
-    app.view.dispatch(app.view.state.tr.setDocAttribute("style", resolveStyle(st2)));
+    const st3 = JSON.parse(JSON.stringify(styleOf(app.view.state.doc)));
+    st3.venue = key2;
+    app.view.dispatch(app.view.state.tr.setDocAttribute("style", resolveStyle(st3)));
   }
   function togglePanel() {
     let p2 = $("#limpanel");
@@ -85376,10 +85395,10 @@ Waals I Si Ge GaAs`.split(/\s+/));
     timer = setTimeout(refreshLimits, 250);
   });
   function wire() {
-    const el4 = $("#st-limits");
-    if (el4 && !el4.dataset.wired) {
-      el4.dataset.wired = "1";
-      el4.addEventListener("click", togglePanel);
+    const el5 = $("#st-limits");
+    if (el5 && !el5.dataset.wired) {
+      el5.dataset.wired = "1";
+      el5.addEventListener("click", togglePanel);
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
@@ -85604,7 +85623,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       pv.style.flexBasis = "";
       pv.style.maxWidth = "";
     };
-    const save2 = (w2) => {
+    const save3 = (w2) => {
       app.settings = { ...app.settings, previewWidth: w2 };
       api.settings("set", { previewWidth: w2 });
     };
@@ -85624,7 +85643,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
         split2.removeEventListener("pointerup", up2);
         split2.removeEventListener("pointercancel", up2);
         document.body.classList.remove("splitting");
-        save2(Math.round(pv.getBoundingClientRect().width));
+        save3(Math.round(pv.getBoundingClientRect().width));
         window.dispatchEvent(new Event("resize"));
       };
       split2.addEventListener("pointermove", move2);
@@ -85633,7 +85652,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     });
     split2.addEventListener("dblclick", () => {
       reset();
-      save2(null);
+      save3(null);
       window.dispatchEvent(new Event("resize"));
     });
     window.addEventListener("resize", () => {
@@ -85768,23 +85787,46 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return ok && app.settings.name ? app.settings : null;
   }
   async function showZotero(dlg) {
-    const st2 = await api.refs("zoteroStatus");
-    const el4 = dlg.querySelector(".zst");
-    if (el4) el4.textContent = st2 && st2.configured ? "connected: " + st2.username + (st2.canWrite ? " \u2014 can search, add and edit" : " \u2014 read only: allow write access for the key to add and edit") : "not connected (desktop Zotero is used when it runs)";
+    const st3 = await api.refs("zoteroStatus");
+    const el5 = dlg.querySelector(".zst");
+    if (el5) el5.textContent = st3 && st3.configured ? "connected: " + st3.username + (st3.canWrite ? " \u2014 can search, add and edit" : " \u2014 read only: allow write access for the key to add and edit") : "not connected (desktop Zotero is used when it runs)";
     const rm3 = dlg.querySelector('[data-act="zremove"]');
-    if (rm3) rm3.hidden = !(st2 && st2.configured);
+    if (rm3) rm3.hidden = !(st3 && st3.configured);
   }
   async function connectZotero(dlg) {
-    const input = dlg.querySelector('[data-k="zkey"]'), el4 = dlg.querySelector(".zst");
+    const input = dlg.querySelector('[data-k="zkey"]'), el5 = dlg.querySelector(".zst");
     if (!input.value.trim()) return;
-    el4.textContent = "checking the key\u2026";
+    el5.textContent = "checking the key\u2026";
     const r2 = await api.refs("zoteroSetKey", input.value.trim());
     input.value = "";
     if (r2 && r2.error) {
-      el4.textContent = r2.error;
+      el5.textContent = r2.error;
       return;
     }
     await showZotero(dlg);
+  }
+  var AI_NAMES = { anthropic: "Claude (Anthropic)", mistral: "Mistral", openai: "ChatGPT (OpenAI)" };
+  async function showAi(dlg) {
+    const st3 = await api.ai("status");
+    for (const p2 of Object.keys(AI_NAMES)) {
+      const row = dlg.querySelector('[data-ai="' + p2 + '"]');
+      if (!row) continue;
+      row.querySelector(".aist").textContent = st3.keys[p2] ? "key stored" : "no key";
+      row.querySelector('[data-act="aiclear"]').hidden = !st3.keys[p2];
+    }
+    const w2 = dlg.querySelector('[data-k="aiws"]');
+    if (w2 && document.activeElement !== w2) w2.value = st3.workspace || "";
+  }
+  async function aiConnect(dlg, p2) {
+    const input = dlg.querySelector('[data-ai="' + p2 + '"] input'), el5 = dlg.querySelector('[data-ai="' + p2 + '"] .aist');
+    if (!input.value.trim()) return;
+    const r2 = await api.ai("setKey", { provider: p2, key: input.value.trim() });
+    input.value = "";
+    if (r2 && r2.error) {
+      el5.textContent = r2.error;
+      return;
+    }
+    await showAi(dlg);
   }
   function openSettings({ reason } = {}) {
     return new Promise((resolve2) => {
@@ -85795,7 +85837,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
         document.body.appendChild(dlg);
       }
       const s = app.settings;
-      dlg.innerHTML = '<div class="box"><h3>Settings</h3>' + (reason ? '<p class="hint">' + esc7(reason) + "</p>" : "") + '<label>Your name<input data-k="name" value="' + esc7(s.name || s.suggestedName || "") + '" placeholder="e.g. Peter B\xF8ggild"></label><label>Initials<input data-k="initials" value="' + esc7(s.initials || initialsOf(s.name || s.suggestedName)) + '" maxlength="4" style="width:6em"></label><label class="check"><input type="checkbox" data-k="eqHidePreview"' + (s.eqHidePreview !== false ? " checked" : "") + '> Hide the page preview while editing an equation <small>(room for the equation tools)</small></label><label class="check"><input type="checkbox" data-k="alwaysDocx"' + (s.alwaysDocx ? " checked" : "") + '> Always save a Word copy <small>(name.docx next to the document, replaced at every save)</small></label><label class="check"><input type="checkbox" data-k="wordZotero"' + (s.wordZotero !== false ? " checked" : "") + '> Citations in Word as Zotero fields <small>(Word co-authors with Zotero can refresh and add citations)</small></label><div class="zot"><span class="lab">Zotero</span> <span class="zst">\u2026</span><div class="zrow"><input type="password" data-k="zkey" autocomplete="off" spellcheck="false" placeholder="API key from zotero.org/settings/keys (allow write access)"><button data-act="zconnect">Connect</button><button data-act="zremove" class="quiet">Remove</button></div></div><div class="buttons"><button data-act="cancel">Cancel</button><button data-act="save" class="primary">Save</button></div></div>';
+      dlg.innerHTML = '<div class="box"><h3>Settings</h3>' + (reason ? '<p class="hint">' + esc7(reason) + "</p>" : "") + '<label>Your name<input data-k="name" value="' + esc7(s.name || s.suggestedName || "") + '" placeholder="e.g. Peter B\xF8ggild"></label><label>Initials<input data-k="initials" value="' + esc7(s.initials || initialsOf(s.name || s.suggestedName)) + '" maxlength="4" style="width:6em"></label><label class="check"><input type="checkbox" data-k="eqHidePreview"' + (s.eqHidePreview !== false ? " checked" : "") + '> Hide the page preview while editing an equation <small>(room for the equation tools)</small></label><label class="check"><input type="checkbox" data-k="alwaysDocx"' + (s.alwaysDocx ? " checked" : "") + '> Always save a Word copy <small>(name.docx next to the document, replaced at every save)</small></label><label class="check"><input type="checkbox" data-k="wordZotero"' + (s.wordZotero !== false ? " checked" : "") + '> Citations in Word as Zotero fields <small>(Word co-authors with Zotero can refresh and add citations)</small></label><div class="zot"><span class="lab">Zotero</span> <span class="zst">\u2026</span><div class="zrow"><input type="password" data-k="zkey" autocomplete="off" spellcheck="false" placeholder="API key from zotero.org/settings/keys (allow write access)"><button data-act="zconnect">Connect</button><button data-act="zremove" class="quiet">Remove</button></div></div><div class="zot ai"><span class="lab">AIssistent</span> <small>(suggestions from a language model; it never writes in your document)</small><label class="check"><input type="checkbox" data-k="aiEnabled"' + (s.aiEnabled ? " checked" : "") + "> Switch on the AIssistent <small>(a bar at the left; the text you select is sent to the provider you choose)</small></label>" + Object.entries(AI_NAMES).map(([p2, n]) => '<div class="zrow" data-ai="' + p2 + '"><span class="aiL">' + n + '</span> <span class="aist">\u2026</span><input type="password" autocomplete="off" spellcheck="false" placeholder="API key"><button data-act="aiconnect" data-p="' + p2 + '">Store</button><button data-act="aiclear" data-p="' + p2 + '" class="quiet">Remove</button></div>').join("") + '<label>Anthropic workspace ID <small>(only for keys that start sk-ant-usr-)</small><input data-k="aiws" spellcheck="false"></label></div><div class="buttons"><button data-act="cancel">Cancel</button><button data-act="save" class="primary">Save</button></div></div>';
       const name = dlg.querySelector('[data-k="name"]'), ini = dlg.querySelector('[data-k="initials"]');
       let iniTouched = !!s.initials;
       ini.oninput = () => {
@@ -85816,6 +85858,15 @@ Waals I Si Ge GaAs`.split(/\s+/));
           await connectZotero(dlg);
           return;
         }
+        if (act2 === "aiconnect") {
+          await aiConnect(dlg, e.target.dataset.p);
+          return;
+        }
+        if (act2 === "aiclear") {
+          await api.ai("clearKey", { provider: e.target.dataset.p });
+          await showAi(dlg);
+          return;
+        }
         if (act2 === "zremove") {
           await api.refs("zoteroClearKey");
           await showZotero(dlg);
@@ -85825,8 +85876,11 @@ Waals I Si Ge GaAs`.split(/\s+/));
           const eqHidePreview = dlg.querySelector('[data-k="eqHidePreview"]').checked;
           const alwaysDocx = dlg.querySelector('[data-k="alwaysDocx"]').checked;
           const wordZotero = dlg.querySelector('[data-k="wordZotero"]').checked;
-          app.settings = { ...app.settings, name: name.value.trim(), initials: (ini.value.trim() || initialsOf(name.value)).toUpperCase(), eqHidePreview, alwaysDocx, wordZotero };
-          await api.settings("set", { name: app.settings.name, initials: app.settings.initials, eqHidePreview, alwaysDocx, wordZotero });
+          const aiEnabled = dlg.querySelector('[data-k="aiEnabled"]').checked;
+          await api.ai("setWorkspace", dlg.querySelector('[data-k="aiws"]').value);
+          app.settings = { ...app.settings, name: name.value.trim(), initials: (ini.value.trim() || initialsOf(name.value)).toUpperCase(), eqHidePreview, alwaysDocx, wordZotero, aiEnabled };
+          await api.settings("set", { name: app.settings.name, initials: app.settings.initials, eqHidePreview, alwaysDocx, wordZotero, aiEnabled });
+          runCommand("aissistentRefresh");
           close3(true);
         }
       };
@@ -85840,6 +85894,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
         if (e.key === "Enter") dlg.querySelector('[data-act="save"]').click();
       };
       showZotero(dlg);
+      showAi(dlg);
       dlg.hidden = false;
       name.focus();
       name.select();
@@ -85862,8 +85917,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const page = $("#page");
     for (const m of MODES2) page.classList.toggle("tc-" + m, mode === m);
     const n = changesOf(view.state.doc).length;
-    const st2 = $("#st-changes");
-    if (st2) st2.textContent = n ? n + " change" + (n === 1 ? "" : "s") + " to review" + (mode !== "all" ? " (shown: " + (mode === "final" ? "final text" : "original text") + ")" : "") : on4 ? "Tracking changes" : "";
+    const st3 = $("#st-changes");
+    if (st3) st3.textContent = n ? n + " change" + (n === 1 ? "" : "s") + " to review" + (mode !== "all" ? " (shown: " + (mode === "final" ? "final text" : "original text") + ")" : "") : on4 ? "Tracking changes" : "";
     const sig = on4 + "/" + mode;
     if (sig !== sent && api.viewState) {
       sent = sig;
@@ -86235,13 +86290,13 @@ Waals I Si Ge GaAs`.split(/\s+/));
       });
       return out;
     }
-    xref(target, marks2, prevText) {
-      const info2 = this.nums.byId.get(target);
+    xref(target2, marks2, prevText) {
+      const info2 = this.nums.byId.get(target2);
       if (!info2) {
-        this.problems.push({ kind: "xref", target });
+        this.problems.push({ kind: "xref", target: target2 });
         return run2("??", marks2, '<w:color w:val="C00000"/>');
       }
-      const bm2 = this.bookmarkName(target);
+      const bm2 = this.bookmarkName(target2);
       if (numberOnly(info2, prevText)) {
         const f = field("REF " + bm2 + (info2.type === "heading" ? " \\n" : "") + " \\h \\* Charformat", info2.num, marks2);
         return info2.type === "equation" && !/\(\s*$/.test(prevText) ? run2("(", marks2) + f + run2(")", marks2) : f;
@@ -86574,19 +86629,19 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const hp2 = (pt2) => Math.round(pt2 * 2);
     const body = hp2(stl.size), small = hp2(stl.size - 1);
     const jcT = stl.titleAlign === "center" ? "center" : "left";
-    const st2 = (id2, name, ppr, rpr, extra) => '<w:style w:type="paragraph" w:styleId="' + id2 + '"><w:name w:val="' + name + '"/>' + (extra || "") + "<w:qFormat/>" + (ppr ? "<w:pPr>" + ppr + "</w:pPr>" : "") + (rpr ? "<w:rPr>" + rpr + "</w:rPr>" : "") + "</w:style>";
+    const st3 = (id2, name, ppr, rpr, extra) => '<w:style w:type="paragraph" w:styleId="' + id2 + '"><w:name w:val="' + name + '"/>' + (extra || "") + "<w:qFormat/>" + (ppr ? "<w:pPr>" + ppr + "</w:pPr>" : "") + (rpr ? "<w:rPr>" + rpr + "</w:rPr>" : "") + "</w:style>";
     const levelR = (k) => {
       const v = stl[k];
       return (v.bold ? "<w:b/>" : '<w:b w:val="0"/>') + (v.italic ? "<w:i/>" : '<w:i w:val="0"/>') + '<w:color w:val="' + v.color.slice(1).toUpperCase() + '"/><w:sz w:val="' + hp2(levelSize(stl, k)) + '"/><w:szCs w:val="' + hp2(levelSize(stl, k)) + '"/>';
     };
-    const head = (lvl) => st2(
+    const head = (lvl) => st3(
       "Heading" + lvl,
       "heading " + lvl,
       '<w:keepNext/><w:keepLines/><w:numPr><w:ilvl w:val="' + (lvl - 1) + '"/><w:numId w:val="1"/></w:numPr><w:spacing w:before="' + (lvl === 1 ? 360 : 240) + '" w:after="120"/><w:jc w:val="left"/><w:outlineLvl w:val="' + (lvl - 1) + '"/>',
       levelR("h" + lvl),
       '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>'
     );
-    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + font + '" w:hAnsi="' + font + '" w:eastAsia="' + font + '" w:cs="' + font + '"/><w:sz w:val="' + body + '"/><w:szCs w:val="' + body + '"/><w:lang w:val="' + stl.lang + '"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="' + Math.round(264 * stl.spacing / (stl.spacing > 1 ? 1.1 : 1)) + '" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:jc w:val="both"/></w:pPr></w:style>' + head(1) + head(2) + head(3) + head(4) + st2("Title", "Title", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="160"/>', levelR("title"), '<w:basedOn w:val="Normal"/><w:next w:val="Authors"/>') + st2("PartLabel", "Part Label", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="120"/>', '<w:b/><w:color w:val="505050"/><w:sz w:val="' + hp2(stl.size + stl.title.delta - 3) + '"/>', '<w:basedOn w:val="Normal"/><w:next w:val="Title"/>') + st2("Authors", "Authors", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="80"/>', '<w:sz w:val="' + hp2(stl.size + 0.5) + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Affiliation", "Affiliation", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>', '<w:sz w:val="' + hp2(stl.size - 1.5) + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Abstract", "Abstract", '<w:ind w:left="567" w:right="567"/><w:spacing w:after="240"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Figure", "Figure", '<w:keepNext/><w:jc w:val="center"/><w:spacing w:before="120" w:after="80"/>', "", '<w:basedOn w:val="Normal"/>') + st2("Caption", "caption", '<w:jc w:val="both"/><w:spacing w:after="240"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("Equation", "Equation", '<w:spacing w:before="60" w:after="60"/><w:jc w:val="center"/>', "", '<w:basedOn w:val="Normal"/>') + st2("TableText", "Table Text", '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("Bibliography", "Bibliography", '<w:ind w:left="425" w:hanging="425"/><w:spacing w:after="60" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("BibliographyNumbered", "Bibliography (numbered)", '<w:tabs><w:tab w:val="left" w:pos="567"/></w:tabs><w:ind w:left="567" w:hanging="567"/><w:spacing w:after="60" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st2("TOCHeading", "TOC Heading", '<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:jc w:val="left"/>', levelR("h1"), '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TOC1", "toc 1", '<w:spacing w:before="60" w:after="20"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TOC2", "toc 2", '<w:spacing w:after="20"/><w:ind w:left="397"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TOC3", "toc 3", '<w:spacing w:after="20"/><w:ind w:left="794"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("TableofFigures", "table of figures", '<w:spacing w:after="40"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st2("FootnoteText", "footnote text", '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/>', '<w:sz w:val="' + hp2(stl.size - 2) + '"/><w:szCs w:val="' + hp2(stl.size - 2) + '"/>', '<w:basedOn w:val="Normal"/>') + '<w:style w:type="character" w:styleId="FootnoteReference"><w:name w:val="footnote reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style>' + st2("ListParagraph", "List Paragraph", '<w:spacing w:after="60"/><w:ind w:left="567"/>', "", '<w:basedOn w:val="Normal"/>') + '<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/></w:pPr></w:style>' + st2("CommentText", "annotation text", '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="20"/>', '<w:basedOn w:val="Normal"/>') + '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style><w:style w:type="character" w:styleId="CommentReference"><w:name w:val="annotation reference"/><w:rPr><w:sz w:val="16"/></w:rPr></w:style></w:styles>';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + font + '" w:hAnsi="' + font + '" w:eastAsia="' + font + '" w:cs="' + font + '"/><w:sz w:val="' + body + '"/><w:szCs w:val="' + body + '"/><w:lang w:val="' + stl.lang + '"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="' + Math.round(264 * stl.spacing / (stl.spacing > 1 ? 1.1 : 1)) + '" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:jc w:val="both"/></w:pPr></w:style>' + head(1) + head(2) + head(3) + head(4) + st3("Title", "Title", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="160"/>', levelR("title"), '<w:basedOn w:val="Normal"/><w:next w:val="Authors"/>') + st3("PartLabel", "Part Label", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="120"/>', '<w:b/><w:color w:val="505050"/><w:sz w:val="' + hp2(stl.size + stl.title.delta - 3) + '"/>', '<w:basedOn w:val="Normal"/><w:next w:val="Title"/>') + st3("Authors", "Authors", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="80"/>', '<w:sz w:val="' + hp2(stl.size + 0.5) + '"/>', '<w:basedOn w:val="Normal"/>') + st3("Affiliation", "Affiliation", '<w:jc w:val="' + jcT + '"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>', '<w:sz w:val="' + hp2(stl.size - 1.5) + '"/>', '<w:basedOn w:val="Normal"/>') + st3("Abstract", "Abstract", '<w:ind w:left="567" w:right="567"/><w:spacing w:after="240"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st3("Figure", "Figure", '<w:keepNext/><w:jc w:val="center"/><w:spacing w:before="120" w:after="80"/>', "", '<w:basedOn w:val="Normal"/>') + st3("Caption", "caption", '<w:jc w:val="both"/><w:spacing w:after="240"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st3("Equation", "Equation", '<w:spacing w:before="60" w:after="60"/><w:jc w:val="center"/>', "", '<w:basedOn w:val="Normal"/>') + st3("TableText", "Table Text", '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st3("Bibliography", "Bibliography", '<w:ind w:left="425" w:hanging="425"/><w:spacing w:after="60" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st3("BibliographyNumbered", "Bibliography (numbered)", '<w:tabs><w:tab w:val="left" w:pos="567"/></w:tabs><w:ind w:left="567" w:hanging="567"/><w:spacing w:after="60" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="' + small + '"/>', '<w:basedOn w:val="Normal"/>') + st3("TOCHeading", "TOC Heading", '<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:jc w:val="left"/>', levelR("h1"), '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st3("TOC1", "toc 1", '<w:spacing w:before="60" w:after="20"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st3("TOC2", "toc 2", '<w:spacing w:after="20"/><w:ind w:left="397"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st3("TOC3", "toc 3", '<w:spacing w:after="20"/><w:ind w:left="794"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st3("TableofFigures", "table of figures", '<w:spacing w:after="40"/><w:jc w:val="left"/>', "", '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + st3("FootnoteText", "footnote text", '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/>', '<w:sz w:val="' + hp2(stl.size - 2) + '"/><w:szCs w:val="' + hp2(stl.size - 2) + '"/>', '<w:basedOn w:val="Normal"/>') + '<w:style w:type="character" w:styleId="FootnoteReference"><w:name w:val="footnote reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style>' + st3("ListParagraph", "List Paragraph", '<w:spacing w:after="60"/><w:ind w:left="567"/>', "", '<w:basedOn w:val="Normal"/>') + '<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/></w:pPr></w:style>' + st3("CommentText", "annotation text", '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>', '<w:sz w:val="20"/>', '<w:basedOn w:val="Normal"/>') + '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style><w:style w:type="character" w:styleId="CommentReference"><w:name w:val="annotation reference"/><w:rPr><w:sz w:val="16"/></w:rPr></w:style></w:styles>';
   }
   var WORD_FMT = { "1": "decimal", i: "lowerRoman", I: "upperRoman", a: "lowerLetter", A: "upperLetter", none: "none" };
   function numberingXml(orderedStarts, stl, si2) {
@@ -86609,7 +86664,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   var SETTINGS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><w:defaultTabStop w:val="709"/><w:characterSpacingControl w:val="doNotCompress"/><m:mathPr><m:mathFont m:val="Cambria Math"/><m:brkBin m:val="before"/><m:brkBinSub m:val="--"/><m:smallFrac m:val="0"/><m:dispDef/><m:lMargin m:val="0"/><m:rMargin m:val="0"/><m:defJc m:val="centerGroup"/><m:wrapIndent m:val="1440"/><m:intLim m:val="subSup"/><m:naryLim m:val="undOvr"/></m:mathPr><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>';
   var settingsXml = (hasFootnotes, tracking) => (hasFootnotes ? SETTINGS.replace("<w:characterSpacingControl", '<w:footnotePr><w:footnote w:id="-1"/><w:footnote w:id="0"/></w:footnotePr><w:characterSpacingControl') : SETTINGS).replace("<w:defaultTabStop", (tracking ? "<w:trackRevisions/>" : "") + "<w:defaultTabStop");
   function footnotesXml(list3) {
-    const sep = (type, id2, el4) => '<w:footnote w:type="' + type + '" w:id="' + id2 + '"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><' + el4 + "/></w:r></w:p></w:footnote>";
+    const sep = (type, id2, el5) => '<w:footnote w:type="' + type + '" w:id="' + id2 + '"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><' + el5 + "/></w:r></w:p></w:footnote>";
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:footnotes ' + NS + ">" + sep("separator", -1, "w:separator") + sep("continuationSeparator", 0, "w:continuationSeparator") + list3.map((f) => '<w:footnote w:id="' + f.id + '"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr><w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r>' + f.body + "</w:p></w:footnote>").join("") + "</w:footnotes>";
   }
   async function docToDocx(doc4, opts) {
@@ -86836,13 +86891,13 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const t40 = normalizeLatex(latex);
     return t40 ? "$" + t40 + "$" : "";
   };
-  function xref2(target, ctx, prevText) {
-    const info2 = ctx.nums.byId.get(target);
+  function xref2(target2, ctx, prevText) {
+    const info2 = ctx.nums.byId.get(target2);
     if (!info2) {
-      ctx.problems.push({ kind: "xref", target });
+      ctx.problems.push({ kind: "xref", target: target2 });
       return "??";
     }
-    const id2 = safeId(target);
+    const id2 = safeId(target2);
     if (info2.type === "heading" && !info2.num) return "``" + texText(info2.snippet) + "''";
     const only2 = numberOnly(info2, prevText);
     if (info2.type === "equation") return only2 ? /\(\s*$/.test(prevText) ? "\\ref{" + id2 + "}" : "\\eqref{" + id2 + "}" : "Eq.~\\eqref{" + id2 + "}";
@@ -87038,18 +87093,18 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return out.filter(Boolean).join("\n\n");
   }
   var BABEL = { "en-GB": "british", "en-US": "american", "da-DK": "danish", "de-DE": "ngerman" };
-  function SI_NUMBERING(st2) {
+  function SI_NUMBERING(st3) {
     const lines = ["\\renewcommand{\\thefigure}{S\\arabic{figure}}", "\\renewcommand{\\thetable}{S\\arabic{table}}", "\\renewcommand{\\theequation}{S\\arabic{equation}}"];
-    if (st2.h1.num === "none") lines.push("\\setcounter{secnumdepth}{0}");
+    if (st3.h1.num === "none") lines.push("\\setcounter{secnumdepth}{0}");
     else lines.push("\\renewcommand{\\thesection}{S\\arabic{section}}", "\\renewcommand{\\thesubsection}{\\thesection.\\arabic{subsection}}", "\\renewcommand{\\thesubsubsection}{\\thesubsection.\\arabic{subsubsection}}");
     return lines;
   }
-  function sectionNumbering(st2) {
+  function sectionNumbering(st3) {
     const lines = [];
     for (let l = 1; l <= 4; l++) {
-      const f = st2["h" + l].num;
+      const f = st3["h" + l].num;
       if (f === "none") continue;
-      const chain = f === "1" && [...Array(l).keys()].every((i2) => st2["h" + (i2 + 1)].num === "1");
+      const chain = f === "1" && [...Array(l).keys()].every((i2) => st3["h" + (i2 + 1)].num === "1");
       if (!chain || l === 4) lines.push("\\renewcommand{\\the" + SECTION2[l - 1] + "}{" + (chain ? "\\the" + SECTION2[l - 2] + "." : "") + "\\" + COUNTER_CMD[f] + "{" + SECTION2[l - 1] + "}}");
     }
     return lines;
@@ -87243,19 +87298,19 @@ Waals I Si Ge GaAs`.split(/\s+/));
       return null;
     }
     wordBusy = true;
-    const target = app.path.replace(/\.dtusw$/i, ".docx");
+    const target2 = app.path.replace(/\.dtusw$/i, ".docx");
     try {
       const { main, si: si2 } = splitParts(app.view.state.doc);
       const { bytes } = await docxBytes(main);
-      const res = await api.writeFile(target, bytes);
-      if (si2 && !(res && res.error)) await api.writeFile(siPath(target), (await docxBytes(si2)).bytes);
+      const res = await api.writeFile(target2, bytes);
+      if (si2 && !(res && res.error)) await api.writeFile(siPath(target2), (await docxBytes(si2)).bytes);
       if (res && res.error) {
-        if (wordWarned !== target) toast("Word copy not updated: " + res.error + " (is " + target.split(/[\\/]/).pop() + " open in Word?)", "error");
-        wordWarned = target;
+        if (wordWarned !== target2) toast("Word copy not updated: " + res.error + " (is " + target2.split(/[\\/]/).pop() + " open in Word?)", "error");
+        wordWarned = target2;
         return null;
       }
       wordWarned = null;
-      return target;
+      return target2;
     } finally {
       wordBusy = false;
       if (wordAgain) {
@@ -87385,25 +87440,25 @@ Waals I Si Ge GaAs`.split(/\s+/));
   // src/renderer/ui/journaldialog.js
   var BUNDLED = () => STYLES.map((s) => styleId(s[0]).split("/").pop());
   var esc8 = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  function setStyle(view, st2) {
-    view.dispatch(view.state.tr.setDocAttribute("style", resolveStyle(st2)));
+  function setStyle(view, st3) {
+    view.dispatch(view.state.tr.setDocAttribute("style", resolveStyle(st3)));
   }
   function useCslStyle(view, got) {
-    const st2 = JSON.parse(JSON.stringify(styleOf(view.state.doc)));
+    const st3 = JSON.parse(JSON.stringify(styleOf(view.state.doc)));
     const bundled = bundledKeyFor(got.parent) || bundledKeyFor(got.name);
     if (bundled) {
-      st2.cite = bundled;
-      delete st2.csl;
+      st3.cite = bundled;
+      delete st3.csl;
     } else {
       if (!cslInfo(got.xml)) {
         toast("That is not a citation style (CSL) file.", "error");
         return false;
       }
-      st2.csl = { name: got.name, title: got.title || got.name, xml: got.xml };
-      st2.cite = "csl:" + got.name;
+      st3.csl = { name: got.name, title: got.title || got.name, xml: got.xml };
+      st3.cite = "csl:" + got.name;
     }
-    st2.journal = "";
-    setStyle(view, st2);
+    st3.journal = "";
+    setStyle(view, st3);
     toast("Reference style: " + (got.title || got.name) + (bundled ? "" : " (stored in this document)"));
     return true;
   }
@@ -87415,9 +87470,9 @@ Waals I Si Ge GaAs`.split(/\s+/));
       dlg.className = "dlg";
       document.body.appendChild(dlg);
     }
-    const st2 = styleOf(view.state.doc);
-    const current = journalById(st2.journal);
-    dlg.innerHTML = '<div class="box"><h3>Journal style</h3><p class="msg">Current: <b>' + esc8(current ? current.name : "none chosen") + "</b> \xB7 references: " + esc8(citeStyleLabel(view.state.doc, st2.cite)) + '</p><input type="search" class="jq" placeholder="Journal name, e.g. Nano Letters, 2D Materials, Physical Review B" spellcheck="false"><div class="jlist" role="listbox"></div><h4>Other journals: reference style only</h4><p class="msg small">From the citation style repository Zotero uses (about 10 000 journals). Heading and figure formats stay as they are.</p><div class="jcsl"><span class="muted">Type a journal name above.</span></div><p class="msg small">The settings are starting points from the journals\u2019 author guidelines. Check the journal\u2019s current guide before you submit.</p><div class="buttons"><button data-act="file">Load a .csl file\u2026</button><span class="grow"></span><button data-act="close" class="primary">Close</button></div></div>';
+    const st3 = styleOf(view.state.doc);
+    const current = journalById(st3.journal);
+    dlg.innerHTML = '<div class="box"><h3>Journal style</h3><p class="msg">Current: <b>' + esc8(current ? current.name : "none chosen") + "</b> \xB7 references: " + esc8(citeStyleLabel(view.state.doc, st3.cite)) + '</p><input type="search" class="jq" placeholder="Journal name, e.g. Nano Letters, 2D Materials, Physical Review B" spellcheck="false"><div class="jlist" role="listbox"></div><h4>Other journals: reference style only</h4><p class="msg small">From the citation style repository Zotero uses (about 10 000 journals). Heading and figure formats stay as they are.</p><div class="jcsl"><span class="muted">Type a journal name above.</span></div><p class="msg small">The settings are starting points from the journals\u2019 author guidelines. Check the journal\u2019s current guide before you submit.</p><div class="buttons"><button data-act="file">Load a .csl file\u2026</button><span class="grow"></span><button data-act="close" class="primary">Close</button></div></div>';
     const q2 = dlg.querySelector(".jq"), list3 = dlg.querySelector(".jlist"), csl = dlg.querySelector(".jcsl");
     const close3 = () => {
       dlg.hidden = true;
@@ -87427,7 +87482,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     let timer3 = null, seq3 = 0;
     const renderLocal = () => {
       const hits = searchJournals(q2.value);
-      list3.innerHTML = hits.length ? hits.map((j2) => '<button class="jitem' + (j2.id === st2.journal ? " on" : "") + '" data-j="' + j2.id + '"><b>' + esc8(j2.name) + '</b> <span class="muted">' + esc8(j2.publisher) + "</span><br><small>" + esc8(describeJournal(j2)) + "</small></button>").join("") : '<span class="muted">Not in the app\u2019s list \u2014 see below.</span>';
+      list3.innerHTML = hits.length ? hits.map((j2) => '<button class="jitem' + (j2.id === st3.journal ? " on" : "") + '" data-j="' + j2.id + '"><b>' + esc8(j2.name) + '</b> <span class="muted">' + esc8(j2.publisher) + "</span><br><small>" + esc8(describeJournal(j2)) + "</small></button>").join("") : '<span class="muted">Not in the app\u2019s list \u2014 see below.</span>';
     };
     const searchRepo = async () => {
       const text2 = q2.value.trim(), my2 = ++seq3;
@@ -87498,25 +87553,25 @@ Waals I Si Ge GaAs`.split(/\s+/));
 
   // src/renderer/ui/styledialog.js
   function applyStyleToPage(doc4, page) {
-    const st2 = styleOf(doc4);
+    const st3 = styleOf(doc4);
     const set = (k, v) => page.style.setProperty(k, v);
-    set("--body-font", FONTS[st2.font].css);
-    set("--body-size", st2.size + "pt");
-    set("--title-align", st2.titleAlign);
-    set("--body-leading", String(1.45 + (st2.spacing - 1) * 0.9));
-    if (page.getAttribute("lang") !== st2.lang) {
-      page.setAttribute("lang", st2.lang);
-      if (window.dsw && window.dsw.setSpellLanguage) window.dsw.setSpellLanguage(st2.lang);
+    set("--body-font", FONTS[st3.font].css);
+    set("--body-size", st3.size + "pt");
+    set("--title-align", st3.titleAlign);
+    set("--body-leading", String(1.45 + (st3.spacing - 1) * 0.9));
+    if (page.getAttribute("lang") !== st3.lang) {
+      page.setAttribute("lang", st3.lang);
+      if (window.dsw && window.dsw.setSpellLanguage) window.dsw.setSpellLanguage(st3.lang);
     }
     for (const k of LEVELS) {
-      set("--" + k + "-size", levelSize(st2, k) + "pt");
-      set("--" + k + "-weight", st2[k].bold ? "700" : "400");
-      set("--" + k + "-style", st2[k].italic ? "italic" : "normal");
-      set("--" + k + "-color", st2[k].color);
+      set("--" + k + "-size", levelSize(st3, k) + "pt");
+      set("--" + k + "-weight", st3[k].bold ? "700" : "400");
+      set("--" + k + "-style", st3[k].italic ? "italic" : "normal");
+      set("--" + k + "-color", st3[k].color);
     }
   }
-  function setStyle2(view, st2) {
-    view.dispatch(view.state.tr.setDocAttribute("style", resolveStyle(st2)));
+  function setStyle2(view, st3) {
+    view.dispatch(view.state.tr.setDocAttribute("style", resolveStyle(st3)));
   }
   var SAMPLE_COUNTERS = [2, 1, 3, 2];
   function openStyleDialog(view) {
@@ -87527,80 +87582,80 @@ Waals I Si Ge GaAs`.split(/\s+/));
       document.body.appendChild(dlg);
     }
     const render5 = () => {
-      const st2 = styleOf(view.state.doc);
+      const st3 = styleOf(view.state.doc);
       const opt = (v, cur, label4) => '<option value="' + v + '"' + (String(v) === String(cur) ? " selected" : "") + ">" + label4 + "</option>";
       let rows = "";
       for (const k of LEVELS) {
-        const v = st2[k];
+        const v = st3[k];
         const lvl = k === "title" ? 0 : +k.slice(1);
-        const num2 = lvl ? headingLabel(st2, SAMPLE_COUNTERS, lvl) : null;
-        rows += '<tr data-level="' + k + '"><th>' + LEVEL_LABEL[k] + '</th><td><select data-f="delta">' + DELTAS.map((d) => opt(d, v.delta, (d ? "body +" + d : "body size") + " (" + (st2.size + d) + " pt)")).join("") + '</select></td><td><label><input type="checkbox" data-f="bold"' + (v.bold ? " checked" : "") + '> <b>B</b></label></td><td><label><input type="checkbox" data-f="italic"' + (v.italic ? " checked" : "") + "> <i>I</i></label></td><td>" + (lvl ? '<select data-f="num" title="Numbering">' + NUMBERINGS.map(([n, label4]) => opt(n, v.num, label4)).join("") + "</select>" : "") + '</td><td class="colors"><input type="color" data-f="color" value="' + v.color + '" title="Colour">' + SWATCHES.map(([c, n]) => '<button class="sw' + (c === v.color ? " on" : "") + '" data-color="' + c + '" title="' + n + '" style="background:' + c + '"></button>').join("") + '</td><td class="sample" style="font-family:' + FONTS[st2.font].css.replace(/"/g, "&quot;") + ";font-size:" + levelSize(st2, k) + "pt;font-weight:" + (v.bold ? 700 : 400) + ";font-style:" + (v.italic ? "italic" : "normal") + ";color:" + v.color + '">' + (lvl ? (num2 ? num2 + "&ensp;" : "") + "Results" : "Paper title") + "</td></tr>";
+        const num2 = lvl ? headingLabel(st3, SAMPLE_COUNTERS, lvl) : null;
+        rows += '<tr data-level="' + k + '"><th>' + LEVEL_LABEL[k] + '</th><td><select data-f="delta">' + DELTAS.map((d) => opt(d, v.delta, (d ? "body +" + d : "body size") + " (" + (st3.size + d) + " pt)")).join("") + '</select></td><td><label><input type="checkbox" data-f="bold"' + (v.bold ? " checked" : "") + '> <b>B</b></label></td><td><label><input type="checkbox" data-f="italic"' + (v.italic ? " checked" : "") + "> <i>I</i></label></td><td>" + (lvl ? '<select data-f="num" title="Numbering">' + NUMBERINGS.map(([n, label4]) => opt(n, v.num, label4)).join("") + "</select>" : "") + '</td><td class="colors"><input type="color" data-f="color" value="' + v.color + '" title="Colour">' + SWATCHES.map(([c, n]) => '<button class="sw' + (c === v.color ? " on" : "") + '" data-color="' + c + '" title="' + n + '" style="background:' + c + '"></button>').join("") + '</td><td class="sample" style="font-family:' + FONTS[st3.font].css.replace(/"/g, "&quot;") + ";font-size:" + levelSize(st3, k) + "pt;font-weight:" + (v.bold ? 700 : 400) + ";font-style:" + (v.italic ? "italic" : "normal") + ";color:" + v.color + '">' + (lvl ? (num2 ? num2 + "&ensp;" : "") + "Results" : "Paper title") + "</td></tr>";
       }
-      dlg.innerHTML = '<div class="box"><h3>Document style</h3><div class="row"><span class="lab">Font</span>' + Object.entries(FONTS).map(([key2, f]) => '<label class="fontopt"><input type="radio" name="font" value="' + key2 + '"' + (st2.font === key2 ? " checked" : "") + '> <span style="font-family:' + f.css.replace(/"/g, "&quot;") + '">' + f.label + "</span> <small>with " + f.mathLabel + " for equations</small></label>").join("") + '</div><div class="row"><span class="lab">Body text</span><select data-body="size">' + SIZES.map((s) => opt(s, st2.size, s + " pt")).join("") + '</select><span class="lab" style="margin-left:24px">Title block</span><label><input type="radio" name="talign" value="left"' + (st2.titleAlign === "left" ? " checked" : "") + '> left</label><label><input type="radio" name="talign" value="center"' + (st2.titleAlign === "center" ? " checked" : "") + '> centred</label></div><table class="levels"><thead><tr><th></th><th>Size</th><th></th><th></th><th>Numbering</th><th>Colour</th><th></th></tr></thead><tbody>' + rows + '</tbody></table><div class="row"><span class="lab">Affiliations</span><select data-affil="marker">' + AFFIL_MARKERS.map(([m, l]) => opt(m, st2.affil.marker, l)).join("") + '</select><select data-affil="fields">' + AFFIL_FIELDS.map(([f, l]) => opt(f, st2.affil.fields, l)).join("") + '</select></div><div class="row"><span class="lab">Journal</span><span class="jname">' + (journalById(st2.journal) ? "<b>" + journalById(st2.journal).name + "</b> <small>" + describeJournal(journalById(st2.journal)) + "</small>" : '<span class="muted">none chosen</span>') + '</span><button data-act="journal">Choose journal\u2026</button></div><div class="row"><span class="lab">Layout</span><label>Line spacing <select data-lay="spacing">' + SPACINGS.map(([v, l]) => opt(v, st2.spacing, l)).join("") + "</select></label><label>Margins (cm) " + ["top", "bottom", "left", "right"].map((k) => '<input type="number" class="mg" data-mar="' + k + '" min="' + MARGIN_RANGE[0] + '" max="' + MARGIN_RANGE[1] + '" step="0.1" value="' + st2.margin[k] + '" title="' + k + '" style="width:4.2em">').join("") + '</label><label><input type="checkbox" data-lay="lineNumbers"' + (st2.lineNumbers ? " checked" : "") + '> Line numbers <small>(PDF, Word, LaTeX)</small></label><label>Figures <select data-lay="figLabel">' + FIG_LABELS.map((v) => opt(v, st2.figLabel, "\u201C" + v + " 1\u201D")).join("") + '</select></label></div><div class="row"><span class="lab">Citations</span><select data-cite="style">' + STYLES.map(([k, l]) => opt(k, st2.cite, l)).join("") + (st2.csl ? opt("csl:" + st2.csl.name, st2.cite, citeStyleLabel(view.state.doc, "csl:" + st2.csl.name) + " (stored in the document)") : "") + '</select><span class="lab" style="margin-left:24px">Language</span><select data-lang="lang" title="Spell-check, hyphenation in the PDF, proofing language in Word">' + LANGS.map(([k, l]) => opt(k, st2.lang, l)).join("") + '</select></div><p class="note">Saved in this document; used in the editor, the PDF and the Word export. In Word, equations use Cambria Math (co-authors have it).</p><div class="buttons"><button data-act="reset">Reset to defaults</button><button data-act="close" class="primary">Close</button></div></div>';
+      dlg.innerHTML = '<div class="box"><h3>Document style</h3><div class="row"><span class="lab">Font</span>' + Object.entries(FONTS).map(([key2, f]) => '<label class="fontopt"><input type="radio" name="font" value="' + key2 + '"' + (st3.font === key2 ? " checked" : "") + '> <span style="font-family:' + f.css.replace(/"/g, "&quot;") + '">' + f.label + "</span> <small>with " + f.mathLabel + " for equations</small></label>").join("") + '</div><div class="row"><span class="lab">Body text</span><select data-body="size">' + SIZES.map((s) => opt(s, st3.size, s + " pt")).join("") + '</select><span class="lab" style="margin-left:24px">Title block</span><label><input type="radio" name="talign" value="left"' + (st3.titleAlign === "left" ? " checked" : "") + '> left</label><label><input type="radio" name="talign" value="center"' + (st3.titleAlign === "center" ? " checked" : "") + '> centred</label></div><table class="levels"><thead><tr><th></th><th>Size</th><th></th><th></th><th>Numbering</th><th>Colour</th><th></th></tr></thead><tbody>' + rows + '</tbody></table><div class="row"><span class="lab">Affiliations</span><select data-affil="marker">' + AFFIL_MARKERS.map(([m, l]) => opt(m, st3.affil.marker, l)).join("") + '</select><select data-affil="fields">' + AFFIL_FIELDS.map(([f, l]) => opt(f, st3.affil.fields, l)).join("") + '</select></div><div class="row"><span class="lab">Journal</span><span class="jname">' + (journalById(st3.journal) ? "<b>" + journalById(st3.journal).name + "</b> <small>" + describeJournal(journalById(st3.journal)) + "</small>" : '<span class="muted">none chosen</span>') + '</span><button data-act="journal">Choose journal\u2026</button></div><div class="row"><span class="lab">Layout</span><label>Line spacing <select data-lay="spacing">' + SPACINGS.map(([v, l]) => opt(v, st3.spacing, l)).join("") + "</select></label><label>Margins (cm) " + ["top", "bottom", "left", "right"].map((k) => '<input type="number" class="mg" data-mar="' + k + '" min="' + MARGIN_RANGE[0] + '" max="' + MARGIN_RANGE[1] + '" step="0.1" value="' + st3.margin[k] + '" title="' + k + '" style="width:4.2em">').join("") + '</label><label><input type="checkbox" data-lay="lineNumbers"' + (st3.lineNumbers ? " checked" : "") + '> Line numbers <small>(PDF, Word, LaTeX)</small></label><label>Figures <select data-lay="figLabel">' + FIG_LABELS.map((v) => opt(v, st3.figLabel, "\u201C" + v + " 1\u201D")).join("") + '</select></label></div><div class="row"><span class="lab">Citations</span><select data-cite="style">' + STYLES.map(([k, l]) => opt(k, st3.cite, l)).join("") + (st3.csl ? opt("csl:" + st3.csl.name, st3.cite, citeStyleLabel(view.state.doc, "csl:" + st3.csl.name) + " (stored in the document)") : "") + '</select><span class="lab" style="margin-left:24px">Language</span><select data-lang="lang" title="Spell-check, hyphenation in the PDF, proofing language in Word">' + LANGS.map(([k, l]) => opt(k, st3.lang, l)).join("") + '</select></div><p class="note">Saved in this document; used in the editor, the PDF and the Word export. In Word, equations use Cambria Math (co-authors have it).</p><div class="buttons"><button data-act="reset">Reset to defaults</button><button data-act="close" class="primary">Close</button></div></div>';
     };
     const update = (mutate) => {
-      const st2 = JSON.parse(JSON.stringify(styleOf(view.state.doc)));
-      mutate(st2);
-      setStyle2(view, st2);
+      const st3 = JSON.parse(JSON.stringify(styleOf(view.state.doc)));
+      mutate(st3);
+      setStyle2(view, st3);
       render5();
     };
     dlg.onchange = (e) => {
-      const el4 = e.target;
-      if (el4.name === "font") return update((st2) => {
-        st2.font = el4.value;
+      const el5 = e.target;
+      if (el5.name === "font") return update((st3) => {
+        st3.font = el5.value;
       });
-      if (el4.name === "talign") return update((st2) => {
-        st2.titleAlign = el4.value;
+      if (el5.name === "talign") return update((st3) => {
+        st3.titleAlign = el5.value;
       });
-      if (el4.dataset.body === "size") return update((st2) => {
-        st2.size = +el4.value;
+      if (el5.dataset.body === "size") return update((st3) => {
+        st3.size = +el5.value;
       });
-      if (el4.dataset.affil) return update((st2) => {
-        st2.affil[el4.dataset.affil] = el4.value;
+      if (el5.dataset.affil) return update((st3) => {
+        st3.affil[el5.dataset.affil] = el5.value;
       });
-      if (el4.dataset.cite) return update((st2) => {
-        st2.cite = el4.value;
-        st2.journal = "";
+      if (el5.dataset.cite) return update((st3) => {
+        st3.cite = el5.value;
+        st3.journal = "";
       });
-      if (el4.dataset.lay === "spacing") return update((st2) => {
-        st2.spacing = +el4.value;
-        st2.journal = "";
+      if (el5.dataset.lay === "spacing") return update((st3) => {
+        st3.spacing = +el5.value;
+        st3.journal = "";
       });
-      if (el4.dataset.mar) {
-        const v = +el4.value;
+      if (el5.dataset.mar) {
+        const v = +el5.value;
         if (!(v >= MARGIN_RANGE[0] && v <= MARGIN_RANGE[1])) return render5();
-        return update((st2) => {
-          st2.margin[el4.dataset.mar] = v;
-          st2.journal = "";
+        return update((st3) => {
+          st3.margin[el5.dataset.mar] = v;
+          st3.journal = "";
         });
       }
-      if (el4.dataset.lay === "lineNumbers") return update((st2) => {
-        st2.lineNumbers = el4.checked;
-        st2.journal = "";
+      if (el5.dataset.lay === "lineNumbers") return update((st3) => {
+        st3.lineNumbers = el5.checked;
+        st3.journal = "";
       });
-      if (el4.dataset.lay === "figLabel") return update((st2) => {
-        st2.figLabel = el4.value;
-        st2.journal = "";
+      if (el5.dataset.lay === "figLabel") return update((st3) => {
+        st3.figLabel = el5.value;
+        st3.journal = "";
       });
-      if (el4.dataset.lang) return update((st2) => {
-        st2.lang = el4.value;
+      if (el5.dataset.lang) return update((st3) => {
+        st3.lang = el5.value;
       });
-      const tr2 = el4.closest("tr[data-level]");
+      const tr2 = el5.closest("tr[data-level]");
       if (!tr2) return;
-      const k = tr2.dataset.level, f = el4.dataset.f;
-      update((st2) => {
-        st2[k][f] = f === "delta" ? +el4.value : f === "color" || f === "num" ? el4.value : el4.checked;
-        if (f === "num") st2.journal = "";
+      const k = tr2.dataset.level, f = el5.dataset.f;
+      update((st3) => {
+        st3[k][f] = f === "delta" ? +el5.value : f === "color" || f === "num" ? el5.value : el5.checked;
+        if (f === "num") st3.journal = "";
       });
     };
     dlg.onclick = (e) => {
-      const el4 = e.target;
-      if (el4 === dlg || el4.dataset.act === "close") {
+      const el5 = e.target;
+      if (el5 === dlg || el5.dataset.act === "close") {
         dlg.hidden = true;
         view.focus();
         return;
       }
-      if (el4.dataset.act === "journal") {
+      if (el5.dataset.act === "journal") {
         dlg.hidden = true;
         openJournalDialog(view, () => {
           render5();
@@ -87608,13 +87663,13 @@ Waals I Si Ge GaAs`.split(/\s+/));
         });
         return;
       }
-      if (el4.dataset.act === "reset") return update((st2) => {
-        Object.assign(st2, JSON.parse(JSON.stringify(DEFAULT_STYLE)));
+      if (el5.dataset.act === "reset") return update((st3) => {
+        Object.assign(st3, JSON.parse(JSON.stringify(DEFAULT_STYLE)));
       });
-      if (el4.dataset.color) {
-        const k = el4.closest("tr[data-level]").dataset.level;
-        update((st2) => {
-          st2[k].color = el4.dataset.color;
+      if (el5.dataset.color) {
+        const k = el5.closest("tr[data-level]").dataset.level;
+        update((st3) => {
+          st3[k].color = el5.dataset.color;
         });
       }
     };
@@ -87647,7 +87702,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     const found2 = findAuthors(view.state);
     if (!found2) return;
     await loadLib();
-    const st2 = styleOf(view.state.doc);
+    const st3 = styleOf(view.state.doc);
     let data = { list: clone(found2.node.attrs.list || []), affils: clone(found2.node.attrs.affils || []) };
     if (!data.list.length) data.list.push({ name: "", affils: [], corresponding: false, email: "" });
     let dlg = document.querySelector("#authdlg");
@@ -87666,69 +87721,69 @@ Waals I Si Ge GaAs`.split(/\s+/));
       const authorRows = data.list.map((au2, i2) => '<tr data-i="' + i2 + '"><td class="num">' + (i2 + 1) + '</td><td><input data-f="name" value="' + esc9(au2.name) + '" placeholder="Full name, e.g. Peter B\xF8ggild"></td><td class="affchecks">' + (data.affils.length ? data.affils.map((a, k) => '<label title="' + esc9(affilText(a, "full")) + '"><input type="checkbox" data-aff="' + a.id + '"' + ((au2.affils || []).includes(a.id) ? " checked" : "") + "> " + (k + 1) + "</label>").join("") : '<span class="hint">add an affiliation below</span>') + '</td><td><label title="Corresponding author"><input type="checkbox" data-f="corresponding"' + (au2.corresponding ? " checked" : "") + '> \u2709</label></td><td><input data-f="email" value="' + esc9(au2.email) + '" placeholder="e-mail (corresponding)"' + (au2.corresponding ? "" : " disabled") + '></td><td class="act"><button data-act="up" title="Move up">\u2191</button><button data-act="down" title="Move down">\u2193</button><button data-act="del" title="Remove author">\u2715</button></td></tr>').join("");
       const affilRows = data.affils.map((a, k) => '<div class="affil" data-id="' + a.id + '"><div class="affhead"><b>' + (k + 1) + "</b> <span>" + esc9(affilShort(a)) + '</span><span class="affacts">' + (lib.some((x3) => sameAffil(x3, a)) ? '<span class="saved">in library</span>' : '<button data-act="tolib">Save to library</button>') + '<button data-act="delaff" title="Remove affiliation">\u2715</button></span></div><div class="afffields">' + AFFIL_KEYS.map((key2) => "<label>" + AFFIL_LABELS[key2] + '<input data-k="' + key2 + '" value="' + esc9(a[key2]) + '"></label>').join("") + "</div></div>").join("");
       const libOpts = lib.map((a, i2) => '<option value="' + i2 + '">' + esc9(affilText(a, "medium") || affilText(a, "full")) + "</option>").join("");
-      dlg.innerHTML = '<div class="box"><h3>Authors and affiliations</h3><table class="authors"><thead><tr><th></th><th>Name</th><th>Affiliations</th><th></th><th></th><th></th></tr></thead><tbody>' + authorRows + '</tbody></table><button data-act="addauthor">+ Author</button><h4>Affiliations <small>numbered in the order the authors use them</small></h4>' + (affilRows || '<p class="hint">No affiliations yet.</p>') + '<div class="affadd"><button data-act="addaff">+ New affiliation</button><select data-act="fromlib"><option value="">+ From library\u2026</option>' + libOpts + '</select><span class="libfile"><button data-act="libimport" title="Add the affiliations of a saved library file">Import library\u2026</button><button data-act="libexport" title="Save the library to a file you can share">Export library\u2026</button></span></div><p class="hint">Format (markers ' + esc9(st2.affil.marker) + ", " + esc9(st2.affil.fields) + ' address) is set in Style.</p><div class="buttons"><button data-act="close" class="primary">Done</button></div></div>';
+      dlg.innerHTML = '<div class="box"><h3>Authors and affiliations</h3><table class="authors"><thead><tr><th></th><th>Name</th><th>Affiliations</th><th></th><th></th><th></th></tr></thead><tbody>' + authorRows + '</tbody></table><button data-act="addauthor">+ Author</button><h4>Affiliations <small>numbered in the order the authors use them</small></h4>' + (affilRows || '<p class="hint">No affiliations yet.</p>') + '<div class="affadd"><button data-act="addaff">+ New affiliation</button><select data-act="fromlib"><option value="">+ From library\u2026</option>' + libOpts + '</select><span class="libfile"><button data-act="libimport" title="Add the affiliations of a saved library file">Import library\u2026</button><button data-act="libexport" title="Save the library to a file you can share">Export library\u2026</button></span></div><p class="hint">Format (markers ' + esc9(st3.affil.marker) + ", " + esc9(st3.affil.fields) + ' address) is set in Style.</p><div class="buttons"><button data-act="close" class="primary">Done</button></div></div>';
     };
     const change = () => {
       commit();
     };
     dlg.oninput = (e) => {
-      const el4 = e.target;
-      const row = el4.closest("tr[data-i]");
-      if (row && el4.dataset.f === "name") {
-        data.list[+row.dataset.i].name = el4.value;
+      const el5 = e.target;
+      const row = el5.closest("tr[data-i]");
+      if (row && el5.dataset.f === "name") {
+        data.list[+row.dataset.i].name = el5.value;
         change();
         return;
       }
-      if (row && el4.dataset.f === "email") {
-        data.list[+row.dataset.i].email = el4.value;
+      if (row && el5.dataset.f === "email") {
+        data.list[+row.dataset.i].email = el5.value;
         change();
         return;
       }
-      const af2 = el4.closest(".affil");
-      if (af2 && el4.dataset.k) {
+      const af2 = el5.closest(".affil");
+      if (af2 && el5.dataset.k) {
         const a = data.affils.find((x3) => x3.id === af2.dataset.id);
-        a[el4.dataset.k] = el4.value;
+        a[el5.dataset.k] = el5.value;
         af2.querySelector(".affhead span").textContent = affilText(a, "short") || affilText(a, "full");
         change();
       }
     };
     dlg.onchange = (e) => {
-      const el4 = e.target;
-      const row = el4.closest("tr[data-i]");
-      if (row && el4.dataset.aff) {
+      const el5 = e.target;
+      const row = el5.closest("tr[data-i]");
+      if (row && el5.dataset.aff) {
         const au2 = data.list[+row.dataset.i];
         const set = new Set(au2.affils || []);
-        if (el4.checked) set.add(el4.dataset.aff);
-        else set.delete(el4.dataset.aff);
+        if (el5.checked) set.add(el5.dataset.aff);
+        else set.delete(el5.dataset.aff);
         au2.affils = data.affils.map((a) => a.id).filter((id2) => set.has(id2));
         change();
         return;
       }
-      if (row && el4.dataset.f === "corresponding") {
-        data.list[+row.dataset.i].corresponding = el4.checked;
+      if (row && el5.dataset.f === "corresponding") {
+        data.list[+row.dataset.i].corresponding = el5.checked;
         change();
         render5();
         return;
       }
-      if (el4.dataset.act === "fromlib" && el4.value !== "") {
-        const a = { ...clone(lib[+el4.value]), id: newAffilId() };
+      if (el5.dataset.act === "fromlib" && el5.value !== "") {
+        const a = { ...clone(lib[+el5.value]), id: newAffilId() };
         if (!data.affils.some((x3) => sameAffil(x3, a))) data.affils.push(a);
         change();
         render5();
       }
     };
     dlg.onclick = async (e) => {
-      const el4 = e.target;
-      if (el4 === dlg || el4.dataset.act === "close") {
+      const el5 = e.target;
+      if (el5 === dlg || el5.dataset.act === "close") {
         dlg.hidden = true;
         view.focus();
         return;
       }
-      const act2 = el4.dataset.act;
-      if (!act2 || el4.tagName === "SELECT") return;
-      const row = el4.closest("tr[data-i]");
+      const act2 = el5.dataset.act;
+      if (!act2 || el5.tagName === "SELECT") return;
+      const row = el5.closest("tr[data-i]");
       const i2 = row ? +row.dataset.i : -1;
-      const af2 = el4.closest(".affil");
+      const af2 = el5.closest(".affil");
       if (act2 === "addauthor") data.list.push({ name: "", affils: [], corresponding: false, email: "" });
       else if (act2 === "del") data.list.splice(i2, 1);
       else if (act2 === "up" && i2 > 0) [data.list[i2 - 1], data.list[i2]] = [data.list[i2], data.list[i2 - 1]];
@@ -87964,8 +88019,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
   var abbreviationOf = (it2) => journalAbbreviation(Array.isArray(it2["container-title"]) ? it2["container-title"][0] : it2["container-title"] || "") || void 0;
   var zstatus = { configured: false };
   async function addReferencesToZotero(view) {
-    const st2 = await api.refs("zoteroStatus");
-    if (!st2 || !st2.configured) return "Zotero: add your Zotero key in File \u2192 Settings first (with write access).";
+    const st3 = await api.refs("zoteroStatus");
+    if (!st3 || !st3.configured) return "Zotero: add your Zotero key in File \u2192 Settings first (with write access).";
     const title2 = view.state.doc.firstChild && view.state.doc.firstChild.textContent.trim() || "Untitled";
     return sendToZotero(view, (title2.length > 70 ? title2.slice(0, 67) + "\u2026" : title2) + " (DTU Science Writer)");
   }
@@ -88009,9 +88064,9 @@ Waals I Si Ge GaAs`.split(/\s+/));
   }
   async function updateAll(view, dlg) {
     const lib2 = libraryOf(view.state.doc), keys3 = Object.keys(lib2);
-    const st2 = dlg && dlg.querySelector(".lib-status");
+    const st3 = dlg && dlg.querySelector(".lib-status");
     const say = (t40) => {
-      if (st2) st2.textContent = t40;
+      if (st3) st3.textContent = t40;
     };
     const btn = dlg && dlg.querySelector('[data-act="update"]');
     if (btn) btn.disabled = true;
@@ -88053,10 +88108,10 @@ Waals I Si Ge GaAs`.split(/\s+/));
     };
     const readForm = () => {
       const it2 = editing ? { ...libraryOf(view.state.doc)[editing] } : {};
-      dlg.querySelectorAll("[data-k]").forEach((el4) => {
-        const k = el4.dataset.k, v = el4.value.trim();
+      dlg.querySelectorAll("[data-k]").forEach((el5) => {
+        const k = el5.dataset.k, v = el5.value.trim();
         if (k === "author") {
-          const a = textToNames(el4.value);
+          const a = textToNames(el5.value);
           if (a.length) it2.author = a;
           else delete it2.author;
         } else if (k === "year") {
@@ -88069,13 +88124,13 @@ Waals I Si Ge GaAs`.split(/\s+/));
     };
     const render5 = () => editing === null ? renderList() : renderForm();
     dlg.onclick = async (e) => {
-      const el4 = e.target, act2 = el4.dataset && el4.dataset.act;
-      if (el4 === dlg || act2 === "close") {
+      const el5 = e.target, act2 = el5.dataset && el5.dataset.act;
+      if (el5 === dlg || act2 === "close") {
         dlg.hidden = true;
         view.focus();
         return;
       }
-      const key2 = el4.closest && el4.closest("tr[data-key]") && el4.closest("tr[data-key]").dataset.key;
+      const key2 = el5.closest && el5.closest("tr[data-key]") && el5.closest("tr[data-key]").dataset.key;
       const lib2 = libraryOf(view.state.doc);
       if (act2 === "edit") {
         editing = key2;
@@ -88096,8 +88151,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
         return render5();
       }
       if (act2 === "zsend") {
-        const st2 = dlg.querySelector(".lib-status");
-        if (st2) st2.textContent = "Sending to Zotero \u2026";
+        const st3 = dlg.querySelector(".lib-status");
+        if (st3) st3.textContent = "Sending to Zotero \u2026";
         const title2 = view.state.doc.firstChild && view.state.doc.firstChild.textContent || baseName();
         const msg = await sendToZotero(view, (title2.length > 70 ? title2.slice(0, 67) + "\u2026" : title2) + " (DTU Science Writer)");
         render5();
@@ -88108,8 +88163,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
       if (act2 === "update") {
         const r2 = await updateAll(view, dlg);
         render5();
-        const st2 = dlg.querySelector(".lib-status");
-        if (st2) st2.textContent = r2.msg;
+        const st3 = dlg.querySelector(".lib-status");
+        if (st3) st3.textContent = r2.msg;
         return;
       }
       if (act2 === "unused") {
@@ -88134,11 +88189,11 @@ Waals I Si Ge GaAs`.split(/\s+/));
         return;
       }
       if (act2 === "fill") {
-        const st2 = dlg.querySelector(".status"), doi = dlg.querySelector('[data-k="DOI"]').value.trim();
-        st2.textContent = "Looking up " + doi + " \u2026";
+        const st3 = dlg.querySelector(".status"), doi = dlg.querySelector('[data-k="DOI"]').value.trim();
+        st3.textContent = "Looking up " + doi + " \u2026";
         const r2 = await api.refs("lookup", doi);
         if (r2.error) {
-          st2.textContent = r2.error;
+          st3.textContent = r2.error;
           return;
         }
         const found2 = r2.items[0], keep = editing;
@@ -88150,7 +88205,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
           if (Array.isArray(v)) v = v[0];
           dlg.querySelector('[data-k="' + k + '"]').value = v || "";
         }
-        st2.textContent = "";
+        st3.textContent = "";
         return;
       }
       if (act2 === "save") {
@@ -88165,11 +88220,11 @@ Waals I Si Ge GaAs`.split(/\s+/));
         editing = null;
         render5();
         if (alsoZotero) {
-          const st2 = dlg.querySelector(".lib-status");
-          if (st2) st2.textContent = "Updating it in Zotero \u2026";
+          const st3 = dlg.querySelector(".lib-status");
+          if (st3) st3.textContent = "Updating it in Zotero \u2026";
           const { zotero, ...csl } = it2;
           const r2 = await api.refs("zoteroUpdate", { key: it2.zotero.key, csl, abbreviation: abbreviationOf(it2) });
-          if (st2) st2.textContent = r2 && r2.error ? "Saved here; Zotero was not updated: " + r2.error : "Saved here and in Zotero.";
+          if (st3) st3.textContent = r2 && r2.error ? "Saved here; Zotero was not updated: " + r2.error : "Saved here and in Zotero.";
         }
         return;
       }
@@ -88188,8 +88243,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
     };
     render5();
     dlg.hidden = false;
-    api.refs("zoteroStatus").then((st2) => {
-      zstatus = st2 || { configured: false };
+    api.refs("zoteroStatus").then((st3) => {
+      zstatus = st3 || { configured: false };
       if (!dlg.hidden && editing === null) render5();
     });
   }
@@ -88559,8 +88614,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
   function convertTypedReferences(state2, found2, keyOf, library) {
     const { schema: schema2 } = state2;
     let tr2 = state2.tr.setDocAttribute("references", library);
-    const st2 = state2.doc.attrs.style || {};
-    if (found2.styleGuess && !SUPERSCRIPT_STYLES.has(st2.cite || "aps") && !/^csl:/.test(st2.cite || "")) tr2 = tr2.setDocAttribute("style", { ...st2, cite: found2.styleGuess });
+    const st3 = state2.doc.attrs.style || {};
+    if (found2.styleGuess && !SUPERSCRIPT_STYLES.has(st3.cite || "aps") && !/^csl:/.test(st3.cite || "")) tr2 = tr2.setDocAttribute("style", { ...st3, cite: found2.styleGuess });
     const steps = found2.markers.map((m) => ({ ...m, kind: "marker" }));
     if (found2.list) steps.push({ from: found2.list.from, to: found2.list.to, kind: "list" });
     steps.sort((a, b) => b.from - a.from);
@@ -88622,10 +88677,10 @@ Waals I Si Ge GaAs`.split(/\s+/));
             const n = (k.type === "heading" ? /^S?\d+(?:\.\d+)*/ : /^S?\d+/).exec(text2.slice(i2));
             if (!n) break;
             const key2 = supplementary && !/^S/.test(n[0]) ? "S" + n[0] : n[0];
-            const target = byNum.get(k.type + ":" + key2);
+            const target2 = byNum.get(k.type + ":" + key2);
             const from2 = at2[i2], last2 = at2[i2 + n[0].length - 1];
             const next = text2[i2 + n[0].length] || "";
-            if (target && from2 > 0 && last2 === from2 + n[0].length - 1 && !/[\d.]\d/.test(next + (text2[i2 + n[0].length + 1] || ""))) out.push({ from: from2, to: last2 + 1, target, type: k.type });
+            if (target2 && from2 > 0 && last2 === from2 + n[0].length - 1 && !/[\d.]\d/.test(next + (text2[i2 + n[0].length + 1] || ""))) out.push({ from: from2, to: last2 + 1, target: target2, type: k.type });
             i2 += n[0].length;
             const tail = /^(?:\(?[a-z]\)?(?:\s*[–—-]\s*\(?[a-z]\)?)?)?\)?(\s*(?:,|;|and|&|or|to|–|—|-)\s*)(?=\(?S?\d)/.exec(text2.slice(i2));
             if (!tail) break;
@@ -88733,39 +88788,39 @@ Waals I Si Ge GaAs`.split(/\s+/));
       } else if (m[3]) {
         const attrs = {};
         for (const a of m[4].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) attrs[a[1]] = decodeXml(a[2] ?? a[3]);
-        const el4 = { name: m[3], attrs, children: [] };
-        top.children.push(el4);
-        if (!m[5]) stack.push(el4);
+        const el5 = { name: m[3], attrs, children: [] };
+        top.children.push(el5);
+        if (!m[5]) stack.push(el5);
       } else if (m[6] !== void 0) top.children.push({ text: decodeXml(m[6]) });
     }
     return root;
   }
-  var kids = (el4, name) => el4 ? el4.children.filter((c) => c.name && (!name || c.name === name)) : [];
-  var kid = (el4, name) => (el4 ? el4.children.find((c) => c.name === name) : void 0) || null;
-  function find(el4, name) {
-    if (!el4 || !el4.children) return null;
-    for (const c of el4.children) {
+  var kids = (el5, name) => el5 ? el5.children.filter((c) => c.name && (!name || c.name === name)) : [];
+  var kid = (el5, name) => (el5 ? el5.children.find((c) => c.name === name) : void 0) || null;
+  function find(el5, name) {
+    if (!el5 || !el5.children) return null;
+    for (const c of el5.children) {
       if (c.name === name) return c;
       const d = find(c, name);
       if (d) return d;
     }
     return null;
   }
-  function findAll(el4, name, out = []) {
-    if (!el4 || !el4.children) return out;
-    for (const c of el4.children) {
+  function findAll(el5, name, out = []) {
+    if (!el5 || !el5.children) return out;
+    for (const c of el5.children) {
       if (c.name === name) out.push(c);
       findAll(c, name, out);
     }
     return out;
   }
-  var textOf2 = (el4) => el4.text !== void 0 ? el4.text : (el4.children || []).map(textOf2).join("");
-  var val = (el4, name, attr2) => {
-    const c = kid(el4, name);
+  var textOf2 = (el5) => el5.text !== void 0 ? el5.text : (el5.children || []).map(textOf2).join("");
+  var val = (el5, name, attr2) => {
+    const c = kid(el5, name);
     return c ? c.attrs[attr2 || name.split(":")[0] + ":val"] ?? "" : null;
   };
-  var on3 = (el4, name) => {
-    const c = kid(el4, name);
+  var on3 = (el5, name) => {
+    const c = kid(el5, name);
     if (!c) return false;
     const v = c.attrs["w:val"] ?? c.attrs["m:val"];
     return !(v === "0" || v === "false" || v === "off");
@@ -88980,17 +89035,17 @@ Waals I Si Ge GaAs`.split(/\s+/));
   var textEsc = (s) => String(s).replace(/([\\{}$&%#_^~])/g, (m) => m === "\\" ? "\\textbackslash{}" : m === "~" ? "\\textasciitilde{}" : m === "^" ? "\\textasciicircum{}" : "\\" + m);
   var grp = (s) => /^(.|\\[A-Za-z]+)$/.test(s) ? s : "{" + s + "}";
   var arg = (s) => "{" + s + "}";
-  var mval = (el4, name) => {
-    const c = kid(el4, name);
+  var mval = (el5, name) => {
+    const c = kid(el5, name);
     return c ? c.attrs["m:val"] : void 0;
   };
-  var prOf = (el4, name) => kid(el4, name);
-  var E = (el4, name) => conv2(kid(el4, name || "m:e"));
+  var prOf = (el5, name) => kid(el5, name);
+  var E = (el5, name) => conv2(kid(el5, name || "m:e"));
   var S = { view: "accept", content: 0, onObject: null };
   var revOut = (name) => name === "w:ins" || name === "w:moveTo" ? S.view === "reject" : name === "w:del" || name === "w:moveFrom" ? S.view === "accept" : false;
   var isRev = (name) => name === "w:ins" || name === "w:del" || name === "w:moveTo" || name === "w:moveFrom";
-  function runParts(el4, out = []) {
-    for (const c of el4.children || []) {
+  function runParts(el5, out = []) {
+    for (const c of el5.children || []) {
       if (!c.name) continue;
       if (isRev(c.name)) {
         if (!revOut(c.name)) runParts(c, out);
@@ -88998,9 +89053,9 @@ Waals I Si Ge GaAs`.split(/\s+/));
     }
     return out;
   }
-  function structRev(el4) {
-    const pr2 = (el4.children || []).find((c) => c.name && /^m:[A-Za-z]+Pr$/.test(c.name) && c.name !== "m:rPr");
-    const ctrl2 = kid(pr2, "m:ctrlPr") || kid(el4, "m:ctrlPr");
+  function structRev(el5) {
+    const pr2 = (el5.children || []).find((c) => c.name && /^m:[A-Za-z]+Pr$/.test(c.name) && c.name !== "m:rPr");
+    const ctrl2 = kid(pr2, "m:ctrlPr") || kid(el5, "m:ctrlPr");
     if (!ctrl2) return null;
     const look = (e) => {
       for (const c of e.children || []) {
@@ -89121,113 +89176,113 @@ Waals I Si Ge GaAs`.split(/\s+/));
     if (!tall && es2.length === 1 && (beg === "(" && end === ")" || beg === "[" && end === "]")) return beg + inner2 + end;
     return join2(["\\left" + L2, inner2, "\\right" + R3]);
   }
-  function conv2(el4) {
-    if (!el4) return "";
-    if (el4.text !== void 0) return "";
-    if (isRev(el4.name)) return revOut(el4.name) ? "" : join2(el4.children.filter((c) => c.name && !/Pr$/.test(c.name)).map(conv2));
-    if (el4.name !== "m:r") {
-      const sr2 = structRev(el4);
+  function conv2(el5) {
+    if (!el5) return "";
+    if (el5.text !== void 0) return "";
+    if (isRev(el5.name)) return revOut(el5.name) ? "" : join2(el5.children.filter((c) => c.name && !/Pr$/.test(c.name)).map(conv2));
+    if (el5.name !== "m:r") {
+      const sr2 = structRev(el5);
       if (sr2 === "ins" && S.view === "reject" || sr2 === "del" && S.view === "accept") return "";
     }
-    if (EMPTY_DROPS.has(el4.name)) {
+    if (EMPTY_DROPS.has(el5.name)) {
       const before = S.content;
-      const out = convStruct(el4);
+      const out = convStruct(el5);
       return S.content === before ? "" : out;
     }
-    return convStruct(el4);
+    return convStruct(el5);
   }
   var EMPTY_DROPS = /* @__PURE__ */ new Set(["m:f", "m:sSub", "m:sSup", "m:sSubSup", "m:sPre", "m:rad", "m:d", "m:func", "m:acc", "m:bar", "m:limLow", "m:limUpp", "m:groupChr", "m:m", "m:eqArr", "m:box", "m:borderBox", "m:phant"]);
-  function convStruct(el4) {
-    switch (el4.name) {
+  function convStruct(el5) {
+    switch (el5.name) {
       case "m:r":
-        return run3(el4);
+        return run3(el5);
       case "m:f": {
-        const type = mval(prOf(el4, "m:fPr"), "m:type");
-        const n = E(el4, "m:num"), d = E(el4, "m:den");
+        const type = mval(prOf(el5, "m:fPr"), "m:type");
+        const n = E(el5, "m:num"), d = E(el5, "m:den");
         if (type === "lin") return grp(n) + "/" + grp(d);
         if (type === "skw") return "{}^{" + n + "}\\!/\\!{}_{" + d + "}";
         if (type === "noBar") return "\\genfrac{}{}{0pt}{}" + arg(n) + arg(d);
         return "\\frac" + arg(n) + arg(d);
       }
       case "m:sSup": {
-        const sup = E(el4, "m:sup");
-        return /^'+$/.test(sup) ? grp(E(el4)) + sup : grp(E(el4)) + "^" + arg(sup);
+        const sup = E(el5, "m:sup");
+        return /^'+$/.test(sup) ? grp(E(el5)) + sup : grp(E(el5)) + "^" + arg(sup);
       }
       // f' not f^{'}
       case "m:sSub":
-        return grp(E(el4)) + "_" + arg(E(el4, "m:sub"));
+        return grp(E(el5)) + "_" + arg(E(el5, "m:sub"));
       case "m:sSubSup":
-        return grp(E(el4)) + "_" + arg(E(el4, "m:sub")) + "^" + arg(E(el4, "m:sup"));
+        return grp(E(el5)) + "_" + arg(E(el5, "m:sub")) + "^" + arg(E(el5, "m:sup"));
       case "m:sPre":
-        return "{}_" + arg(E(el4, "m:sub")) + "^" + arg(E(el4, "m:sup")) + grp(E(el4));
+        return "{}_" + arg(E(el5, "m:sub")) + "^" + arg(E(el5, "m:sup")) + grp(E(el5));
       case "m:rad": {
-        const hide2 = prOf(el4, "m:radPr") && kid(prOf(el4, "m:radPr"), "m:degHide") && mval(prOf(el4, "m:radPr"), "m:degHide") !== "0";
-        const deg = E(el4, "m:deg");
-        return "\\sqrt" + (!hide2 && deg ? "[" + deg + "]" : "") + arg(E(el4));
+        const hide2 = prOf(el5, "m:radPr") && kid(prOf(el5, "m:radPr"), "m:degHide") && mval(prOf(el5, "m:radPr"), "m:degHide") !== "0";
+        const deg = E(el5, "m:deg");
+        return "\\sqrt" + (!hide2 && deg ? "[" + deg + "]" : "") + arg(E(el5));
       }
       case "m:nary": {
-        const pr2 = prOf(el4, "m:naryPr");
+        const pr2 = prOf(el5, "m:naryPr");
         const chr = pr2 && kid(pr2, "m:chr") ? mval(pr2, "m:chr") : "\u222B";
-        const sub = pr2 && kid(pr2, "m:subHide") && mval(pr2, "m:subHide") !== "0" ? "" : E(el4, "m:sub");
-        const sup = pr2 && kid(pr2, "m:supHide") && mval(pr2, "m:supHide") !== "0" ? "" : E(el4, "m:sup");
-        return join2([(NARY2[chr] || chars2(chr)) + (sub ? "_" + arg(sub) : "") + (sup ? "^" + arg(sup) : ""), E(el4)]);
+        const sub = pr2 && kid(pr2, "m:subHide") && mval(pr2, "m:subHide") !== "0" ? "" : E(el5, "m:sub");
+        const sup = pr2 && kid(pr2, "m:supHide") && mval(pr2, "m:supHide") !== "0" ? "" : E(el5, "m:sup");
+        return join2([(NARY2[chr] || chars2(chr)) + (sub ? "_" + arg(sub) : "") + (sup ? "^" + arg(sup) : ""), E(el5)]);
       }
       case "m:d":
-        return delim2(el4);
+        return delim2(el5);
       case "m:func": {
-        const name = kid(el4, "m:fName");
-        return join2([conv2(name), E(el4)]);
+        const name = kid(el5, "m:fName");
+        return join2([conv2(name), E(el5)]);
       }
       case "m:acc": {
-        const pr2 = prOf(el4, "m:accPr");
+        const pr2 = prOf(el5, "m:accPr");
         const chr = pr2 && kid(pr2, "m:chr") ? mval(pr2, "m:chr") : "\u0302";
         const cmd2 = ACCENT2[chr];
-        return cmd2 ? "\\" + cmd2 + arg(E(el4)) : "\\overset{" + chars2(chr || "") + "}" + arg(E(el4));
+        return cmd2 ? "\\" + cmd2 + arg(E(el5)) : "\\overset{" + chars2(chr || "") + "}" + arg(E(el5));
       }
       case "m:bar":
-        return (mval(prOf(el4, "m:barPr"), "m:pos") === "bot" ? "\\underline" : "\\overline") + arg(E(el4));
+        return (mval(prOf(el5, "m:barPr"), "m:pos") === "bot" ? "\\underline" : "\\overline") + arg(E(el5));
       case "m:limLow": {
-        const base2 = E(el4), lim = E(el4, "m:lim");
+        const base2 = E(el5), lim = E(el5, "m:lim");
         return /^\\[A-Za-z]+$/.test(base2) || /^\\underbrace\b/.test(base2) ? base2 + "_" + arg(lim) : "\\underset" + arg(lim) + arg(base2);
       }
       case "m:limUpp": {
-        const base2 = E(el4);
-        return /^\\overbrace\b/.test(base2) ? base2 + "^" + arg(E(el4, "m:lim")) : "\\overset" + arg(E(el4, "m:lim")) + arg(base2);
+        const base2 = E(el5);
+        return /^\\overbrace\b/.test(base2) ? base2 + "^" + arg(E(el5, "m:lim")) : "\\overset" + arg(E(el5, "m:lim")) + arg(base2);
       }
       case "m:groupChr": {
-        const pr2 = prOf(el4, "m:groupChrPr");
+        const pr2 = prOf(el5, "m:groupChrPr");
         const chr = pr2 && kid(pr2, "m:chr") ? mval(pr2, "m:chr") : "\u23DF", pos = pr2 ? mval(pr2, "m:pos") : "bot";
         const map2 = { "\u23DF": "underbrace", "\u23DE": "overbrace", "\u2192": pos === "top" ? "overrightarrow" : "underrightarrow", "\u2190": pos === "top" ? "overleftarrow" : "underleftarrow", "\u23B5": "underbracket", "\u23B4": "overbracket" };
-        return "\\" + (map2[chr] || (pos === "top" ? "overline" : "underline")) + arg(E(el4));
+        return "\\" + (map2[chr] || (pos === "top" ? "overline" : "underline")) + arg(E(el5));
       }
       case "m:m":
-        return matrix(el4, "matrix");
+        return matrix(el5, "matrix");
       case "m:eqArr":
-        return eqArr(el4, "aligned");
+        return eqArr(el5, "aligned");
       case "m:borderBox":
-        return "\\boxed" + arg(E(el4));
+        return "\\boxed" + arg(E(el5));
       case "m:phant":
-        return "\\phantom" + arg(E(el4));
+        return "\\phantom" + arg(E(el5));
       case "m:oMathPara": {
-        const ms2 = kids(el4, "m:oMath").map(conv2).filter(Boolean);
+        const ms2 = kids(el5, "m:oMath").map(conv2).filter(Boolean);
         return ms2.length > 1 ? "\\begin{aligned}" + ms2.join(" \\\\ ") + "\\end{aligned}" : ms2[0] || "";
       }
       default:
-        return join2(el4.children.filter((c) => c.name && !/Pr$/.test(c.name)).map(conv2));
+        return join2(el5.children.filter((c) => c.name && !/Pr$/.test(c.name)).map(conv2));
     }
   }
-  function ommlToLatex(el4, opts = {}) {
+  function ommlToLatex(el5, opts = {}) {
     const FN = [...FUNCS].join("|");
     S.view = opts.view === "reject" ? "reject" : "accept";
     S.content = 0;
     S.onObject = opts.onObject || null;
-    const tex = conv2(el4);
+    const tex = conv2(el5);
     S.view = "accept";
     S.onObject = null;
     if (!S.content) return "";
     return tex.replace(new RegExp("(\\\\(?:" + FN + ")(?![A-Za-z])(?:_\\{(?:[^{}]|\\{[^{}]*\\})*\\})?(?:\\^\\{(?:[^{}]|\\{[^{}]*\\})*\\})?)\\s*\\\\,", "g"), "$1 ").replace(new RegExp("\\\\,\\s*(\\\\(?:" + FN + ")(?![A-Za-z]))", "g"), "$1").replace(/\s+\\\\\s*$/, "").replace(/ {2,}/g, " ").trim();
   }
-  function ommlRevision(el4) {
+  function ommlRevision(el5) {
     let best = null;
     const walk = (e) => {
       for (const c of e.children || []) {
@@ -89236,7 +89291,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
         walk(c);
       }
     };
-    walk(el4);
+    walk(el5);
     return best;
   }
 
@@ -89437,7 +89492,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       return [...m];
     };
     const keepRevisions = !(opts && opts.acceptRevisions);
-    const revOf = (el4) => ({ author: el4.attrs["w:author"] || "Unknown", time: el4.attrs["w:date"] || "" });
+    const revOf = (el5) => ({ author: el5.attrs["w:author"] || "Unknown", time: el5.attrs["w:date"] || "" });
     const initialsOf2 = (name) => String(name || "").split(/[\s.-]+/).filter(Boolean).map((w2) => w2[0]).join("").slice(0, 3).toUpperCase();
     const revAttrs = (r2) => {
       const key2 = r2.author + "|" + r2.time;
@@ -89478,11 +89533,11 @@ Waals I Si Ge GaAs`.split(/\s+/));
       }
       return mathObjects.get(obj);
     };
-    const mathOf = (el4) => {
-      const latex = ommlToLatex(el4, { onObject });
-      const rev = keepRevisions ? ommlRevision(el4) : null;
+    const mathOf = (el5) => {
+      const latex = ommlToLatex(el5, { onObject });
+      const rev = keepRevisions ? ommlRevision(el5) : null;
       if (!rev) return { latex, old: latex, rev: null };
-      return { latex, old: ommlToLatex(el4, { view: "reject", onObject }), rev };
+      return { latex, old: ommlToLatex(el5, { view: "reject", onObject }), rev };
     };
     const text2 = (s, marks2) => {
       s = String(s).replace(/​/g, "");
@@ -89580,8 +89635,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
         }
         out.push(n2);
       };
-      const walk = async (el4, marks2) => {
-        for (const c of el4.children) {
+      const walk = async (el5, marks2) => {
+        for (const c of el5.children) {
           if (!c.name) continue;
           switch (c.name) {
             case "w:r":
@@ -90270,8 +90325,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
       addBlock({ type: "paragraph", content: content2 });
     }
     const body = find(docXml, "w:body");
-    const walkBody = async (el4) => {
-      for (const c of el4.children) {
+    const walkBody = async (el5) => {
+      for (const c of el5.children) {
         if (c.name === "w:p") await paragraph(c);
         else if (c.name === "w:sdt") {
           const sc2 = kid(c, "w:sdtContent");
@@ -90785,7 +90840,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
       ["In the text", "<kbd>Ctrl+M</kbd>, or type <code>$x^2$</code>. Type as you would say it: <code>x^2</code>, <code>a_n</code>, <code>\\alpha</code>, <code>/</code> for a fraction. <kbd>Enter</kbd> or <kbd>Esc</kbd> leaves the equation."],
       ["On its own line", "<kbd>Ctrl+Shift+M</kbd>. The <b>#</b> button switches its number on or off."],
       ["Symbols", "While an equation is open, palettes stand left and right of the page: structures, Greek, operators, arrows."],
-      ["Bold, upright, text", "Inside an equation: <kbd>Ctrl+B</kbd> bold (vectors), <kbd>Ctrl+I</kbd> upright (units, labels), <kbd>Ctrl+T</kbd> ordinary text."],
+      ["Bold, upright, text", "Inside an equation: <kbd>Ctrl+B</kbd> bold (vectors), <kbd>Ctrl+I</kbd> upright (units, labels), <kbd>Ctrl+T</kbd> text: upright, in the equation font, spaces kept, and <code>^2</code> still works (units such as m^2 s^-1). In Text, <code>/</code> is a plain slash (J/m^2); elsewhere <code>/</code> makes a fraction, and <kbd>Ctrl+/</kbd> types a plain slash."],
       ["From LaTeX", "Paste LaTeX source into the text: <code>$\u2026$</code>, <code>equation</code>, <code>align</code> and the references between them become real equations."]
     ]],
     ["Figures and tables", [
@@ -90810,6 +90865,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     ["Working with others", [
       ["Comments", "Select text (or click an equation), <kbd>Ctrl+Alt+M</kbd>, type, <kbd>Ctrl+Enter</kbd>. Reply and resolve on the card beside the page."],
       ["Hide the margin", "<b>Hide</b> at the top of the comment margin (or View \u2192 Comments and changes beside the page) gives the page its full width. Click the count at the bottom of the window to show it again."],
+      ["AIssistent (optional)", "Off until you tick it in <b>File \u2192 Settings \u2192 AIssistent</b> and store an API key for Claude, Mistral or ChatGPT (kept encrypted on this PC). Then <b>AIssistent</b> in the toolbar (<kbd>Ctrl+Shift+A</kbd>) opens a bar at the left: pick provider and model, select text, press Improve / Shorten / Grammar / Explain or write your own request. Click an equation or inline formula and press <b>Check formula</b>: syntax, internal consistency, meaning against the text. It never writes in your document. Each suggestion is shown old \u2192 new; only your button press turns it into a <i>tracked change</i> by the AIssistent (accept or reject like any other, Ctrl+Z undoes it). What you select and its section is sent to the chosen provider."],
       ["Track changes", "<b>Track</b> (<kbd>Ctrl+Shift+T</kbd>): from then on what you type, delete or move is a suggestion in your colour. Each has a card with \u2713 Accept and \u2717 Reject. Review menu: next change <kbd>F7</kbd>, accept or reject all, show the final or the original text."],
       ["On a shared drive", "The first to open a paper edits it; the others get it read-only and can still comment. A save never overwrites someone else\u2019s newer version."],
       ["Co-authors in Word", "<b>Word</b> exports a real Word file: equations, numbered captions, cross-references, comments, tracked changes. File \u2192 <b>Import Word document\u2026</b> brings their version back, with their comments and tracked changes."],
@@ -90934,7 +90990,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   var TRY = (...c) => P2(T2("Try it: ", B), ...c);
   var H2 = (id2, text2, level = 1) => ({ type: "heading", attrs: { level, numbered: true, id: id2, appendix: false }, content: [T2(text2)] });
   var M3 = (latex) => ({ type: "math_inline", attrs: { latex } });
-  var X = (target) => ({ type: "xref", attrs: { target } });
+  var X = (target2) => ({ type: "xref", attrs: { target: target2 } });
   var CELL = (t40, type = "table_cell") => ({ type, attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null }, content: [P2(T2(t40))] });
   async function buildTutorial() {
     const name = addImage("tutorial-plot.png", await plot());
@@ -91081,7 +91137,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   var H3 = (level, text2, id2) => ({ type: "heading", attrs: { level, numbered: true, id: id2 }, content: [T3(text2)] });
   var EQ = (latex, id2, numbered = true) => ({ type: "equation", attrs: { latex, numbered, id: id2 } });
   var MI = (latex) => ({ type: "math_inline", attrs: { latex } });
-  var R2 = (target) => ({ type: "xref", attrs: { target } });
+  var R2 = (target2) => ({ type: "xref", attrs: { target: target2 } });
   var FIG = (attrs, src, w2, h3, cap) => ({ type: "figure", attrs, content: [{ type: "image", attrs: { src, w: w2, h: h3 } }, { type: "caption", content: cap }] });
   var CELL2 = (type, content, attrs = {}) => ({ type, attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null, ...attrs }, content: [{ type: "paragraph", content: typeof content === "string" ? content ? [T3(content)] : [] : content }] });
   var TH = (c, a) => CELL2("table_header", c, a);
@@ -91625,10 +91681,10 @@ Waals I Si Ge GaAs`.split(/\s+/));
     }
     if (!f.node.attrs.id) return;
     closeFigureViewer();
-    const el4 = document.createElement("div");
-    el4.id = "figview";
-    el4.innerHTML = '<div class="fv-bar"><span class="fv-title"></span><div class="fv-tools">' + TOOLS.map(([k, label4, title2]) => '<button data-tool="' + k + '" title="' + esc13(title2) + '">' + label4 + "</button>").join("") + '<span class="fv-colors"></span><label class="fv-size" title="Text size"><span>Size</span><input type="range" min="' + TEXT_SIZE_MIN + '" max="' + TEXT_SIZE_MAX + '" step="0.002"></label><button data-act="delete" title="Delete the selected mark (Delete)">\u{1F5D1} Delete</button><button data-act="undo" title="Undo (Ctrl+Z)">\u21B6 Undo</button></div><span class="grow"></span><button data-act="clear" class="quiet-danger" title="Remove every mark and comment box on this figure (Ctrl+Z brings them back)">Remove annotations</button><button data-act="close" class="primary" title="Close (Esc)">Close</button></div><div class="fv-main"><div class="fv-stage"><img alt=""><div class="fv-ann"></div><svg class="fv-live" preserveAspectRatio="none"></svg><div class="fv-input"></div></div><aside class="fv-notes"></aside></div><div class="fv-hint"></div>';
-    document.body.appendChild(el4);
+    const el5 = document.createElement("div");
+    el5.id = "figview";
+    el5.innerHTML = '<div class="fv-bar"><span class="fv-title"></span><div class="fv-tools">' + TOOLS.map(([k, label4, title2]) => '<button data-tool="' + k + '" title="' + esc13(title2) + '">' + label4 + "</button>").join("") + '<span class="fv-colors"></span><label class="fv-size" title="Text size"><span>Size</span><input type="range" min="' + TEXT_SIZE_MIN + '" max="' + TEXT_SIZE_MAX + '" step="0.002"></label><button data-act="delete" title="Delete the selected mark (Delete)">\u{1F5D1} Delete</button><button data-act="undo" title="Undo (Ctrl+Z)">\u21B6 Undo</button></div><span class="grow"></span><button data-act="clear" class="quiet-danger" title="Remove every mark and comment box on this figure (Ctrl+Z brings them back)">Remove annotations</button><button data-act="close" class="primary" title="Close (Esc)">Close</button></div><div class="fv-main"><div class="fv-stage"><img alt=""><div class="fv-ann"></div><svg class="fv-live" preserveAspectRatio="none"></svg><div class="fv-input"></div></div><aside class="fv-notes"></aside></div><div class="fv-hint"></div>';
+    document.body.appendChild(el5);
     S2 = {
       view,
       figId: f.node.attrs.id,
@@ -91638,18 +91694,18 @@ Waals I Si Ge GaAs`.split(/\s+/));
       selected: null,
       editing: null,
       el: {
-        root: el4,
-        title: el4.querySelector(".fv-title"),
-        stage: el4.querySelector(".fv-stage"),
-        img: el4.querySelector(".fv-stage img"),
-        ann: el4.querySelector(".fv-ann"),
-        live: el4.querySelector(".fv-live"),
-        input: el4.querySelector(".fv-input"),
-        size: el4.querySelector(".fv-size"),
-        notes: el4.querySelector(".fv-notes"),
-        colors: el4.querySelector(".fv-colors"),
-        hint: el4.querySelector(".fv-hint"),
-        main: el4.querySelector(".fv-main")
+        root: el5,
+        title: el5.querySelector(".fv-title"),
+        stage: el5.querySelector(".fv-stage"),
+        img: el5.querySelector(".fv-stage img"),
+        ann: el5.querySelector(".fv-ann"),
+        live: el5.querySelector(".fv-live"),
+        input: el5.querySelector(".fv-input"),
+        size: el5.querySelector(".fv-size"),
+        notes: el5.querySelector(".fv-notes"),
+        colors: el5.querySelector(".fv-colors"),
+        hint: el5.querySelector(".fv-hint"),
+        main: el5.querySelector(".fv-main")
       }
     };
     S2.el.img.src = mediaUrl(f.node.firstChild.attrs.src);
@@ -91657,7 +91713,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     wire2();
     render2();
     layout();
-    el4.focus();
+    el5.focus();
   }
   function closeFigureViewer() {
     if (!S2) return;
@@ -92291,11 +92347,11 @@ Waals I Si Ge GaAs`.split(/\s+/));
     h3.append(badge, el3("b", null, who || "Unknown"), el3("span", "cmt-time", ago(time)));
     return h3;
   }
-  function editor(initial, placeholder, onPost, onCancel, postLabel = "Post", takeFocus = true) {
+  function editor(initial, placeholder2, onPost, onCancel, postLabel = "Post", takeFocus = true) {
     const box2 = el3("div", "cmt-edit");
     const ta2 = el3("textarea");
     ta2.value = initial || "";
-    ta2.placeholder = placeholder;
+    ta2.placeholder = placeholder2;
     ta2.rows = 2;
     const post = el3("button", "primary", postLabel), cancel = el3("button", null, "Cancel");
     const go2 = () => {
@@ -92420,10 +92476,10 @@ Waals I Si Ge GaAs`.split(/\s+/));
       api.viewState({ comments: !ui3.hidden, showResolved: !!ui3.showResolved });
     }
     for (const id2 of ["#st-comments", "#st-changes"]) {
-      const el4 = $(id2);
-      if (el4) {
-        el4.classList.toggle("st-link", !!ui3.hidden && !!el4.textContent);
-        el4.title = ui3.hidden && el4.textContent ? "Show the comments and changes beside the page" : "";
+      const el5 = $(id2);
+      if (el5) {
+        el5.classList.toggle("st-link", !!ui3.hidden && !!el5.textContent);
+        el5.title = ui3.hidden && el5.textContent ? "Show the comments and changes beside the page" : "";
       }
     }
     if (ui3.hidden) {
@@ -92481,8 +92537,657 @@ Waals I Si Ge GaAs`.split(/\s+/));
   onReadOnly(schedule);
   window.addEventListener("resize", schedule);
   document.addEventListener("click", (e) => {
-    const el4 = e.target.closest && e.target.closest("#st-comments, #st-changes");
-    if (el4 && app.view && commentUi(app.view.state).hidden) setCommentUi(app.view, { hidden: false });
+    const el5 = e.target.closest && e.target.closest("#st-comments, #st-changes");
+    if (el5 && app.view && commentUi(app.view.state).hidden) setCommentUi(app.view, { hidden: false });
+  });
+
+  // src/core/aitext.js
+  var hasMark = (n, name) => n.marks && n.marks.some((m) => m.type.name === name);
+  function placeholder(node) {
+    switch (node.type.name) {
+      case "math_inline":
+        return "$" + (node.attrs.latex || "") + "$";
+      case "citation":
+        return "[citation]";
+      case "xref":
+        return "[ref]";
+      case "footnote":
+        return "[footnote: " + node.textContent + "]";
+      case "hard_break":
+        return "\n";
+      default:
+        return "[" + node.type.name + "]";
+    }
+  }
+  function manuscriptModel(doc4) {
+    const blocks3 = [];
+    const make = (kind, level, pos, end) => ({ kind, level, pos, end, text: "", at: [], src: [], edit: [], id: null, latex: null });
+    const push = (b, ch2, at2, src, edit) => {
+      b.text += ch2;
+      b.at.push(at2);
+      b.src.push(src);
+      b.edit.push(edit);
+    };
+    doc4.descendants((node, pos) => {
+      const name = node.type.name;
+      if (name === "authors" || name === "bibliography" || name === "outline") return false;
+      if (name === "equation") {
+        const t40 = node.attrs.track;
+        if (t40 && t40.kind === "del") return false;
+        const b2 = make("equation", 0, pos, pos + node.nodeSize);
+        b2.id = node.attrs.id || null;
+        b2.latex = node.attrs.latex || "";
+        for (const ch2 of "[equation" + (b2.id ? " " + b2.id : "") + ": " + b2.latex + "]") push(b2, ch2, -1, pos, false);
+        blocks3.push(b2);
+        return false;
+      }
+      if (!node.isTextblock) return true;
+      const level = name === "heading" ? node.attrs.level || 1 : 0;
+      const b = make(name === "heading" ? "h" + level : name, level, pos, pos + node.nodeSize);
+      const prefix = name === "heading" ? "#".repeat(level) + " " : name === "caption" ? "Caption: " : name === "title" ? "Title: " : "";
+      for (const ch2 of prefix) push(b, ch2, -1, -2, false);
+      node.forEach((child, off) => {
+        const p2 = pos + 1 + off;
+        if (hasMark(child, "del")) return;
+        if (child.isText) {
+          for (let i2 = 0; i2 < child.text.length; i2++) push(b, child.text[i2], p2 + i2, p2 + i2, true);
+        } else {
+          for (const ch2 of placeholder(child)) push(b, ch2, -1, p2, false);
+        }
+      });
+      blocks3.push(b);
+      return false;
+    });
+    return blocks3;
+  }
+  function blockAt(blocks3, pos) {
+    let k = -1;
+    for (let i2 = 0; i2 < blocks3.length; i2++) {
+      if (blocks3[i2].pos <= pos) k = i2;
+      else break;
+    }
+    return k;
+  }
+  function sectionRange(blocks3, idx) {
+    if (idx < 0) return [0, blocks3.length];
+    let start = 0, level = 9;
+    for (let i2 = idx; i2 >= 0; i2--) {
+      if (/^h\d$/.test(blocks3[i2].kind)) {
+        start = i2;
+        level = blocks3[i2].level;
+        break;
+      }
+    }
+    let end = blocks3.length;
+    for (let i2 = start + 1; i2 < blocks3.length; i2++) if (/^h\d$/.test(blocks3[i2].kind) && blocks3[i2].level <= level) {
+      end = i2;
+      break;
+    }
+    return [start, end];
+  }
+  var textOf3 = (blocks3) => blocks3.map((b) => b.text).join("\n\n");
+  function rangeText(blocks3, from2, to2) {
+    const parts = [];
+    for (const b of blocks3) {
+      if (b.end <= from2 || b.pos >= to2) continue;
+      if (b.kind === "equation") {
+        if (b.pos >= from2 && b.end <= to2) parts.push(b.text);
+        continue;
+      }
+      let s = "";
+      for (let i2 = 0; i2 < b.text.length; i2++) if (b.src[i2] >= from2 && b.src[i2] < to2) s += b.text[i2];
+      if (s.trim()) parts.push(s);
+    }
+    return parts.join("\n\n");
+  }
+  function selectionInfo(state2) {
+    const sel = state2.selection, doc4 = state2.doc;
+    if (sel instanceof NodeSelection) {
+      const n = sel.node;
+      if (n.type.name === "equation") return { kind: "equation", from: sel.from, to: sel.to, pos: sel.from, latex: n.attrs.latex || "", id: n.attrs.id || null, text: "[equation: " + (n.attrs.latex || "") + "]", formulas: [] };
+      if (n.type.name === "math_inline") return { kind: "math", from: sel.from, to: sel.to, pos: sel.from, latex: n.attrs.latex || "", id: null, text: "$" + (n.attrs.latex || "") + "$", formulas: [] };
+      return { kind: "none", from: sel.from, to: sel.to, text: "", formulas: [] };
+    }
+    if (sel.empty) return { kind: "cursor", from: sel.from, to: sel.to, text: "", formulas: [] };
+    const blocks3 = manuscriptModel(doc4);
+    const text2 = rangeText(blocks3, sel.from, sel.to);
+    const formulas = [];
+    doc4.nodesBetween(sel.from, sel.to, (n, pos) => {
+      if (n.type.name === "math_inline" && pos >= sel.from && pos + n.nodeSize <= sel.to && !hasMark(n, "del")) formulas.push({ pos, latex: n.attrs.latex || "" });
+      return true;
+    });
+    return { kind: text2 ? "text" : "none", from: sel.from, to: sel.to, text: text2, formulas };
+  }
+  var wordCount2 = (s) => (String(s || "").match(/\S+/g) || []).length;
+  function clip(text2, max, around) {
+    if (text2.length <= max) return { text: text2, clipped: false };
+    const a = Math.max(0, Math.min(text2.length - max, Math.round(around - max / 2)));
+    return { text: (a > 0 ? "[\u2026]\n" : "") + text2.slice(a, a + max) + (a + max < text2.length ? "\n[\u2026]" : ""), clipped: true };
+  }
+  var LIMITS = { selection: 3e4, section: 4e4, document: 12e4, near: 9e3 };
+  function buildContext(doc4, info2, scope = "selection") {
+    const blocks3 = manuscriptModel(doc4);
+    const at2 = blockAt(blocks3, info2.from != null ? info2.from : 0);
+    const [s02, s1] = sectionRange(blocks3, at2);
+    const sel = clip(info2.text || "", LIMITS.selection, 0);
+    let body, offset2 = 0, label4;
+    if (scope === "document") {
+      body = textOf3(blocks3);
+      label4 = "the whole manuscript";
+    } else if (scope === "section") {
+      body = textOf3(blocks3.slice(s02, s1));
+      label4 = "the section at the cursor";
+    } else {
+      body = textOf3(blocks3.slice(s02, s1));
+      label4 = "the selection and the section around it";
+      const first = body.indexOf((info2.text || "").split("\n")[0].slice(0, 60));
+      offset2 = first > 0 ? first : 0;
+    }
+    const max = scope === "document" ? LIMITS.document : scope === "section" ? LIMITS.section : LIMITS.near;
+    const ctx = clip(body, max, offset2);
+    return { selection: sel.text, context: ctx.text, scope, label: label4, clipped: sel.clipped || ctx.clipped, words: wordCount2(sel.text) + wordCount2(ctx.text) };
+  }
+  function formulaContext(doc4, info2) {
+    const blocks3 = manuscriptModel(doc4);
+    const at2 = blockAt(blocks3, info2.pos != null ? info2.pos : info2.from);
+    const [s02, s1] = sectionRange(blocks3, at2);
+    const lo2 = Math.max(s02, at2 - 3), hi2 = Math.min(s1, at2 + 4);
+    const near = clip(textOf3(blocks3.slice(lo2, hi2)), 6e3, 0);
+    const rest = clip(textOf3(blocks3.slice(s02, s1)), 12e3, 0);
+    return { selection: info2.text, context: near.text, section: rest.text, scope: "formula", label: "the text around the formula", clipped: near.clipped || rest.clipped, words: wordCount2(near.text) + wordCount2(rest.text) };
+  }
+
+  // src/core/aiapply.js
+  var norm2 = (s) => String(s).replace(/[‘’‛]/g, "'").replace(/[“”]/g, '"').replace(/[‐-―−]/g, "-").replace(/ /g, " ");
+  var tokens = (s) => s.match(/\s+|[^\s]+/g) || [];
+  function diffOps(a, b) {
+    const A = tokens(a), B3 = tokens(b), n = A.length, m = B3.length;
+    if (n * m > 25e5) return [{ t: "del", s: a }, { t: "ins", s: b }];
+    const dp2 = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i3 = n - 1; i3 >= 0; i3--) for (let j3 = m - 1; j3 >= 0; j3--) dp2[i3][j3] = A[i3] === B3[j3] ? dp2[i3 + 1][j3 + 1] + 1 : Math.max(dp2[i3 + 1][j3], dp2[i3][j3 + 1]);
+    const ops = [];
+    const add = (t40, s) => {
+      const l = ops[ops.length - 1];
+      if (l && l.t === t40) l.s += s;
+      else ops.push({ t: t40, s });
+    };
+    let i2 = 0, j2 = 0;
+    while (i2 < n && j2 < m) {
+      if (A[i2] === B3[j2]) {
+        add("same", A[i2]);
+        i2++;
+        j2++;
+      } else if (dp2[i2 + 1][j2] >= dp2[i2][j2 + 1]) add("del", A[i2++]);
+      else add("ins", B3[j2++]);
+    }
+    while (i2 < n) add("del", A[i2++]);
+    while (j2 < m) add("ins", B3[j2++]);
+    return ops;
+  }
+  function wordHunks(a, b) {
+    const hunks = [];
+    let pos = 0, cur = null;
+    for (const op3 of diffOps(a, b)) {
+      if (op3.t === "same") {
+        if (cur) {
+          hunks.push(cur);
+          cur = null;
+        }
+        pos += op3.s.length;
+        continue;
+      }
+      if (!cur) cur = { from: pos, to: pos, text: "" };
+      if (op3.t === "del") {
+        pos += op3.s.length;
+        cur.to = pos;
+      } else cur.text += op3.s;
+    }
+    if (cur) hunks.push(cur);
+    const merged2 = [];
+    for (const h3 of hunks) {
+      const l = merged2[merged2.length - 1];
+      if (l && tokens(a.slice(l.to, h3.from)).length <= 3) {
+        l.text += a.slice(l.to, h3.from) + h3.text;
+        l.to = h3.to;
+      } else merged2.push({ ...h3 });
+    }
+    return merged2;
+  }
+  function locateQuote(doc4, quote, near) {
+    if (typeof quote !== "string" || quote.trim().length < 2) return { error: "The suggestion does not say which text it is about." };
+    if (/[\n\r￼]/.test(quote)) return { error: "The text runs over more than one paragraph: apply it by hand." };
+    const q2 = norm2(quote), len = q2.length;
+    let found2 = 0, why = null, best = null;
+    for (const b of manuscriptModel(doc4)) {
+      if (b.kind === "equation") continue;
+      const t40 = norm2(b.text);
+      for (let i2 = t40.indexOf(q2); i2 >= 0; i2 = t40.indexOf(q2, i2 + 1)) {
+        found2++;
+        let reason = null;
+        for (let k = i2; k < i2 + len && !reason; k++) {
+          if (!b.edit[k]) reason = "contains an equation, a citation or a label: apply it by hand.";
+          else if (k > i2 && b.at[k] !== b.at[k - 1] + 1) reason = "overlaps a change that is still waiting for review: resolve that one first.";
+        }
+        if (reason) {
+          why = why || reason;
+          continue;
+        }
+        const d = near == null ? 0 : Math.abs(b.at[i2] - near);
+        if (!best || d < best.d) best = { from: b.at[i2], to: b.at[i2 + len - 1] + 1, d };
+      }
+    }
+    if (best) return { from: best.from, to: best.to };
+    return { error: found2 ? "The text " + why : "That text is not in the manuscript (it may have been changed since)." };
+  }
+  var AUTHOR_MARKS = /* @__PURE__ */ new Set(["ins", "del", "comment"]);
+  var marksAt = (doc4, pos) => {
+    const $p2 = doc4.resolve(pos);
+    const n = $p2.nodeAfter && $p2.nodeAfter.isText ? $p2.nodeAfter : $p2.nodeBefore && $p2.nodeBefore.isText ? $p2.nodeBefore : null;
+    return n ? n.marks.filter((m) => !AUTHOR_MARKS.has(m.type.name)) : [];
+  };
+  var changeKey = (c) => [c.id, c.ins, c.del, c.blocks.length].join("|");
+  function isOnlyTracked(before, after, who) {
+    const had = new Set(changesOf(before).map(changeKey));
+    const added = changesOf(after).filter((c) => !had.has(changeKey(c)));
+    if (!added.length || added.some((c) => c.author !== who.name)) return false;
+    try {
+      return originalDoc(after).eq(originalDoc(before));
+    } catch (_) {
+      return false;
+    }
+  }
+  function seal(tr2, state2, who, what) {
+    const ntr = trackTransaction(tr2, state2, who);
+    if (ntr === tr2 || !ntr.docChanged) return { error: "The change could not be recorded as a suggestion, so it was not made." };
+    if (!isOnlyTracked(state2.doc, ntr.doc, who)) return { error: "The change did not check out as a recorded suggestion, so it was not made." };
+    ntr.setMeta("untracked", true);
+    ntr.setMeta("aissistent", what);
+    return { tr: ntr };
+  }
+  function proposeTextEdit(state2, { quote, replacement, near }, who) {
+    if (typeof replacement !== "string") return { error: "The suggestion has no replacement text." };
+    if (/[\n\r￼$]/.test(replacement)) return { error: "The replacement is not plain text of one paragraph (it has a formula or a line break): apply it by hand." };
+    const loc = locateQuote(state2.doc, quote, near);
+    if (loc.error) return { error: loc.error };
+    const old = state2.doc.textBetween(loc.from, loc.to);
+    if (norm2(old) === norm2(replacement)) return { error: "The replacement is the same as the text." };
+    const hunks = wordHunks(old, replacement);
+    if (!hunks.length) return { error: "The replacement is the same as the text." };
+    const tr2 = state2.tr;
+    for (const h3 of [...hunks].reverse()) {
+      const a = loc.from + h3.from, b = loc.from + h3.to;
+      tr2.replaceWith(a, b, h3.text ? state2.schema.text(h3.text, marksAt(state2.doc, a)) : Fragment.empty);
+    }
+    const s = seal(tr2, state2, who, "text");
+    return s.error ? s : { tr: s.tr, from: loc.from, to: loc.to, hunks };
+  }
+  var bracesBalanced = (s) => {
+    let d = 0;
+    for (let i2 = 0; i2 < s.length; i2++) {
+      const c = s[i2];
+      if (c === "\\") {
+        i2++;
+        continue;
+      }
+      if (c === "{") d++;
+      else if (c === "}" && --d < 0) return false;
+    }
+    return d === 0;
+  };
+  function findFormula(doc4, { kind, pos, id: id2, latex }) {
+    let best = null;
+    doc4.descendants((n, p2) => {
+      const t40 = n.type.name;
+      if (t40 !== (kind === "equation" ? "equation" : "math_inline")) return true;
+      if ((n.attrs.latex || "") !== latex) return false;
+      if (n.marks.some((m) => m.type.name === "del") || n.attrs.track && n.attrs.track.kind === "del") return false;
+      const d = (id2 && n.attrs.id === id2 ? 0 : 1e6) + Math.abs(p2 - (pos || 0));
+      if (!best || d < best.d) best = { pos: p2, node: n, d };
+      return false;
+    });
+    return best;
+  }
+  function proposeFormulaEdit(state2, { kind, pos, id: id2, oldLatex, newLatex }, who) {
+    if (typeof newLatex !== "string" || !newLatex.trim() || newLatex.length > 4e3 || /[\u0000-\u0008\u000B-\u001F]/.test(newLatex)) return { error: "The suggested formula is not usable." };
+    if (newLatex.trim() === String(oldLatex).trim()) return { error: "The suggested formula is the same as the one in the text." };
+    if (!bracesBalanced(newLatex)) return { error: "The suggested formula has unbalanced braces: apply it by hand." };
+    const hit = findFormula(state2.doc, { kind, pos, id: id2, latex: oldLatex });
+    if (!hit) return { error: "That formula is not in the manuscript any more (it may have been changed)." };
+    const tr2 = state2.tr.replaceWith(hit.pos, hit.pos + hit.node.nodeSize, hit.node.type.create({ ...hit.node.attrs, latex: newLatex.trim() }, null, hit.node.marks));
+    return seal(tr2, state2, who, "formula");
+  }
+
+  // src/renderer/editor/aitrack.js
+  var whoIs = (model) => ({ name: "AIssistent (" + (model || "AI") + ")", initials: "AI" });
+  function applySuggestion(view, kind, edit, model) {
+    const state2 = view.state;
+    const r2 = kind === "formula" ? proposeFormulaEdit(state2, edit, whoIs(model)) : proposeTextEdit(state2, edit, whoIs(model));
+    if (r2.error) return { error: r2.error };
+    view.dispatch(r2.tr);
+    return { ok: true };
+  }
+
+  // src/renderer/ui/aissistent.js
+  var el4 = (tag, cls, text2) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text2 != null) e.textContent = text2;
+    return e;
+  };
+  var st2 = { open: false, providers: [], keys: {}, busy: false, results: [], ui: null, n: 0 };
+  var enabled = () => !!(app.settings && app.settings.aiEnabled);
+  var prov = () => app.settings.aiProvider && st2.providers.find((p2) => p2.id === app.settings.aiProvider) || st2.providers[0];
+  var modelOf = (p2) => app.settings.aiModels && app.settings.aiModels[p2.id] || p2.models[0].id;
+  var save2 = (patch) => {
+    app.settings = { ...app.settings, ...patch };
+    api.settings("set", patch);
+  };
+  async function loadStatus() {
+    const s = await api.ai("status");
+    st2.providers = s.providers;
+    st2.keys = s.keys;
+  }
+  function refreshAvailability() {
+    const on4 = enabled();
+    const btn = document.querySelector('[data-cmd="aissistent"]');
+    if (btn) btn.hidden = !on4;
+    if (!on4 && st2.open) setOpen(false);
+  }
+  function setOpen(v) {
+    st2.open = !!v;
+    const bar2 = $("#aissistent");
+    if (bar2) bar2.hidden = !st2.open;
+    document.body.classList.toggle("with-aissistent", st2.open);
+    const btn = document.querySelector('[data-cmd="aissistent"]');
+    if (btn) btn.classList.toggle("on", st2.open);
+    api.viewState({ aissistent: st2.open });
+    if (st2.open) {
+      build4();
+      paintSelection();
+    }
+  }
+  async function toggle() {
+    if (!enabled()) {
+      toast("The AIssistent is switched off. Switch it on in File \u2192 Settings \u2192 AIssistent.");
+      return;
+    }
+    if (!st2.providers.length) await loadStatus();
+    setOpen(!st2.open);
+  }
+  function build4() {
+    const bar2 = $("#aissistent");
+    if (st2.ui) {
+      paintProvider();
+      return;
+    }
+    const u = st2.ui = {};
+    const head = el4("div", "ai-head");
+    head.append(el4("b", null, "AIssistent"));
+    const close3 = el4("button", "ai-x", "\u2715");
+    close3.title = "Close the bar";
+    close3.onclick = () => setOpen(false);
+    head.append(close3);
+    u.prov = el4("select");
+    u.prov.title = "Which language model answers";
+    u.model = el4("select");
+    u.model.title = "Which model of that provider";
+    u.custom = el4("input");
+    u.custom.placeholder = "model name";
+    u.custom.hidden = true;
+    const pick = el4("div", "ai-pick");
+    pick.append(u.prov, u.model, u.custom);
+    u.key = el4("div", "ai-keywarn");
+    const note = el4("p", "ai-note", "Suggestions only. The AIssistent never writes in your document: you decide what becomes a tracked change. What you select (and its section) is sent to the provider you chose.");
+    u.sel = el4("div", "ai-sel");
+    u.scope = el4("select");
+    u.scope.title = "How much of the manuscript the model gets to read";
+    for (const [v, t40] of [["selection", "Selection + its section"], ["section", "The section at the cursor"], ["document", "Whole manuscript"]]) u.scope.append(new Option(t40, v));
+    u.scope.value = app.settings.aiScope || "selection";
+    u.scope.onchange = () => save2({ aiScope: u.scope.value });
+    u.quick = el4("div", "ai-quick");
+    for (const [label4, text2] of [["Improve", "Improve the selected text: clarity, concision, grammar and precision, keeping my meaning."], ["Shorten", "Make the selected text shorter without losing content."], ["Grammar", "Correct grammar, spelling and punctuation only."], ["Explain", "Explain what the selected text says, in plain words, and point out anything unclear."]]) {
+      const b = el4("button", null, label4);
+      b.onclick = () => send("suggest", text2, label4);
+      u.quick.append(b);
+    }
+    u.formula = el4("button", "ai-formula", "Check formula");
+    u.formula.title = "Select an equation (click it) or an inline formula first";
+    u.formula.onclick = () => send("formula", u.text.value.trim(), "Check formula");
+    u.text = el4("textarea");
+    u.text.rows = 3;
+    u.text.placeholder = "Ask or instruct\u2026 (Ctrl+Enter to send)";
+    u.text.onkeydown = (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        send("suggest", u.text.value.trim(), u.text.value.trim());
+      }
+    };
+    u.send = el4("button", "primary", "Send");
+    u.send.onclick = () => send("suggest", u.text.value.trim(), u.text.value.trim());
+    u.stop = el4("button", null, "Stop");
+    u.stop.hidden = true;
+    u.stop.onclick = () => api.ai("cancel");
+    const row = el4("div", "ai-send");
+    row.append(u.formula, u.stop, u.send);
+    u.out = el4("div", "ai-out");
+    const clr = el4("button", "ai-clear", "Clear answers");
+    clr.onclick = () => {
+      st2.results = [];
+      paintResults();
+    };
+    bar2.replaceChildren(head, pick, u.key, note, u.sel, u.scope, u.quick, u.text, row, clr, u.out);
+    u.prov.onchange = () => {
+      save2({ aiProvider: u.prov.value });
+      paintProvider();
+    };
+    u.model.onchange = () => {
+      u.custom.hidden = u.model.value !== "__custom";
+      if (u.model.value !== "__custom") save2({ aiModels: { ...app.settings.aiModels || {}, [prov().id]: u.model.value } });
+    };
+    u.custom.onchange = () => {
+      const v = u.custom.value.trim();
+      if (/^[A-Za-z0-9][A-Za-z0-9._:\/-]{1,79}$/.test(v)) save2({ aiModels: { ...app.settings.aiModels || {}, [prov().id]: v } });
+    };
+    paintProvider();
+  }
+  function paintProvider() {
+    const u = st2.ui, p2 = prov();
+    if (!p2) return;
+    u.prov.replaceChildren(...st2.providers.map((x3) => new Option(x3.label, x3.id)));
+    u.prov.value = p2.id;
+    const cur = modelOf(p2), known = p2.models.some((m) => m.id === cur);
+    u.model.replaceChildren(...p2.models.map((m) => new Option(m.label, m.id)), new Option("other model name\u2026", "__custom"));
+    u.model.value = known ? cur : "__custom";
+    u.custom.hidden = known;
+    u.custom.value = known ? "" : cur;
+    u.key.textContent = st2.keys[p2.id] ? "" : "No API key for " + p2.label + " yet: add one in File \u2192 Settings \u2192 AIssistent.";
+    u.key.hidden = !!st2.keys[p2.id];
+  }
+  function target(info2) {
+    if (info2.kind === "equation" || info2.kind === "math") return { kind: info2.kind, pos: info2.pos, id: info2.id, latex: info2.latex };
+    if (info2.kind === "text" && info2.formulas.length === 1) return { kind: "math", pos: info2.formulas[0].pos, id: null, latex: info2.formulas[0].latex };
+    return null;
+  }
+  function paintSelection() {
+    const u = st2.ui;
+    if (!st2.open || !u || !app.view) return;
+    const info2 = selectionInfo(app.view.state), t40 = target(info2);
+    const clip2 = (s) => s.length > 90 ? s.slice(0, 90) + "\u2026" : s;
+    u.sel.textContent = info2.kind === "text" ? "Selected: \u201C" + clip2(info2.text.replace(/\s+/g, " ")) + "\u201D (" + wordCount2(info2.text) + " words)" : info2.kind === "equation" ? "Equation selected: " + clip2(info2.latex) : info2.kind === "math" ? "Formula selected: " + clip2(info2.latex) : "Nothing selected. Select text to work on it, or ask about the section.";
+    u.formula.disabled = !t40 || st2.busy;
+    u.send.disabled = st2.busy;
+    u.stop.hidden = !st2.busy;
+  }
+  async function send(task, instruction, title2) {
+    const view = app.view, u = st2.ui;
+    if (!view || st2.busy) return;
+    const p2 = prov();
+    if (!st2.keys[p2.id]) {
+      toast("Add an API key for " + p2.label + " in File \u2192 Settings \u2192 AIssistent.", "error");
+      return;
+    }
+    const info2 = selectionInfo(view.state);
+    const req = { provider: p2.id, model: modelOf(p2), task, instruction };
+    let tgt = null;
+    if (task === "formula") {
+      tgt = target(info2);
+      if (!tgt) {
+        toast("Select an equation (click it) or an inline formula first.");
+        return;
+      }
+      const fc2 = formulaContext(view.state.doc, { ...info2, pos: tgt.pos, from: tgt.pos, text: tgt.latex });
+      Object.assign(req, { latex: tgt.latex, formulaKind: tgt.kind, context: fc2.context, section: fc2.section, label: fc2.label });
+    } else {
+      if (info2.kind !== "text" && !instruction) {
+        toast("Select some text, or write what you want to know.");
+        return;
+      }
+      const c = buildContext(view.state.doc, info2, u.scope.value);
+      Object.assign(req, { selection: c.selection, context: c.context, label: c.label });
+      if (!instruction) req.instruction = "Improve the selected text.";
+    }
+    st2.busy = true;
+    paintSelection();
+    const entry = { id: ++st2.n, title: title2 || instruction || "Question", pending: true, near: info2.from, tgt, applied: /* @__PURE__ */ new Set(), res: null };
+    st2.results.unshift(entry);
+    paintResults();
+    const res = await api.ai("ask", req);
+    entry.pending = false;
+    entry.res = res;
+    st2.busy = false;
+    paintSelection();
+    paintResults();
+    if (!res.error && task === "suggest") u.text.value = "";
+  }
+  function diffEl(a, b) {
+    const d = el4("div", "ai-diff");
+    for (const op3 of diffOps(a, b)) d.append(el4("span", op3.t === "del" ? "ai-del" : op3.t === "ins" ? "ai-ins" : null, op3.s));
+    return d;
+  }
+  function applyOne(entry, key2, kind, edit, card2, note) {
+    if (app.readOnly) {
+      toast("The document is read-only.");
+      return false;
+    }
+    const r2 = applySuggestion(app.view, kind, edit, entry.res.model);
+    if (r2.error) {
+      note.textContent = r2.error;
+      note.className = "ai-err";
+      return false;
+    }
+    entry.applied.add(key2);
+    note.textContent = "Suggested as a tracked change: see the card beside the page (\u2713 accept / \u2717 reject).";
+    note.className = "ai-done";
+    card2.classList.add("done");
+    return true;
+  }
+  function editCard(entry, e, i2) {
+    const c = el4("div", "ai-edit" + (entry.applied.has(i2) ? " done" : ""));
+    c.append(diffEl(e.quote, e.replacement));
+    if (e.reason) c.append(el4("div", "ai-why", e.reason));
+    const note = el4("div", "ai-msg");
+    const loc = locateQuote(app.view.state.doc, e.quote, entry.near);
+    const row = el4("div", "ai-btns");
+    const go2 = el4("button", "primary", "Suggest as tracked change");
+    go2.disabled = !!loc.error || entry.applied.has(i2);
+    if (loc.error && !entry.applied.has(i2)) {
+      note.textContent = loc.error;
+      note.className = "ai-err";
+    }
+    go2.onclick = () => {
+      if (applyOne(entry, i2, "text", { quote: e.quote, replacement: e.replacement, near: entry.near }, c, note)) go2.disabled = true;
+    };
+    const cp2 = el4("button", null, "Copy");
+    cp2.title = "Copy the new wording";
+    cp2.onclick = () => {
+      navigator.clipboard.writeText(e.replacement).then(() => toast("Copied."));
+    };
+    const no2 = el4("button", null, "Dismiss");
+    no2.onclick = () => {
+      c.remove();
+      entry.applied.add(i2);
+    };
+    row.append(go2, cp2, no2);
+    c.append(note, row);
+    return c;
+  }
+  function formulaCard(entry) {
+    const f = entry.res.formula, c = el4("div", "ai-formulacard");
+    const label4 = { ok: "\u2713 Nothing found", issues: "\u26A0 Possible problems", unclear: "? Cannot tell from the text" }[f.verdict] || "";
+    if (label4) c.append(el4("div", "ai-verdict " + f.verdict, label4));
+    if (f.summary) c.append(el4("div", "ai-text", f.summary));
+    for (const i2 of f.issues) c.append(el4("div", "ai-issue " + i2.severity, i2.kind + " \xB7 " + i2.severity + ": " + i2.description));
+    if (f.corrected_latex && entry.tgt) {
+      c.append(el4("div", "ai-why", "Suggested formula:"), el4("code", "ai-latex", f.corrected_latex));
+      const note = el4("div", "ai-msg"), go2 = el4("button", "primary", "Suggest corrected formula as tracked change");
+      go2.onclick = () => {
+        if (applyOne(entry, "f", "formula", { kind: entry.tgt.kind, pos: entry.tgt.pos, id: entry.tgt.id, oldLatex: entry.tgt.latex, newLatex: f.corrected_latex }, c, note)) go2.disabled = true;
+      };
+      c.append(note, go2);
+    }
+    if (label4) c.append(el4("div", "ai-why", "An AI opinion, not a proof: check it yourself."));
+    return c;
+  }
+  function paintResults() {
+    const out = st2.ui && st2.ui.out;
+    if (!out) return;
+    out.replaceChildren(...st2.results.map((entry) => {
+      const box2 = el4("div", "ai-result");
+      box2.append(el4("div", "ai-q", entry.title));
+      if (entry.pending) {
+        box2.append(el4("div", "ai-wait", "Thinking\u2026"));
+        return box2;
+      }
+      const r2 = entry.res;
+      if (r2.error) {
+        box2.append(el4("div", "ai-err", r2.error));
+        return box2;
+      }
+      if (r2.answer) box2.append(el4("div", "ai-text", r2.answer));
+      if (r2.formula && r2.formula.verdict !== "not_checked") box2.append(formulaCard(entry));
+      const edits = r2.edits.map((e, i2) => ({ e, i: i2 })).filter((x3) => !entry.applied.has(x3.i) || true);
+      if (edits.length > 1) {
+        const all = el4("button", null, "Suggest all " + edits.length + " as tracked changes");
+        all.onclick = () => {
+          let n = 0;
+          for (const { e, i: i2 } of edits) if (!entry.applied.has(i2) && !locateQuote(app.view.state.doc, e.quote, entry.near).error) {
+            const m = el4("div");
+            if (applyOne(entry, i2, "text", { quote: e.quote, replacement: e.replacement, near: entry.near }, m, m)) n++;
+          }
+          toast(n + " suggestion" + (n === 1 ? "" : "s") + " added as tracked changes.");
+          paintResults();
+        };
+        box2.append(all);
+      }
+      for (const { e, i: i2 } of edits) box2.append(editCard(entry, e, i2));
+      box2.append(el4("div", "ai-meta", r2.model + (r2.ms ? " \xB7 " + Math.round(r2.ms / 100) / 10 + " s" : "") + (r2.usage ? " \xB7 " + (r2.usage.input || 0) + " + " + (r2.usage.output || 0) + " tokens" : "")));
+      return box2;
+    }));
+  }
+  registerCommands({
+    aissistent: toggle,
+    aissistentRefresh: async () => {
+      await loadStatus();
+      refreshAvailability();
+      if (st2.ui) paintProvider();
+    }
+  });
+  var queued = false;
+  onChange(() => {
+    if (st2.open && !queued) {
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        paintSelection();
+      });
+    }
+  });
+  onLoad(() => {
+    st2.results = [];
+    paintResults();
+  });
+  loadStatus().then(refreshAvailability).catch(() => {
   });
 
   // src/renderer/ui/updatebar.js
@@ -92592,6 +93297,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   (async function boot() {
     app.info = await api.boot();
     await loadSettings();
+    runCommand("aissistentRefresh");
     wireToolbar();
     wireZoom();
     wireSplitter();

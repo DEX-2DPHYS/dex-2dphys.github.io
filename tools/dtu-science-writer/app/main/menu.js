@@ -99,6 +99,8 @@ function buildMenu() {
       { id: 'pageBreaks', label: 'Page breaks in the text', type: 'checkbox', checked: !!(ctx.config.user || {}).pageBreaks, click: send('pageBreaks') },
       { id: 'comments', label: 'Comments and changes beside the page', type: 'checkbox', checked: true, click: send('toggleComments') },
       { id: 'showResolved', label: 'Resolved comments', type: 'checkbox', checked: false, click: send('showResolved') },
+      // off until switched on in File → Settings → AIssistent
+      { id: 'aissistent', label: 'AIssistent bar', type: 'checkbox', checked: false, accelerator: 'CmdOrCtrl+Shift+A', click: send('aissistent'), registerAccelerator: false },
       { type: 'separator' },
       // page zoom (ui/zoom.js); Ctrl + mouse wheel over the page does the same
       { label: 'Zoom in', click: send('zoomIn') }, { label: 'Zoom out', click: send('zoomOut') },

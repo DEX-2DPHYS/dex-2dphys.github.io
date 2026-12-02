@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('dsw', {
   backupsRead: inv('backups:read'),
   recovery: inv('recovery'),
   refs: inv('refs'),
+  ai: inv('ai'),
   setSpellLanguage: (code) => ipcRenderer.send('spell:lang', code),
   sharedComments: inv('comments:shared'),
   viewState: (s) => ipcRenderer.send('view:state', s),

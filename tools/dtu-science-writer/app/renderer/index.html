@@ -51,6 +51,7 @@
     <button data-cmd="cite" title="Cite a paper: your references, Zotero, a DOI/arXiv number or BibTeX (Ctrl+Alt+C)">Cite</button>
     <button data-cmd="comment" title="Comment on the selected text or equation (Ctrl+Alt+M)">Comment</button>
     <button data-cmd="track" title="Track changes: record edits as suggestions to accept or reject (Ctrl+Shift+T)">Track</button>
+    <button data-cmd="aissistent" hidden title="AIssistent: suggestions from a language model, never written into the document (Ctrl+Shift+A)">AIssistent</button>
   </div>
   <div class="grp">
     <button data-cmd="style" title="Document style: font, sizes, heading formatting and colours">Style</button>
@@ -68,6 +69,7 @@
 <div id="ctxbar"></div>
 
 <main id="main">
+  <aside id="aissistent" hidden></aside>
   <section id="editor-scroll">
     <div id="page"></div>
     <div id="cmtpane"></div>
