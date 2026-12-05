@@ -4,9 +4,8 @@
   const S = OTT.S, C = OTT.cmd, D = () => OTT.dialogs;
 
   // ---------- top bar ----------
-  const VIEWS = [['map', 'map', 'Map'], ['tree', 'tree', 'Tree'], ['outline', 'outline', 'Outline'], ['matrix', 'matrix', 'Matrix'], ['calendar', 'cal', 'Calendar'], ['notes', 'sticky', 'Notes']];
   function setupTopbar() {
-    $$('#views button').forEach(b => { const v = VIEWS.find(x => x[0] === b.dataset.view); b.innerHTML = ICON(v[1]) + '<span>' + v[2] + '</span>'; });
+    $('#views').innerHTML = OTT.viewDefs.map((v, i) => `<button data-view="${v.id}" title="${E(v.title + (i < 9 ? ' (Ctrl+' + (i + 1) + ')' : ''))}">${ICON(v.icon)}<span>${E(v.label)}</span></button>`).join('');
     $('#views').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) OTT.setView(b.dataset.view); });
     $('#searchIc').innerHTML = ICON('search');
     const s = $('#search');

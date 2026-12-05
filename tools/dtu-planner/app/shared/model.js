@@ -5,6 +5,7 @@
   const FORMAT = 'onetodotree/1';
   const STAGES = ['Not started', 'Started', 'Nearly done', 'Done'];
   const STAGE_MAX = STAGES.length - 1;
+  const STEP_TYPES = ['milestone', 'deliverable'];   // optional `type` of a timeline step
   const DEFAULT_LEAD = 14;   // days before deadline: urgency ≥ 2
   const FINAL_DAYS = 3;      // days before deadline: urgency 3
 
@@ -164,6 +165,12 @@
 
   function isTask(n) { return !n.kind; }
 
+  /** A project is an ordinary subcategory ('group') that carries a `project` block: {start, end, …}. */
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  function isProject(n) { return !!n && n.kind === 'group' && !!n.project && typeof n.project === 'object'; }
+  /** The project's end date (YYYY-MM-DD) or null. */
+  function projectEnd(n) { return n && n.project && typeof n.project === 'object' && DATE_RE.test(n.project.end || '') ? n.project.end : null; }
+
   /**
    * Make sure all active category nodes from settings exist in an edition (added at end if missing).
    * A deleted (archived) category disappears from an edition only when it is empty there, so older
@@ -211,6 +218,7 @@
       }
       n.children = kids;
       for (const k of ['stakeholders', 'attachments', 'relates']) if (!Array.isArray(n[k])) n[k] = [];
+      if (n.project != null && (typeof n.project !== 'object' || Array.isArray(n.project))) { delete n.project; fixes.push('bad project block on ' + id); }
       if (n.end != null && (!n.deadline || !/^\d{4}-\d{2}-\d{2}$/.test(n.end) || n.end <= n.deadline)) { delete n.end; }
       if (n.timeline != null) {
         if (!Array.isArray(n.timeline)) { delete n.timeline; fixes.push('bad timeline on ' + id); }
@@ -218,6 +226,8 @@
           const o = { id: s.id || uid(), title: String(s.title || ''), date: s.date, done: !!s.done };
           const td = Array.isArray(s.todos) ? s.todos.filter(x => x && typeof x === 'object' && String(x.text || '').trim()).map(x => ({ id: x.id || uid(), text: String(x.text), done: !!x.done })) : [];
           if (td.length) o.todos = td;
+          if (STEP_TYPES.includes(s.type)) o.type = s.type;          // milestone / deliverable (projects)
+          if (s.ref != null && String(s.ref).trim()) o.ref = String(s.ref).trim();   // e.g. "D1.2"
           return o;
         });
       }
@@ -379,7 +389,9 @@
       d.lead = n.lead != null ? n.lead : inh.lead;
       d.late = !!(n.deadline && inh.deadline && n.deadline > inh.deadline);
       out.set(id, d);
-      const next = { crit: d.crit, urg: d.urgBase, deadline: d.deadline, lead: d.lead };
+      // a project's own dates live in n.project (start/end), never in deadline: children inherit the project END
+      // (inheriting a period's start would make every task of a running project overdue)
+      const next = { crit: d.crit, urg: d.urgBase, deadline: projectEnd(n) || d.deadline, lead: d.lead };
       for (const c of n.children) down(c, next, depth + 1, d.cat);
     }
     down('root', { crit: null, urg: null, deadline: null, lead: defLead }, 0, null);
@@ -597,6 +609,6 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  const api = { FORMAT, STAGES, STAGE_MAX, DEFAULT_LEAD, FINAL_DAYS, DEFAULT_CATEGORIES, PEOPLE_CAT, setStartCategories, setAppName, getAppName, addGroups, childKind, inPeople, isTask, makeEdition, extractStructure, countStructure, applyStructure, uid, nowIso, defaultSettings, newNode, newEdition, syncCategories, validate, todayStr, daysUntil, addDays, sortSteps, parseStep, parseTodo, parseSteps, stepTitle, easter, dkDays, dkDay, isoWeek, DTU_PERIODS, derive, pathTitles, isAncestor, subtreeIds, dueItems, escapeHtml };
+  const api = { FORMAT, STAGES, STAGE_MAX, DEFAULT_LEAD, FINAL_DAYS, DEFAULT_CATEGORIES, PEOPLE_CAT, setStartCategories, setAppName, getAppName, addGroups, childKind, inPeople, isTask, isProject, projectEnd, STEP_TYPES, makeEdition, extractStructure, countStructure, applyStructure, uid, nowIso, defaultSettings, newNode, newEdition, syncCategories, validate, todayStr, daysUntil, addDays, sortSteps, parseStep, parseTodo, parseSteps, stepTitle, easter, dkDays, dkDay, isoWeek, DTU_PERIODS, derive, pathTitles, isAncestor, subtreeIds, dueItems, escapeHtml };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OTTModel = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -47,6 +47,8 @@ A new data folder starts with the categories Topic 1–4 + People; rename them v
   `dialogs.js`, `phone.js` (review of requests from the phone), `boot.js`, `styles.css`.
 
 ## Test mode
+Model checks without Electron: `node tools/test-model.js`.
+
 `electron.exe "<this folder>" --test --data <dir> --userdata <dir> --script <file.js> --out <log>`
 runs a script `module.exports = async (t) => {...}` with `t.exec(js)`, `t.shot(png)`, `t.key()`,
 `t.type()`, `t.wheel()`, `t.clip()`. The window opens off-screen; nothing touches the real data.

@@ -12,7 +12,18 @@ Last release: **0.4.0** (2026-12-01).
 
 ## Waiting (next: 0.5.0)
 
-(nothing yet)
+Groundwork for project nodes (no visible change yet; see the design notes in the conversation of 2026-12-05):
+- **View registry** (`OTT.registerView` in `renderer/app.js`): the top-bar buttons, Ctrl+1…9, which view container is
+  shown and where focus goes now come from one list. A new view = one `registerView` call + its container div.
+  Behaviour of the six existing views is unchanged (checked with a headless smoke test).
+- **Project dates** (`shared/model.js`): a subcategory with a `project` block {start, end, …} passes the project END on to
+  its tasks as their deadline. Before, a parent's period handed its START down, so every task in a running period
+  looked overdue. `M.isProject`, `M.projectEnd`.
+- **Timeline steps keep `type` (`milestone` | `deliverable`) and `ref` (e.g. "D1.2")** when an edition is loaded;
+  `validate()` used to strip any step field it did not know. Not yet used by the screens.
+- `tools/test-model.js`: dependency-free checks of the above (`node tools/test-model.js`).
+- Known, left alone: an ordinary task with a period (start–end) still hands its start date to its subtasks. And
+  "Copy steps from…" rebuilds steps from title/date/to-dos only, so it drops `type`/`ref`.
 
 ## Phone app status
 

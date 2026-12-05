@@ -17,6 +17,24 @@ const S = OTT.S = {
 };
 OTT.views = {};
 
+// ---------- view registry ----------
+// One list drives the top-bar buttons, Ctrl+1..9, which container is shown, and where focus goes. A new view is
+// added with OTT.registerView({id, icon, label, title, el, typeToEdit}) from its own file (loaded before boot.js)
+// plus its container <div id=... class="view"> in index.html; its renderer goes in OTT.views[id] = {render, ...}.
+//   el          selector of the container (map and tree share #mapwrap)
+//   typeToEdit  false = typing a letter does not start renaming the selected item (matrix, notes)
+OTT.viewDefs = [];
+OTT.registerView = (def) => { if (!OTT.viewDefs.some(d => d.id === def.id)) OTT.viewDefs.push(Object.assign({ typeToEdit: true }, def)); };
+OTT.viewDef = (id) => OTT.viewDefs.find(d => d.id === id);
+[
+  { id: 'map', icon: 'map', label: 'Map', title: 'Map from centre', el: '#mapwrap' },
+  { id: 'tree', icon: 'tree', label: 'Tree', title: 'Tree from left', el: '#mapwrap' },
+  { id: 'outline', icon: 'outline', label: 'Outline', title: 'Outline', el: '#outline' },
+  { id: 'matrix', icon: 'matrix', label: 'Matrix', title: 'Urgent × Critical matrix', el: '#matrix', typeToEdit: false },
+  { id: 'calendar', icon: 'cal', label: 'Calendar', title: 'Calendar', el: '#calendar' },
+  { id: 'notes', icon: 'sticky', label: 'Notes', title: 'Sticky notes: what to do next', el: '#notes', typeToEdit: false },
+].forEach(OTT.registerView);
+
 // ---------- helpers ----------
 OTT.node = (id) => S.ed.nodes[id];
 OTT.d = (id) => { if (!S.der) S.der = M.derive(S.ed, S.settings); return S.der.get(id) || {}; };
@@ -1289,7 +1307,7 @@ OTT.startEdit = (id, opts) => {
   inp.addEventListener('blur', () => finish(true));
 };
 OTT.isEditing = () => !!$('.inplace') || ['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement || {}).tagName) || (document.activeElement && document.activeElement.isContentEditable);
-OTT.focusStage = () => { if (S.lens && OTT.lensHadFocus) { $('#lens').focus({ preventScroll: true }); return; } const v = S.view === 'outline' ? $('#outline') : S.view === 'matrix' ? $('#matrix') : S.view === 'calendar' ? $('#calendar') : S.view === 'notes' ? $('#notes') : $('#mapwrap'); if (v) v.focus({ preventScroll: true }); };
+OTT.focusStage = () => { if (S.lens && OTT.lensHadFocus) { $('#lens').focus({ preventScroll: true }); return; } const def = OTT.viewDef(S.view); const v = $(def ? def.el : '#mapwrap'); if (v) v.focus({ preventScroll: true }); };
 
 // ---------- render orchestration ----------
 let raf = 0;
@@ -1309,12 +1327,11 @@ function doRender() {
   if (S.spot && !S.ed.nodes[S.spot]) S.spot = null;
   document.body.classList.toggle('lens-open', !!S.lens);
   if (S.lens && OTT.views.lens) { try { OTT.views.lens.render(); } catch (e) { console.error('render lens: ' + e.stack); } }
-  $('#mapwrap').classList.toggle('on', S.view === 'map' || S.view === 'tree');
-  $('#outline').classList.toggle('on', S.view === 'outline');
-  $('#matrix').classList.toggle('on', S.view === 'matrix');
-  $('#calendar').classList.toggle('on', S.view === 'calendar');
-  $('#notes').classList.toggle('on', S.view === 'notes');
-  if (S.view !== 'calendar' && OTT.views.calendar) OTT.views.calendar.hideCard();
+  const cur = OTT.viewDef(S.view);
+  for (const d of OTT.viewDefs) {
+    const el = $(d.el); if (el) el.classList.toggle('on', !!cur && d.el === cur.el);
+    if (d.id !== S.view && OTT.views[d.id] && OTT.views[d.id].hideCard) OTT.views[d.id].hideCard();   // pop-up cards of views that are not showing
+  }
   for (const [name, fn] of [['view', () => OTT.views[S.view] && OTT.views[S.view].render()], ['inspector', () => OTT.inspector && OTT.inspector.render()], ['topbar', OTT.renderTopbar], ['status', OTT.renderStatus]]) {
     try { fn(); } catch (e) { console.error('render ' + name + ': ' + (e.stack || e.message)); }
   }
@@ -1382,7 +1399,7 @@ document.addEventListener('keydown', (e) => {
   if (ctrl && k.toLowerCase() === 'f') { e.preventDefault(); $('#search').focus(); $('#search').select(); return; }
   if (ctrl && k.toLowerCase() === 's') { e.preventDefault(); saveNow(); OTT.toast('Saved'); return; }
   if (ctrl && k.toLowerCase() === 'q') { e.preventDefault(); saveNow().then(() => ott.quit()); return; }
-  if (ctrl && ['1', '2', '3', '4', '5', '6'].includes(k)) { e.preventDefault(); OTT.setView(['map', 'tree', 'outline', 'matrix', 'calendar', 'notes'][+k - 1]); return; }
+  if (ctrl && /^[1-9]$/.test(k) && OTT.viewDefs[+k - 1]) { e.preventDefault(); OTT.setView(OTT.viewDefs[+k - 1].id); return; }
   if (OTT.isEditing()) return;
   const id = S.sel;
   if (ctrl && k.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); OTT.undo(); return; }
@@ -1425,7 +1442,7 @@ document.addEventListener('keydown', (e) => {
   // typing a character starts renaming (replacing the title)
   if (k.length === 1 && !ctrl && !e.altKey && /\S/.test(k)) {
     const n = S.ed.nodes[id];
-    if (n && n.kind !== 'root' && n.kind !== 'category' && S.view !== 'matrix' && S.view !== 'notes') { e.preventDefault(); OTT.startEdit(id, { initial: k }); }
+    if (n && n.kind !== 'root' && n.kind !== 'category' && (OTT.viewDef(S.view) || {}).typeToEdit !== false) { e.preventDefault(); OTT.startEdit(id, { initial: k }); }
   }
 });
 
