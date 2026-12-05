@@ -72,11 +72,17 @@ function buildIcs(ed, settings, opts) {
           [where, progress].filter(Boolean).join('\n'), cat, n.modified);
       }
     }
-    if (opts.steps && n.timeline && n.timeline.length && !d.done) {
+    if (d.isProject && d.pEnd && (opts.done || !d.done)) {   // the project's span (its dates are not in deadline/end)
+      const progress = d.progress != null ? Math.round(d.progress * 100) + '% done' : '';
+      ev(id + '@dtuplanner', d.pStart || d.pEnd, M.addDays(d.pEnd, 1), (d.done ? '✓ ' : '') + title + ' (project)',
+        [where, progress, n.project.funder ? 'Funder: ' + n.project.funder : ''].filter(Boolean).join('\n'), cat, n.modified);
+    }
+    if (n.timeline && n.timeline.length && (!d.done || d.isProject)) {   // a finished project still shows its open milestones
       for (const s of n.timeline) {
-        if (s.done || !/^\d{4}-\d{2}-\d{2}$/.test(s.date || '')) continue;
+        if (s.done || !/^\d{4}-\d{2}-\d{2}$/.test(s.date || '') || !(opts.steps || s.type)) continue;   // milestones / deliverables always go in
         const todos = (s.todos || []).filter(t => !t.done).map(t => '- ' + t.text);
-        ev(id + '-' + s.id + '@dtuplanner', s.date, M.addDays(s.date, 1), M.stepTitle(s) + ' — ' + title,
+        const mark = s.type === 'milestone' ? '◆ ' : s.type === 'deliverable' ? '▣ ' : '';
+        ev(id + '-' + s.id + '@dtuplanner', s.date, M.addDays(s.date, 1), mark + (s.ref ? s.ref + ' ' : '') + M.stepTitle(s) + ' — ' + title,
           ['Step towards: ' + path.join(' › ')].concat(todos).join('\n'), cat, n.modified);
       }
     }

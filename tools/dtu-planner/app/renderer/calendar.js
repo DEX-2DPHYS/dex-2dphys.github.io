@@ -52,14 +52,27 @@
         const s = n.deadline, e = d.end || n.deadline;
         if (e >= first && s <= last) items.push({ id, kind: d.end ? 'range' : 'dl', s, e, title: OTT.title(n), color, done: d.done, over: d.overdue, now: d.now });
       }
-      if (c.steps && n.timeline && (c.done || !d.done)) {
+      if (n.timeline && (c.done || !d.done || d.isProject)) {
         for (const st of n.timeline) {
-          if ((st.done && !c.done) || st.date < first || st.date > last) continue;
-          items.push({ id, sid: st.id, kind: 'step', s: st.date, e: st.date, title: M.stepTitle(st), parent: OTT.title(n), color, done: st.done, over: !st.done && st.date < today });
+          if (!(c.steps || st.type) || (st.done && !c.done) || st.date < first || st.date > last) continue;   // milestones and deliverables always show
+          items.push({ id, sid: st.id, kind: 'step', stype: st.type || null, s: st.date, e: st.date, title: (st.ref ? st.ref + ' ' : '') + M.stepTitle(st), parent: OTT.title(n), color, done: st.done, over: !st.done && st.date < today });
         }
       }
     }
     return items;
+  }
+  /** Projects whose span touches [first, last]: drawn as thin strips beside the DTU periods. */
+  function projectSpans(c, first, last) {
+    const out = [];
+    for (const [id, d] of S.der) {
+      if (!d.isProject || !d.pEnd) continue;
+      if (S.focus !== 'root' && !M.isAncestor(S.ed, S.focus, id) && !M.isAncestor(S.ed, id, S.focus)) continue;
+      if (c.cats && !c.cats.includes(d.cat)) continue;
+      if (d.done && !c.done) continue;
+      const s = d.pStart || d.pEnd;
+      if (d.pEnd >= first && s <= last) out.push({ id, s, e: d.pEnd, title: OTT.title(S.ed.nodes[id]), color: S.ed.nodes[id].color || OTT.catColor(d.cat), slipped: !!d.slipped });
+    }
+    return out.sort((a, b) => (a.s < b.s ? -1 : a.s > b.s ? 1 : a.id < b.id ? -1 : 1));
   }
   /** Side-by-side lanes for overlapping items within one month (clusters share the width). */
   function lanes(list) {
@@ -83,6 +96,7 @@
     const ms = months(c);
     const first = ms[0].first, last = ms[ms.length - 1].last, today = M.todayStr();
     const items = collect(c, first, last);
+    const projs = projectSpans(c, first, last);
     const sems = c.sem ? (S.settings.semesters || []).filter(p => p && p.start && p.end && p.end >= first && p.start <= last) : [];
     let h = '';
     for (const mo of ms) {
@@ -102,6 +116,14 @@
         const a = (p.start < mo.first ? 1 : +p.start.slice(8)) - 1, b = (p.end > mo.last ? mo.days : +p.end.slice(8)) - 1;
         sem += `<div class="csem k-${p.kind === 'exam' ? 'exam' : 'teach'}" style="top:${(a / 31 * 100).toFixed(3)}%;height:${((b - a + 1) / 31 * 100).toFixed(3)}%" title="${E(p.label)}: ${E(OTT.fmtRange(p.start, p.end))}"></div>`;
       }
+      // project spans: one thin strip each (in this month), left of the DTU strip
+      let pj = '', np = 0;
+      for (const p of projs) {
+        if (p.e < mo.first || p.s > mo.last) continue;
+        const a = (p.s < mo.first ? 1 : +p.s.slice(8)) - 1, b = (p.e > mo.last ? mo.days : +p.e.slice(8)) - 1;
+        pj += `<div class="cproj ${p.slipped ? 'slipped' : ''}" data-pid="${p.id}" style="top:${(a / 31 * 100).toFixed(3)}%;height:${((b - a + 1) / 31 * 100).toFixed(3)}%;--i:${np};--c:${p.color}" title="${E(p.title)} (project): ${E(OTT.fmtRange(p.s, p.e))}"></div>`;
+        np++;
+      }
       // items clipped to this month
       const mine = [];
       for (const it of items) {
@@ -113,14 +135,14 @@
         const top = it.a / 31 * 100, ht = (it.b - it.a + 1) / 31 * 100, left = it.lane / it.n * 100, w = 100 / it.n;
         const sel = !opt.print && it.id === S.sel && (!it.sid || it.sid === selStep) ? 'sel' : '';
         const hit = !opt.print && S.search && S.hits.includes(it.id) ? 'hit' : '';
-        const label = it.kind === 'dl' ? '⚑ ' + it.title : it.title;
+        const label = it.kind === 'dl' ? '⚑ ' + it.title : it.stype === 'milestone' ? '◆ ' + it.title : it.stype === 'deliverable' ? '▣ ' + it.title : it.title;
         const tip = it.kind === 'step' ? `${it.title} — step of “${it.parent}” · ${OTT.fmtDate(it.s)}` : `${it.title} · ${it.kind === 'range' ? OTT.fmtRange(it.s, it.e) : 'deadline ' + OTT.fmtDate(it.s)}`;
         const short = it.b - it.a < 2 ? 'short' : '';
-        ev += `<div class="cev k-${it.kind} ${short} ${it.done ? 'done' : ''} ${it.over ? 'over' : ''} ${it.now ? 'now' : ''} ${it.ct ? 'ct' : ''} ${it.cb ? 'cb' : ''} ${sel} ${hit}" data-id="${it.id}"${it.sid ? ` data-sid="${it.sid}"` : ''} style="top:calc(${top.toFixed(3)}% + 1px);height:calc(${ht.toFixed(3)}% - 2px);left:calc(${left.toFixed(3)}% + 1px);width:calc(${w.toFixed(3)}% - 2px);--c:${it.color};--fg:${fgOn(it.color)}" title="${E(tip)}"><span>${E(label)}</span></div>`;
+        ev += `<div class="cev k-${it.kind} ${it.stype ? 't-' + it.stype : ''} ${short} ${it.done ? 'done' : ''} ${it.over ? 'over' : ''} ${it.now ? 'now' : ''} ${it.ct ? 'ct' : ''} ${it.cb ? 'cb' : ''} ${sel} ${hit}" data-id="${it.id}"${it.sid ? ` data-sid="${it.sid}"` : ''} style="top:calc(${top.toFixed(3)}% + 1px);height:calc(${ht.toFixed(3)}% - 2px);left:calc(${left.toFixed(3)}% + 1px);width:calc(${w.toFixed(3)}% - 2px);--c:${it.color};--fg:${fgOn(it.color)}" title="${E(tip)}"><span>${E(label)}</span></div>`;
       }
-      h += `<div class="cmon"><div class="cmh">${MON[mo.m - 1]} <small>${mo.y}</small></div><div class="cbody"><div class="cdays">${rows}</div>${sem ? `<div class="csems">${sem}</div>` : ''}<div class="cevs">${ev}</div></div></div>`;
+      h += `<div class="cmon"><div class="cmh">${MON[mo.m - 1]} <small>${mo.y}</small></div><div class="cbody" style="--pn:${np}"><div class="cdays">${rows}</div>${sem ? `<div class="csems">${sem}</div>` : ''}${pj}<div class="cevs">${ev}</div></div></div>`;
     }
-    return { html: `<div class="cgrid" style="--n:${ms.length}">${h}</div>`, ms, items, sems };
+    return { html: `<div class="cgrid" style="--n:${ms.length}">${h}</div>`, ms, items, sems, projs };
   }
   function rangeLabel(ms) { const a = ms[0], b = ms[ms.length - 1]; return ms.length === 1 ? MON[a.m - 1] + ' ' + a.y : MON3[a.m - 1] + ' ' + a.y + ' – ' + MON3[b.m - 1] + ' ' + b.y; }
 
@@ -370,8 +392,10 @@
     .chn { position: absolute; left: 5.4em; right: 1.6mm; font-size: .72em; color: #7a828c; white-space: nowrap; overflow: hidden; }
     .cwk { position: absolute; right: .6mm; top: 0; font-size: .62em; color: #8a929c; }
     .csems { position: absolute; top: 0; bottom: 0; right: 0; width: .9mm; }
+    .cproj { position: absolute; width: .9mm; right: calc(1.6mm + var(--i, 0) * 1.1mm); background: var(--c); opacity: .8; }
+    .cev.k-step.t-milestone, .cev.k-step.t-deliverable { border-style: solid; font-weight: 600; color: #1c2127; }
     .csem { position: absolute; left: 0; right: 0; background: #9dbdff; } .csem.k-exam { background: #b897f5; }
-    .cevs { position: absolute; top: 0; bottom: 0; left: 3.1em; right: 1.2mm; }
+    .cevs { position: absolute; top: 0; bottom: 0; left: 3.1em; right: calc(1.2mm + var(--pn, 0) * 1.1mm); }
     .cev { position: absolute; border-radius: .8mm; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 .5mm; line-height: 1.05; }
     .cev span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow-wrap: break-word; hyphens: auto; }
     .cev.k-range { background: var(--c); color: var(--fg); font-weight: 700; }
