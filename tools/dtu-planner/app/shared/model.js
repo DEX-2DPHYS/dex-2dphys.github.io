@@ -382,7 +382,8 @@
   /**
    * Compute derived values for every node in one pass.
    * Returns Map id -> {progress, crit, critOwn, urg, urgOwn, urgBase, deadline, deadlineOwn,
-   *   days, overdue, late (own date or project end after the inherited one), inhDeadline, budget:{cur:{alloc,spent}}, leaf, depth, cat, done}
+   *   days, overdue, late (own date or project end after the inherited one), inhDeadline, inProject (id), isProject, pStart, pEnd,
+   *   slipped (a span in a project that ended unfinished), budget:{cur:{alloc,spent}}, leaf, depth, cat, done}
    */
   function derive(ed, settings, today) {
     const out = new Map();
@@ -399,16 +400,18 @@
       d.deadlineOwn = !!n.deadline; d.deadline = n.deadline || inh.deadline;
       d.lead = n.lead != null ? n.lead : inh.lead;
       const pEnd = projectEnd(n), ownDate = n.deadline || pEnd;   // a project's end counts as its date
+      d.inProject = inh.project || null;                            // id of the nearest project above this node
+      if (isProject(n)) { d.isProject = true; d.pEnd = pEnd; d.pStart = isDate(n.project.start) ? n.project.start : null; }
       d.inhDeadline = inh.deadline || null;                         // the date this node inherits (for hints)
       d.late = !!(ownDate && inh.deadline && ownDate > inh.deadline);
       out.set(id, d);
       // a project's own dates live in n.project (start/end), never in deadline: children inherit the project END,
       // or an earlier date from above / the node itself (inheriting a period's start would make every task of a
       // running project overdue)
-      const next = { crit: d.crit, urg: d.urgBase, deadline: earlier(pEnd, d.deadline), lead: d.lead };
+      const next = { crit: d.crit, urg: d.urgBase, deadline: earlier(pEnd, d.deadline), lead: d.lead, project: d.isProject ? id : d.inProject };
       for (const c of n.children) down(c, next, depth + 1, d.cat);
     }
-    down('root', { crit: null, urg: null, deadline: null, lead: defLead }, 0, null);
+    down('root', { crit: null, urg: null, deadline: null, lead: defLead, project: null }, 0, null);
 
     function up(id) {
       const n = N[id];
@@ -441,20 +444,31 @@
         d.budget = budget;
         d.budgetOwn = false;
       }
-      d.done = d.progress != null && d.progress >= 0.9999;
+      d.done = (d.progress != null && d.progress >= 0.9999) || (!!d.isProject && n.project.status === 'done');
       // deadline ramp
       d.days = d.deadline ? daysUntil(d.deadline, tday) : null;
       let ramp = 0;
-      if (d.end) {   // a period: ramps towards its start, 'now' while it runs, never overdue
-        d.endDays = daysUntil(d.end, tday);
-        d.now = d.days <= 0 && d.endDays >= 0;
-        d.ended = d.endDays < 0;
+      // Inside a project, a span (start–end) is work, not an event: it ramps towards its END while it runs and is
+      // overdue ("slipped") when it ended unfinished. The project itself behaves the same with its own dates.
+      // Everywhere else a period keeps its old rules: ramps towards its START, 'now' while it runs, never overdue.
+      const span = d.isProject && d.pEnd ? { start: d.pStart, end: d.pEnd } : d.end && d.inProject ? { start: n.deadline, end: d.end } : null;
+      if (span) {
+        const sD = span.start ? daysUntil(span.start, tday) : 0, eD = daysUntil(span.end, tday), lead = d.lead != null ? d.lead : defLead;
+        d.endDays = eD; d.now = sD <= 0 && eD >= 0; d.ended = eD < 0; d.slipped = d.ended && !d.done;
+        if (!d.done) ramp = d.slipped ? 3 : d.now ? (eD <= FINAL_DAYS ? 3 : eD <= lead ? 2 : 0) : (sD <= FINAL_DAYS ? 3 : sD <= lead ? 2 : 0);
+        d.overdue = d.slipped;
+      } else {
+        if (d.end) {
+          d.endDays = daysUntil(d.end, tday);
+          d.now = d.days <= 0 && d.endDays >= 0;
+          d.ended = d.endDays < 0;
+        }
+        if (d.days != null && !d.done && !d.ended) {
+          if (d.now) ramp = 2;
+          else if (d.days <= FINAL_DAYS) ramp = 3; else if (d.days <= (d.lead != null ? d.lead : defLead)) ramp = 2;
+        }
+        d.overdue = d.days != null && d.days < 0 && !d.done && !d.end;
       }
-      if (d.days != null && !d.done && !d.ended) {
-        if (d.now) ramp = 2;
-        else if (d.days <= FINAL_DAYS) ramp = 3; else if (d.days <= (d.lead != null ? d.lead : defLead)) ramp = 2;
-      }
-      d.overdue = d.days != null && d.days < 0 && !d.done && !d.end;
       // timeline steps (dated milestones towards the deadline)
       if (n.timeline && n.timeline.length && n.kind !== 'info') {
         const tl = { n: n.timeline.length, done: 0, late: 0, next: null };
@@ -505,12 +519,17 @@
     const items = [];
     for (const [id, d] of der) {
       const n = ed.nodes[id];
+      if (d.isProject) {   // the project's own end: when it nears or has slipped
+        if (d.pEnd && !d.done && (d.slipped || (d.ramped && d.urg >= 2))) items.push({ id, title: (n.title || '(untitled)') + ' — project end', path: pathTitles(ed, id), days: d.endDays, deadline: d.pEnd, urg: d.urg, crit: d.crit, overdue: !!d.slipped, cat: d.cat, project: true });
+        continue;
+      }
       if (n.kind) continue;
       if (d.done) continue;
       if (!d.deadlineOwn) continue; // only report the node that carries the deadline
       if (d.days == null) continue;
-      if (d.end) {   // period: while it runs, or as its start approaches; never after it ended
-        if (!d.ended && (d.now || d.urg >= 2)) items.push({ id, title: n.title, path: pathTitles(ed, id), days: Math.max(0, d.days), deadline: d.deadline, end: d.end, range: true, now: d.now, urg: d.urg, crit: d.crit, overdue: false, cat: d.cat });
+      if (d.slipped) { items.push({ id, title: n.title, path: pathTitles(ed, id), days: d.endDays, deadline: d.end, urg: 3, crit: d.crit, overdue: true, cat: d.cat }); continue; }   // a work span in a project that ended unfinished
+      if (d.end) {   // period: while it runs, or as its start approaches; never after it ended (inside a project: as its end nears)
+        if (!d.ended && ((d.inProject ? false : d.now) || d.urg >= 2)) items.push({ id, title: n.title, path: pathTitles(ed, id), days: Math.max(0, d.days), deadline: d.deadline, end: d.end, range: true, now: d.now, urg: d.urg, crit: d.crit, overdue: false, cat: d.cat });
         continue;
       }
       if (d.overdue || d.urg >= 2) items.push({ id, title: n.title, path: pathTitles(ed, id), days: d.days, deadline: d.deadline, urg: d.urg, crit: d.crit, overdue: d.overdue, cat: d.cat });
@@ -518,7 +537,7 @@
     // timeline steps: missed ones, and those due within a week
     for (const [id, d] of der) {
       const n = ed.nodes[id];
-      if (!n.timeline || !n.timeline.length || d.done || n.kind === 'info') continue;
+      if (!n.timeline || !n.timeline.length || (d.done && !d.isProject) || n.kind === 'info') continue;   // a finished project still shows its open milestones
       for (const s of n.timeline) {
         if (s.done) continue;
         const days = daysUntil(s.date, today);

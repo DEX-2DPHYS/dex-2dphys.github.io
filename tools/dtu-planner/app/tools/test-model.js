@@ -143,4 +143,82 @@ test('a full-copy new edition carries the project block and step types', () => {
   assert.strictEqual(next.nodes.p.timeline[0].type, 'deliverable');
 });
 
+// ---------- work spans inside a project (step 1) ----------
+function spanFixture(projectBlock, spans) {   // spans: [{id, deadline, end, stage}] as tasks of the project
+  const s = M.defaultSettings(), ed = M.newEdition('t', 't', s);
+  const add = (f) => { const x = M.newNode(f); ed.nodes[x.id] = x; ed.nodes[x.parent].children.push(x.id); return x; };
+  if (projectBlock) add({ id: 'p', parent: 'cat-topic1', kind: 'group', title: 'Project', project: projectBlock });
+  for (const sp of spans) add(Object.assign({ parent: projectBlock ? 'p' : 'cat-topic1', title: sp.id }, sp));
+  M.validate(ed);
+  return { s, ed, der: M.derive(ed, s, TODAY) };
+}
+
+test('REGRESSION: a period outside a project keeps the old rules (urgency 2 while running, never overdue)', () => {
+  const { der } = spanFixture(null, [{ id: 'run', deadline: '2026-11-01', end: '2027-03-31' }, { id: 'old', deadline: '2026-09-01', end: '2026-10-31' }]);
+  assert.strictEqual(der.get('run').urg, 2); assert.strictEqual(der.get('run').now, true);
+  assert.strictEqual(der.get('old').overdue, false); assert.ok(!der.get('old').urg);
+  assert.ok(!('slipped' in der.get('run')));
+});
+
+test('a running span in a project is calm until its END nears', () => {
+  const P = { start: '2026-01-01', end: '2027-12-31' };
+  const { der } = spanFixture(P, [{ id: 'far', deadline: '2026-11-01', end: '2027-03-31' }, { id: 'near', deadline: '2026-11-01', end: '2026-12-15' }, { id: 'final', deadline: '2026-11-01', end: '2026-12-07' }]);
+  assert.ok(!der.get('far').urg);              // 4 months left
+  assert.strictEqual(der.get('near').urg, 2);  // 10 days left, inside the 14-day lead
+  assert.strictEqual(der.get('final').urg, 3); // 2 days left
+  assert.strictEqual(der.get('far').now, true);
+});
+
+test('a span that ended unfinished is overdue (slipped); finished, it is not', () => {
+  const P = { start: '2026-01-01', end: '2027-12-31' };
+  const { der, ed, s } = spanFixture(P, [{ id: 'late', deadline: '2026-09-01', end: '2026-10-31' }, { id: 'ok', deadline: '2026-09-01', end: '2026-10-31', stage: 3 }]);
+  assert.strictEqual(der.get('late').overdue, true); assert.strictEqual(der.get('late').slipped, true); assert.strictEqual(der.get('late').urg, 3);
+  assert.strictEqual(der.get('ok').overdue, false); assert.ok(!der.get('ok').slipped);
+  const due = M.dueItems(ed, s, TODAY);
+  assert.ok(due.some(i => i.id === 'late' && i.overdue && i.days < 0));
+  assert.ok(!due.some(i => i.id === 'ok'));
+});
+
+test('a span in a project is not listed as "happening now" every day, only as its end nears', () => {
+  const P = { start: '2026-01-01', end: '2027-12-31' };
+  const { ed, s } = spanFixture(P, [{ id: 'far', deadline: '2026-11-01', end: '2027-03-31' }]);
+  assert.ok(!M.dueItems(ed, s, TODAY).some(i => i.id === 'far'));
+  const { ed: e2, s: s2 } = spanFixture(null, [{ id: 'far', deadline: '2026-11-01', end: '2027-03-31' }]);
+  assert.ok(M.dueItems(e2, s2, TODAY).some(i => i.id === 'far' && i.now), 'outside a project it still is (old behaviour)');
+});
+
+test('a span not yet started ramps towards its START', () => {
+  const P = { start: '2026-01-01', end: '2027-12-31' };
+  const { der } = spanFixture(P, [{ id: 'soon', deadline: '2026-12-10', end: '2027-02-01' }, { id: 'later', deadline: '2027-06-01', end: '2027-08-01' }]);
+  assert.strictEqual(der.get('soon').urg, 2); assert.strictEqual(der.get('soon').now, false);
+  assert.ok(!der.get('later').urg);
+});
+
+test('the project node itself: ramps to its end, slips when over, reports its end in dueItems', () => {
+  const near = spanFixture({ start: '2026-01-01', end: '2026-12-15' }, []);
+  assert.strictEqual(near.der.get('p').urg, 2);
+  const item = M.dueItems(near.ed, near.s, TODAY).find(i => i.id === 'p');
+  assert.ok(item && item.project && item.days === 10 && /project end/.test(item.title));
+  const over = spanFixture({ start: '2026-01-01', end: '2026-11-30' }, [{ id: 'k' }]);
+  assert.strictEqual(over.der.get('p').slipped, true); assert.strictEqual(over.der.get('p').overdue, true);
+  assert.ok(M.dueItems(over.ed, over.s, TODAY).some(i => i.id === 'p' && i.overdue));
+  const calm = spanFixture({ start: '2026-01-01', end: '2028-12-31' }, []);
+  assert.ok(!M.dueItems(calm.ed, calm.s, TODAY).some(i => i.id === 'p'));
+});
+
+test('a project with status "done" is done and silent; its open milestones are still reported', () => {
+  const { ed, s, der } = spanFixture({ start: '2026-01-01', end: '2026-11-30', status: 'done' }, []);
+  assert.strictEqual(der.get('p').done, true); assert.ok(!der.get('p').slipped);
+  ed.nodes.p.timeline = [{ id: 'm', title: 'Final report', date: '2026-12-08', done: false, type: 'deliverable' }];
+  M.validate(ed);
+  const due = M.dueItems(ed, s, TODAY);
+  assert.ok(due.some(i => i.step === 'm'), 'open milestone of a finished project is still reported');
+  assert.ok(!due.some(i => i.id === 'p' && !i.step));
+});
+
+test('a project start in the future: nothing urgent far ahead, urgent as the start nears', () => {
+  assert.ok(!spanFixture({ start: '2027-06-01', end: '2028-05-31' }, []).der.get('p').urg);
+  assert.strictEqual(spanFixture({ start: '2026-12-10', end: '2028-05-31' }, []).der.get('p').urg, 2);
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));
