@@ -67,6 +67,36 @@ Node: `id` (stable across editions), `parent`, `children[]`, `title`, `notes`,
 - People dialog: by name, or grouped by project.
 - New edition: from scratch / selected branches / full copy (option: drop finished leaves).
 
+## Added 2026-12-05 — projects
+A **project** is an ordinary subcategory (`kind: 'group'`) that carries a `project` block; an older build simply shows a
+subcategory. Everything under it belongs to the project. Made with right-click / inspector › **Make project** (a task or
+a subcategory outside People, in a chain of subcategories below a category — never inside a task); **Not a project**
+removes the block and keeps the subcategory (undoable).
+```
+project: { start, end, status: planned|active|on hold|done, funder, grantNo, home (https), logo (data URI ≤ 128 px / 40 kB) }
+timeline step: { …, type: 'milestone' | 'deliverable', ref: 'D1.2' }      (kind of step is chosen in the inspector, projects only)
+```
+- **Dates live in the block, never in `deadline`/`end`.** A period hands its START to its subtasks, which would make
+  every task of a running project overdue. Making a project moves the node's own date/period into the block.
+  `derive()`: tasks below inherit the project END, or an earlier date set above it or on the project itself;
+  the project is flagged late when its end passes the date it inherits (sub-projects cannot outlast their parent).
+- **Spans inside a project are work, not events** (`d.inProject`): urgency ramps towards the span's END, an unfinished
+  span past its end is **overdue** (`d.slipped`, also listed in reminders), and a running span is no longer listed as
+  "happening now" every day. The project itself does the same with its own dates. Outside projects periods keep their
+  old rules (`tools/test-model.js` pins that, and a random-tree comparison with the previous model gave no difference).
+- `status: done` makes a project done. A finished project still shows its open milestones (calendar, .ics, reminders).
+- **Health** (`M.projectHealth`): time gone against work done, `ok` / `watch` (10 points behind, or a missed milestone) /
+  `late` (25 points behind, or slipped); shown in the inspector. `M.projectLabel`: "12 d left", "3 d late", "starts in 2 mo".
+- **Where it shows:** map card (accent frame, logo, label, urgency colour); calendar: a thin strip per project beside the
+  DTU strip, milestones ◆ and deliverables ▣ always drawn (reference in front, e.g. "D1.1"); `.ics`: the project span and
+  the milestones/deliverables (plain steps only with the Steps option); reminders: project end when it nears or slipped.
+- **Editions:** projects copy with the edition (decision 2026-12-05). The new-edition review lists projects that are
+  over: finished ones unticked (left behind), unfinished ones ticked. "Make main category" names the project data it loses.
+- Not yet: Gantt view, project switcher / calendar filter, one-page PDF, partners and roles, dependencies, templates
+  carrying the project block (structure templates still store titles only), phone view (the phone's own copy of
+  `model.js` needs a DEX publish to learn the new rules).
+- Tests: `node tools/test-model.js`, `node tools/test-ics.js`, `node tools/test-projects-ui.js` (needs Playwright).
+
 ## Added 2026-11-26 — calendar file and phone app
 - **Calendar file** (`main/ics.js`): `<data>/calendar/DTU Planner.ics` is rewritten a few seconds after a change
   (only when its content changed) from the edition open on this PC: own deadlines (all-day, "(deadline)"),

@@ -221,4 +221,30 @@ test('a project start in the future: nothing urgent far ahead, urgent as the sta
   assert.strictEqual(spanFixture({ start: '2026-12-10', end: '2028-05-31' }, []).der.get('p').urg, 2);
 });
 
+test('projectLabel', () => {
+  const f = (block, today) => { const x = spanFixture(block, []); return M.projectLabel(M.derive(x.ed, x.s, today).get('p'), today); };
+  assert.strictEqual(f({ start: '2026-01-01', end: '2026-12-17' }, TODAY), '12 d left');
+  assert.strictEqual(f({ start: '2026-01-01', end: '2026-12-05' }, TODAY), 'ends today');
+  assert.strictEqual(f({ start: '2026-01-01', end: '2026-12-02' }, TODAY), '3 d late');
+  assert.strictEqual(f({ start: '2027-02-05', end: '2028-01-01' }, TODAY), 'starts in 2 mo');
+  assert.strictEqual(f({ start: '2026-01-01', end: '2027-12-05' }, TODAY), '12 mo left');
+  assert.strictEqual(f({ start: '2026-01-01' }, TODAY), '');
+  assert.strictEqual(f({ start: '2026-01-01', end: '2026-12-17', status: 'done' }, TODAY), '');
+});
+
+test('projectHealth: time elapsed against progress', () => {
+  const h = (block, stages) => { const x = spanFixture(block, stages.map((st, i) => ({ id: 'k' + i, stage: st }))); return M.projectHealth(M.derive(x.ed, x.s, TODAY).get('p'), TODAY); };
+  // 2026-12-05 is 50 % through 2026-10-01 .. 2027-02-01 (the project is 123 days long, 65 days in = 53 %)
+  const P = { start: '2026-10-01', end: '2027-02-01' };
+  assert.strictEqual(h(P, [3, 3]), null);                      // 100 % done = finished, nothing to watch
+  assert.strictEqual(h(P, [2, 1]).state, 'ok');               // 50 % done, 53 % elapsed
+  assert.strictEqual(h(P, [1, 1]).state, 'watch');            // 33 % done: 20 points behind
+  assert.strictEqual(h(P, [0, 0]).state, 'late');             // 0 % done: 53 points behind
+  assert.ok(Math.abs(h(P, [0]).elapsed - 65 / 123) < 1e-9);
+  assert.strictEqual(h({ start: '2027-06-01', end: '2028-06-01' }, [0]).state, 'ok');   // not started
+  assert.strictEqual(h({ end: '2027-02-01' }, [0]), null);    // no start: nothing to compare
+  assert.strictEqual(h({ start: '2026-01-01', end: '2026-11-30' }, [0]).state, 'late');   // slipped
+  assert.strictEqual(h({ start: '2026-10-01', end: '2027-02-01', status: 'done' }, [0]), null);
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));

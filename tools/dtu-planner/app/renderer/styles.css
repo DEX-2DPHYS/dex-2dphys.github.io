@@ -405,8 +405,8 @@ a.aname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .csems { position: absolute; top: 0; bottom: 0; right: 0; width: 4px; pointer-events: none; }
 .csem { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--accent) 45%, transparent); }
 .csem.k-exam { background: color-mix(in srgb, var(--rel) 60%, transparent); }
-.cevs { position: absolute; top: 0; bottom: 0; left: 38px; right: calc(6px + var(--pn, 0) * 5px); pointer-events: none; }
-.cproj { position: absolute; width: 4px; right: calc(7px + var(--i, 0) * 5px); border-radius: 2px; background: var(--c); opacity: .75; pointer-events: auto; }
+.cevs { position: absolute; top: 0; bottom: 0; left: 38px; right: calc(6px + var(--pn, 0) * 6px); pointer-events: none; }
+.cproj { position: absolute; width: 5px; right: calc(7px + var(--i, 0) * 6px); border-radius: 2px; background: var(--c); opacity: 1; box-shadow: 0 0 0 1px var(--panel); pointer-events: auto; }
 .cproj.slipped { background: repeating-linear-gradient(45deg, var(--u3) 0 3px, var(--c) 3px 6px); }
 .cev { position: absolute; pointer-events: auto; border-radius: 5px; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 3px; font-size: 11px; line-height: 1.12; cursor: pointer; z-index: 2; }
 .cev span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow-wrap: break-word; hyphens: auto; }
@@ -934,3 +934,12 @@ a.aname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .phrev .phres button { border: 0 !important; background: none; padding: 4px 6px !important; width: 100%; }
 .phrev .phres button:hover { background: var(--chip) !important; }
 .phto.undo { color: var(--u2fg); }
+
+/* ---------- projects ---------- */
+.node.proj .card { stroke: var(--accent); stroke-width: 1.8px; }
+.projsec .plogo { height: 26px; max-width: 80px; object-fit: contain; margin-right: 8px; border-radius: 3px; background: #fff; }
+.projsec .mini.txt { width: auto; padding: 2px 8px; font-size: 11.5px; margin-right: 4px; }
+.phealth { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--good); }
+.phealth.watch { background: var(--u2); } .phealth.late { background: var(--u3); }
+.tli .stype { font-size: 11px; margin-left: 4px; max-width: 106px; }
+.tli .sref { width: 52px; font-size: 11px; margin-left: 3px; }

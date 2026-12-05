@@ -27,6 +27,17 @@ Groundwork for project nodes (no visible change yet):
 - Known, left alone: an ordinary task with a period (start–end) still hands its start date to its subtasks. And
   "Copy steps from…" rebuilds steps from title/date/to-dos only, so it drops `type`/`ref`.
 
+## Planned for 0.6.0 (on the same branch, after 0.5.0 is installed everywhere)
+
+**Project nodes** — see DESIGN.md "Added 2026-12-05 — projects". Install 0.5.0 on every PC first: older builds strip the
+new step fields (`type`, `ref`) when they load and save a file.
+- Right-click / inspector › **Make project**: dates, status, funder, grant no., web page, logo; health line; tasks inside inherit the project end.
+- Timeline steps in a project can be a **milestone ◆** or **deliverable ▣** with a reference (D1.2).
+- Calendar: project strips and milestones; Outlook file: project span and milestones; reminders: project end, slipped work spans.
+- Work spans (start–end) inside a project ramp towards their end and turn overdue when they end unfinished.
+- New edition: finished projects are offered for leaving behind.
+- Publish the phone page too (`tools\publish-dex.ps1 <dex> -PhoneOnly`), so its copy of `model.js` knows the rules.
+
 ## Phone app status
 
 - Live and working on Peter's iPhone since 2026-11-26 (Dropbox app "DTU Planner", key in `phone/phone.js`).

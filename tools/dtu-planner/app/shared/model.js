@@ -492,6 +492,33 @@
     return out;
   }
 
+  /** Short text for a project's dates, from its derive() entry: "ends in 12 d", "3 d late", "starts in 2 mo". '' when it has none or is done. */
+  function projectLabel(d, today) {
+    if (!d || !d.isProject || !d.pEnd || d.done) return '';
+    const t = today || todayStr(), e = daysUntil(d.pEnd, t), s = d.pStart ? daysUntil(d.pStart, t) : 0;
+    const span = (k) => (k > 60 ? Math.round(k / 30) + ' mo' : k + ' d');
+    if (e < 0) return span(-e) + ' late';
+    if (s > 0) return 'starts in ' + span(s);
+    return e === 0 ? 'ends today' : span(e) + ' left';
+  }
+  /**
+   * Schedule health of a project: how much of its time has passed against how much of its work is done.
+   * Returns null without both dates (or when done) else { elapsed 0..1, progress 0..1|null, state: 'ok' | 'watch' | 'late' }.
+   * 'late' = slipped, or progress more than 25 points behind the clock; 'watch' = more than 10 behind or a missed milestone.
+   */
+  function projectHealth(d, today) {
+    if (!d || !d.isProject || !d.pEnd || !d.pStart || d.done) return null;
+    const t = today || todayStr(), total = daysUntil(d.pEnd, d.pStart);
+    if (!(total > 0)) return null;
+    const elapsed = Math.max(0, Math.min(1, -daysUntil(d.pStart, t) / total));
+    const progress = d.progress == null ? null : d.progress;
+    let state = 'ok';
+    if (d.slipped) state = 'late';
+    else if (progress != null && elapsed > 0) { const gap = elapsed - progress; state = gap > 0.25 ? 'late' : gap > 0.1 ? 'watch' : 'ok'; }
+    if (state === 'ok' && d.tl && d.tl.late) state = 'watch';
+    return { elapsed, progress, state };
+  }
+
   /** Path of titles from category down to node. */
   function pathTitles(ed, id) {
     const t = [];
@@ -642,6 +669,6 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  const api = { FORMAT, STAGES, STAGE_MAX, DEFAULT_LEAD, FINAL_DAYS, DEFAULT_CATEGORIES, PEOPLE_CAT, setStartCategories, setAppName, getAppName, addGroups, childKind, inPeople, isTask, isProject, isDate, projectEnd, STEP_TYPES, makeEdition, extractStructure, countStructure, applyStructure, uid, nowIso, defaultSettings, newNode, newEdition, syncCategories, validate, todayStr, daysUntil, addDays, sortSteps, parseStep, parseTodo, parseSteps, stepTitle, easter, dkDays, dkDay, isoWeek, DTU_PERIODS, derive, pathTitles, isAncestor, subtreeIds, dueItems, escapeHtml };
+  const api = { FORMAT, STAGES, STAGE_MAX, DEFAULT_LEAD, FINAL_DAYS, DEFAULT_CATEGORIES, PEOPLE_CAT, setStartCategories, setAppName, getAppName, addGroups, childKind, inPeople, isTask, isProject, isDate, projectEnd, projectLabel, projectHealth, STEP_TYPES, makeEdition, extractStructure, countStructure, applyStructure, uid, nowIso, defaultSettings, newNode, newEdition, syncCategories, validate, todayStr, daysUntil, addDays, sortSteps, parseStep, parseTodo, parseSteps, stepTitle, easter, dkDays, dkDay, isoWeek, DTU_PERIODS, derive, pathTitles, isAncestor, subtreeIds, dueItems, escapeHtml };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OTTModel = api;
 })(typeof self !== 'undefined' ? self : this);

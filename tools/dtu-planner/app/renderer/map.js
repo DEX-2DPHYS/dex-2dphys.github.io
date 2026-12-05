@@ -39,10 +39,11 @@
     let kind = n.kind || 'task';
     if (isFocusRoot && kind !== 'root' && kind !== 'category') kind = 'froot';
     const G = { kind };
+    G.proj = M.isProject(n);   // a project: a subcategory with its own dates, status and optional logo
     if (kind === 'root') Object.assign(G, { fs: 18, fw: 650, h: 50, padL: 50, padR: 22 });
     else if (kind === 'category') Object.assign(G, { fs: 14.5, fw: 600, h: 38, padL: 40, padR: 18 });
     else if (kind === 'froot') Object.assign(G, { fs: 16, fw: 650, h: 44, padL: 44, padR: 18 });
-    else if (kind === 'group') Object.assign(G, { fs: 13, fw: 600, h: 30, padL: d.progress != null ? 32 : 14, padR: 14 });
+    else if (kind === 'group') Object.assign(G, { fs: 13, fw: G.proj ? 700 : 600, h: 30, padL: (d.progress != null ? 32 : 14) + (G.proj && n.project.logo ? 24 : 0), padR: 14 });
     else if (kind === 'person') Object.assign(G, { fs: 13, fw: 500, h: 30, padL: 36, padR: 12 });
     else if (kind === 'info') Object.assign(G, { fs: 13, fw: 450, h: 30, padL: 31, padR: 11 });
     else Object.assign(G, { fs: 13, fw: d.crit >= 3 ? 650 : d.crit === 2 ? 560 : 430, h: 30, padL: 31, padR: 11 });
@@ -58,7 +59,10 @@
       if (OTT.hasRel(id)) b.push({ t: 'rel', w: 13 });
     }
     if (kind === 'task' || kind === 'person' || kind === 'froot' || kind === 'group') {
-      if (n.deadline) {
+      if (G.proj) {
+        const t = M.projectLabel(d);
+        if (t) b.push({ t: 'due', text: t, w: tw(t, 10.5, 600) + 12, cls: d.slipped ? 'o' : d.urg >= 3 ? 'u3' : d.urg >= 2 ? 'u2' : '' });
+      } else if (n.deadline) {
         const t = OTT.dueLabel(d);
         b.push({ t: 'due', text: t, w: tw(t, 10.5, 600) + 12, cls: d.done ? '' : d.overdue ? 'o' : d.urg >= 3 ? 'u3' : d.urg >= 2 ? 'u2' : '' });
       }
@@ -322,6 +326,7 @@
       s += `<text class="t" x="${g.padL}" y="${cy + 0.5}">${E(g.title)}</text>`;
     } else if (g.kind === 'group') {
       if (d.progress != null) s += ringSvg(16, cy, 7.5, d.progress, null, color, 2.4);
+      if (g.proj && n.project.logo) s += `<image href="${E(n.project.logo)}" x="${d.progress != null ? 30 : 8}" y="${cy - 9}" width="18" height="18" preserveAspectRatio="xMidYMid meet"/>`;
       s += `<text class="t" x="${g.padL}" y="${cy + 0.5}">${E(g.title)}</text>`;
     } else if (g.kind === 'info') {
       s += `<g class="infoic" data-notebadge="1"><circle cx="16" cy="${cy}" r="8.5"/><text x="16" y="${cy + 0.5}">i</text></g>`;
@@ -353,7 +358,8 @@
   function classesFor(id, p) {
     const n = S.ed.nodes[id], d = OTT.d(id);
     const c = ['node', 'k-' + p.g.kind];
-    if (p.g.kind === 'task' || p.g.kind === 'person' || p.g.kind === 'froot' || (p.g.kind === 'group' && n.deadline)) {
+    if (p.g.proj) c.push('proj');
+    if (p.g.kind === 'task' || p.g.kind === 'person' || p.g.kind === 'froot' || (p.g.kind === 'group' && (n.deadline || p.g.proj))) {
       if (d.crit && p.g.kind !== 'group') c.push('c' + d.crit);
       if (!d.done && d.urg >= 1) c.push('u' + d.urg);   // u1 is only drawn in the frame/fill scheme
       if (d.overdue) c.push('over');
@@ -422,7 +428,7 @@
       let e = els.get(id);
       const cls = classesFor(id, p);
       const color = OTT.catColor(OTT.d(id).cat);
-      const sig = JSON.stringify([p.g.w, p.g.h, p.g.title, p.g.tlSig || '', p.g.badges.map(b => b.t + b.text + b.cls), OTT.d(id).progress, S.ed.nodes[id].stage, S.ed.nodes[id].collapsed, p.dir, p.g.kind, color, S.focus === id, p.ctx]);
+      const sig = JSON.stringify([p.g.w, p.g.h, p.g.title, p.g.tlSig || '', p.g.badges.map(b => b.t + b.text + b.cls), p.g.proj ? (S.ed.nodes[id].project.logo || '').length : 0, OTT.d(id).progress, S.ed.nodes[id].stage, S.ed.nodes[id].collapsed, p.dir, p.g.kind, color, S.focus === id, p.ctx]);
       if (!e) {
         const g = document.createElementNS(NS, 'g');
         g.dataset.id = id;

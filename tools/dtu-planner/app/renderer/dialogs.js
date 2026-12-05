@@ -158,23 +158,25 @@
     const out = [];
     for (const [id, d] of der) {
       const n = src.nodes[id];
-      if (!n || (n.kind && n.kind !== 'info') || !n.deadline) continue;
-      if (o.mode === 'branches' && !o.include.has(id)) continue;
-      if (o.dropDone && d.done) continue;
-      const passed = d.end ? d.ended : d.days < 0;
-      if (passed) out.push({ id, n, d });
+      const proj = !!(d.isProject && d.pEnd);   // a project is a subcategory: it always travels, so ask once it is over
+      if (!n || (n.kind && n.kind !== 'info' && !proj) || (!n.deadline && !proj)) continue;
+      if (o.mode === 'branches' && !(proj ? M.subtreeIds(src, id).some(x => o.include.has(x)) : o.include.has(id))) continue;
+      if (!proj && o.dropDone && d.done) continue;
+      const passed = proj ? (d.done || d.ended) : d.end ? d.ended : d.days < 0;
+      if (passed) out.push({ id, n, d, proj });
     }
-    out.sort((a, b) => a.n.deadline.localeCompare(b.n.deadline));
+    const when = (x) => x.n.deadline || x.d.pEnd;
+    out.sort((a, b) => when(a).localeCompare(when(b)));
     return out;
   }
   /** Ask, item by item, whether past items continue into the new edition. */
   function reviewPast(src, der, o, past) {
-    const keepDefault = (it) => !it.d.done && !it.d.end;   // unfinished deadlines usually still need doing; ended periods and finished items stay behind
-    const status = (it) => it.d.done ? 'done' : it.d.end ? 'ended ' + OTT.fmtDate(it.d.end) : (-it.d.days) + ' day' + (it.d.days === -1 ? '' : 's') + ' overdue';
+    const keepDefault = (it) => it.proj ? !it.d.done : !it.d.done && !it.d.end;   // a project that is over and finished stays behind, one that slipped continues; unfinished deadlines usually still need doing; ended periods and finished items stay behind
+    const status = (it) => it.proj ? (it.d.done ? 'project done' : 'project ended ' + OTT.fmtDate(it.d.pEnd) + ', not done') : it.d.done ? 'done' : it.d.end ? 'ended ' + OTT.fmtDate(it.d.end) : (-it.d.days) + ' day' + (it.d.days === -1 ? '' : 's') + ' overdue';
     const rows = past.map((it, i) => {
       const sub = M.subtreeIds(src, it.id).length - 1;
       const path = M.pathTitles(src, it.id).slice(0, -1).join(' › ');
-      return `<label class="pastrow"><input type="checkbox" data-pi="${i}" ${keepDefault(it) ? 'checked' : ''}><span class="cdot" style="background:${OTT.catColor(der.get(it.id).cat)}"></span><span class="pt"><b>${E(OTT.title(it.n))}</b><small>${E(path)}${sub ? ' · with ' + sub + ' subitem' + (sub > 1 ? 's' : '') : ''}</small></span><span class="tag ${it.d.done ? '' : it.d.end ? '' : 'bad'}">${E(status(it))}</span><span class="pdate">${E(it.d.end ? OTT.fmtRange(it.n.deadline, it.d.end) : OTT.fmtDate(it.n.deadline))}</span></label>`;
+      return `<label class="pastrow"><input type="checkbox" data-pi="${i}" ${keepDefault(it) ? 'checked' : ''}><span class="cdot" style="background:${OTT.catColor(der.get(it.id).cat)}"></span><span class="pt"><b>${E(OTT.title(it.n))}</b><small>${E(path)}${sub ? ' · with ' + sub + ' subitem' + (sub > 1 ? 's' : '') : ''}</small></span><span class="tag ${it.d.done ? '' : it.d.end && !it.proj ? '' : 'bad'}">${E(status(it))}</span><span class="pdate">${E(it.proj ? OTT.fmtRange(it.d.pStart || it.d.pEnd, it.d.pEnd) : it.d.end ? OTT.fmtRange(it.n.deadline, it.d.end) : OTT.fmtDate(it.n.deadline))}</span></label>`;
     }).join('');
     const dlg = open(head('Past their date (' + past.length + ')', 'Tick what continues into “' + E(o.title) + '”. Unticked items stay in “' + E(src.title) + '” (nothing is deleted).') + `<div class="dbody"><div class="irow btns"><button id="pall">Carry all over</button><button id="pnone">Leave all behind</button></div><div class="pastlist">${rows}</div></div>
       <footer><span class="hint" id="pcount"></span><button data-close>Cancel</button><button class="primary" id="pgo">Create edition</button></footer>`, 'wide');

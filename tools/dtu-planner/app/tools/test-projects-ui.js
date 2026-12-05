@@ -1,0 +1,154 @@
+/* End-to-end check of project nodes in the real renderer: headless Chromium with a stand-in for the Electron bridge.
+   Needs Playwright (npm i playwright, or any install that `require('playwright')` finds).
+     node tools/test-projects-ui.js [screenshot-folder]
+   Drives the inspector, map, calendar and the new-edition review, and writes screenshots to the folder (default: temp). */
+'use strict';
+const { chromium } = require('playwright');
+const path = require('path');
+const appDir = path.resolve(__dirname, '..');
+const shots = process.argv[2] || path.join(require('os').tmpdir(), 'dtu-planner-ui-shots');
+require('fs').mkdirSync(shots, { recursive: true });
+const M = require(path.join(appDir, 'shared/model.js'));
+const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS' : 'FAIL', name, cond ? '' : (extra || '')]); };
+
+(async () => {
+  const settings = M.defaultSettings();
+  const ed = M.newEdition('2026-12', 'December', settings);
+  const add = (f) => { const x = M.newNode(f); ed.nodes[x.id] = x; ed.nodes[x.parent].children.push(x.id); };
+  add({ id: 'proj', parent: 'cat-topic1', title: 'NanoFrontier' });                       // a plain task that will become a project
+  add({ id: 'a', parent: 'proj', title: 'Grow graphene', stage: 2, deadline: '2026-11-01', end: '2027-02-15' });
+  add({ id: 'b', parent: 'proj', title: 'Write paper', stage: 0 });
+  add({ id: 'old', parent: 'cat-topic3', kind: 'group', title: 'Finished project', project: { start: '2025-01-01', end: '2026-06-30', status: 'done' } });
+  add({ id: 'oldt', parent: 'old', title: 'old task', stage: 3 });
+  add({ id: 'slip', parent: 'cat-topic3', kind: 'group', title: 'Slipped project', project: { start: '2025-01-01', end: '2026-09-30', status: 'active' } });
+  add({ id: 'slipt', parent: 'slip', title: 'unfinished', stage: 1 });
+  add({ id: 'sub', parent: 'cat-topic2', kind: 'group', title: 'A subcategory' });
+  add({ id: 'tk', parent: 'cat-topic2', title: 'Plain task' });
+  add({ id: 'deep', parent: 'tk', title: 'Task under a task' });
+  const boot = { settings, people: { people: {} }, editions: [{ id: '2026-12', title: 'December' }], lastEdition: '2026-12', ui: { view: 'map' }, appName: 'DTU Planner', test: true };
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+  const errors = []; const saved = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  await page.addInitScript(({ boot, ed }) => {
+    const impl = { boot: async () => boot, listEditions: async () => boot.editions, loadEdition: async () => ({ edition: JSON.parse(JSON.stringify(ed)) }),
+      checkEdition: async () => ({ changed: false }), on: () => {}, saveUi: async () => {}, saveEdition: async (e) => { window.__saved = e; return { ok: true }; }, createEdition: async (e) => { window.__created = e; return {}; }, listTemplates: async () => [] };
+    window.ott = new Proxy(impl, { get: (o, k) => (k in o ? o[k] : async () => ({})) });
+  }, { boot, ed });
+  await page.goto('file://' + path.join(appDir, 'renderer/index.html'));
+  await page.waitForSelector('#views button'); await page.waitForTimeout(500);
+  const sel = async (id) => { await page.evaluate((id) => { OTT.cmd.select(id); OTT.renderNow(); }, id); await page.waitForTimeout(150); };
+  const insp = () => page.$eval('#inspector', e => e.innerText);
+
+  // rules: where "Make project" is offered
+  const can = (id) => page.evaluate((id) => OTT.cmd.canMakeProject(id), id);
+  ok('offered on a task in a category', await can('proj'));
+  ok('offered on a subcategory', await can('sub'));
+  ok('NOT offered on a task inside a task', !(await can('deep')));
+  ok('NOT offered on a category', !(await can('cat-topic1')));
+  ok('NOT offered inside People', !(await can('cat-people')));
+
+  // make it a project through the inspector button
+  await sel('proj');
+  ok('inspector offers "Make project"', /Make project/.test(await insp()));
+  await page.click('#inspector [data-act="toproject"]'); await page.waitForTimeout(300);
+  const st = await page.evaluate(() => ({ kind: OTT.S.ed.nodes.proj.kind, p: OTT.S.ed.nodes.proj.project, dl: OTT.S.ed.nodes.proj.deadline }));
+  ok('becomes a subcategory with a project block', st.kind === 'group' && st.p && st.p.status === 'active', JSON.stringify(st));
+  ok('inspector shows the Project section', /Project/.test(await insp()) && !!(await page.$('#inspector .projsec')));
+  ok('no normal Date section on a project', !(await page.$('#inspector [data-f="deadline"]')));
+
+  // type the dates in the inspector
+  await page.fill('#inspector [data-f="pstart"]', '01/10/26'); await page.dispatchEvent('#inspector [data-f="pstart"]', 'change'); await page.waitForTimeout(150);
+  await page.fill('#inspector [data-f="pend"]', '30/09/29'); await page.dispatchEvent('#inspector [data-f="pend"]', 'change'); await page.waitForTimeout(250);
+  let pr = await page.evaluate(() => OTT.S.ed.nodes.proj.project);
+  ok('project dates saved from the inspector', pr.start === '2026-10-01' && pr.end === '2029-09-30', JSON.stringify(pr));
+  // end before start is refused
+  await page.fill('#inspector [data-f="pend"]', '01/01/26'); await page.dispatchEvent('#inspector [data-f="pend"]', 'change'); await page.waitForTimeout(200);
+  pr = await page.evaluate(() => OTT.S.ed.nodes.proj.project);
+  ok('an end before the start is refused', pr.end === '2029-09-30', JSON.stringify(pr));
+  // text fields
+  for (const [f, v] of [['pfunder', 'Novo Nordisk Fonden'], ['pgrantNo', 'NNF26-123'], ['phome', 'nanofrontier.dk']]) {
+    await page.fill(`#inspector [data-f="${f}"]`, v); await page.dispatchEvent(`#inspector [data-f="${f}"]`, 'change'); await page.waitForTimeout(150);
+  }
+  pr = await page.evaluate(() => OTT.S.ed.nodes.proj.project);
+  ok('funder / grant no. saved, web address gets https://', pr.funder === 'Novo Nordisk Fonden' && pr.grantNo === 'NNF26-123' && pr.home === 'https://nanofrontier.dk', JSON.stringify(pr));
+  await page.selectOption('#inspector [data-f="pstatus"]', 'on hold'); await page.waitForTimeout(150);
+  ok('status saved', (await page.evaluate(() => OTT.S.ed.nodes.proj.project.status)) === 'on hold');
+  await page.selectOption('#inspector [data-f="pstatus"]', 'active'); await page.waitForTimeout(150);
+
+  // a javascript: address is refused
+  await page.fill('#inspector [data-f="phome"]', 'javascript:alert(1)'); await page.dispatchEvent('#inspector [data-f="phome"]', 'change'); await page.waitForTimeout(150);
+  ok('only http(s) addresses accepted', (await page.evaluate(() => OTT.S.ed.nodes.proj.project.home)) === 'https://nanofrontier.dk');
+
+  // tasks inside inherit the project end; the 'a' span is now work
+  const der = await page.evaluate(() => { const d = OTT.S.der; const o = {}; for (const id of ['proj', 'a', 'b']) { const x = d.get(id); o[id] = { dl: x.deadline, overdue: x.overdue, urg: x.urg, inProject: x.inProject, now: x.now }; } return o; });
+  ok('tasks inherit the project end, are not overdue', der.b.dl === '2029-09-30' && !der.b.overdue && der.a.inProject === 'proj', JSON.stringify(der));
+
+  // milestones: add steps, set kinds from the inspector
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());   // like clicking elsewhere
+  await page.evaluate(() => OTT.cmd.addSteps('proj', [{ title: 'Kick-off meeting', date: '2026-12-12' }, { title: 'Annual report', date: '2027-03-31' }, { title: 'Plain step', date: '2027-05-01' }]));
+  await page.waitForTimeout(300);
+  const ids = await page.evaluate(() => OTT.S.ed.nodes.proj.timeline.map(s => s.id));
+  ok('three steps added', ids.length === 3);
+  const selects = await page.$$('#inspector select[data-stype]');
+  ok('each step has a kind selector in a project', selects.length === 3, String(selects.length));
+  await selects[0].selectOption('milestone'); await page.waitForTimeout(400);
+  const sel2 = await page.$$('#inspector select[data-stype]');
+  await sel2[1].selectOption('deliverable'); await page.waitForTimeout(250);
+  const refs = await page.$$('#inspector input[data-sref]');
+  ok('a reference box appears for typed steps', refs.length === 2, String(refs.length));
+  await refs[1].fill('D1.1'); await refs[1].dispatchEvent('change'); await page.waitForTimeout(250);
+  const tl = await page.evaluate(() => OTT.S.ed.nodes.proj.timeline.map(s => [s.title, s.type || null, s.ref || null]));
+  ok('step kinds and reference saved', JSON.stringify(tl) === JSON.stringify([['Kick-off meeting', 'milestone', null], ['Annual report', 'deliverable', 'D1.1'], ['Plain step', null, null]]), JSON.stringify(tl));
+  // survives a round trip through validate (what a reload does)
+  const rt = await page.evaluate(() => { const c = JSON.parse(JSON.stringify(OTT.S.ed)); M.validate(c); return c.nodes.proj.timeline.map(s => s.type || null).join(','); });
+  ok('types survive a reload (validate)', rt === 'milestone,deliverable,', rt);
+
+  // map card
+  await page.waitForTimeout(300);
+  const card = await page.evaluate(() => { const g = document.querySelector('#nodes [data-id="proj"]'); return g ? { cls: g.getAttribute('class'), text: g.textContent } : null; });
+  ok('map card is marked as a project and shows its dates label', card && /proj/.test(card.cls) && /left/.test(card.text), JSON.stringify(card));
+  await page.screenshot({ path: shots + '/1-map-inspector.png' });
+
+  // calendar
+  await page.evaluate(() => { OTT.S.ui.cal = { start: '2026-12', months: 6 }; OTT.setView('calendar'); });
+  await page.waitForTimeout(500);
+  const cal = await page.evaluate(() => ({ strips: document.querySelectorAll('#calendar .cproj').length, ms: document.querySelectorAll('#calendar .cev.t-milestone').length, dl: document.querySelectorAll('#calendar .cev.t-deliverable').length, plain: [...document.querySelectorAll('#calendar .cev.k-step')].filter(e => !/t-/.test(e.className)).length, text: [...document.querySelectorAll('#calendar .cev.t-deliverable span')].map(e => e.textContent) }));
+  ok('calendar: project strips, milestone and deliverable shown', cal.strips >= 6 && cal.ms === 1 && cal.dl === 1, JSON.stringify(cal));
+  ok('calendar: deliverable label carries its reference', cal.text.some(t => /D1\.1/.test(t)), JSON.stringify(cal.text));
+  await page.screenshot({ path: shots + '/2-calendar.png' });
+
+  // "Make task" is blocked on a project; "Not a project" works and is undoable
+  await page.evaluate(() => OTT.setView('map')); await page.waitForTimeout(300);
+  await sel('proj');
+  ok('"Make task" is disabled for a project', !!(await page.$('#inspector [data-act="totask"][disabled]')));
+  await page.click('#inspector [data-act="proj-off"]'); await page.waitForTimeout(300);
+  ok('"Not a project" removes the block, keeps the subcategory', await page.evaluate(() => OTT.S.ed.nodes.proj.kind === 'group' && !OTT.S.ed.nodes.proj.project));
+  await page.evaluate(() => OTT.undoCmd ? OTT.undoCmd() : OTT.undo()); await page.waitForTimeout(300);
+  ok('undo brings the project back', await page.evaluate(() => !!OTT.S.ed.nodes.proj.project));
+
+  // new edition: finished and slipped projects are offered for leaving behind
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.evaluate(() => OTT.dialogs.newEdition()); await page.waitForSelector('#neid');
+  await page.fill('#neid', '2027-01');
+  await page.click('#nego'); await page.waitForSelector('.pastrow', { timeout: 4000 }).catch(() => {});
+  const rows = await page.$$eval('.pastrow', rs => rs.map(r => ({ text: r.innerText.replace(/\s+/g, ' '), checked: r.querySelector('input').checked })));
+  ok('review lists the finished and the slipped project', rows.some(r => /Finished project/.test(r.text) && /project done/.test(r.text)) && rows.some(r => /Slipped project/.test(r.text) && /not done/.test(r.text)), JSON.stringify(rows));
+  ok('finished project is unticked, slipped one ticked by default', rows.find(r => /Finished project/.test(r.text)).checked === false && rows.find(r => /Slipped project/.test(r.text)).checked === true);
+  await page.screenshot({ path: shots + '/3-new-edition-review.png' });
+  await page.click('#pgo'); await page.waitForTimeout(500);
+  const created = await page.evaluate(() => window.__created && { ids: Object.keys(window.__created.nodes), proj: window.__created.nodes.proj && window.__created.nodes.proj.project });
+  ok('new edition leaves the finished project (and its tasks) behind', created && !created.ids.includes('old') && !created.ids.includes('oldt'), JSON.stringify(created && created.ids.filter(x => /old/.test(x))));
+  ok('new edition keeps the slipped project and the current one', created && created.ids.includes('slip') && created.ids.includes('slipt') && created.proj && created.proj.end === '2029-09-30');
+
+  // saved edition content
+  const savedProj = await page.evaluate(() => window.__saved && window.__saved.nodes && window.__saved.nodes.proj && window.__saved.nodes.proj.project);
+  ok('the saved edition contains the project block', !!savedProj && savedProj.end === '2029-09-30', JSON.stringify(savedProj));
+  ok('no console errors', errors.length === 0, errors.join(' | '));
+  for (const c of checks) console.log(c.join('  '));
+  const failed = checks.filter(c => c[0] === 'FAIL').length;
+  console.log(failed + ' failed of ' + checks.length);
+  if (failed) process.exitCode = 1;
+  await browser.close();
+})().catch(e => { console.error('E2E CRASHED', e.stack || e.message); process.exit(1); });

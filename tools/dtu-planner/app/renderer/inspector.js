@@ -91,12 +91,13 @@
     }
     const peopleGroup = n.kind === 'group' && M.inPeople(S.ed, id);
     const lead = n.kind === 'person' && S.ed.nodes[n.parent] && S.ed.nodes[n.parent].kind === 'person' ? S.ed.nodes[n.parent] : null;
-    const kindLabel = n.kind === 'person' ? (lead ? 'Person · under ' + E(OTT.title(lead)) : 'Person') : peopleGroup ? 'Group of people' : n.kind === 'group' ? 'Subcategory' + (n.children.length ? ' · ' + n.children.length + ' item' + (n.children.length > 1 ? 's' : '') : '') : d.leaf ? 'Task' : 'Task with ' + n.children.length + ' subtask' + (n.children.length > 1 ? 's' : '');
-    const conv = C.canMakeGroup(id) ? `<button class="kconv" data-act="togroup" title="Turn this task into a subcategory heading">Make subcategory</button>` : (n.kind === 'group' && !peopleGroup) ? `<button class="kconv" data-act="totask" ${C.canMakeTask(id) ? '' : 'disabled title="Move the subcategories inside it out first"'}>Make task</button>` : '';
+    const kindLabel = n.kind === 'person' ? (lead ? 'Person · under ' + E(OTT.title(lead)) : 'Person') : peopleGroup ? 'Group of people' : M.isProject(n) ? 'Project' + (n.children.length ? ' · ' + n.children.length + ' item' + (n.children.length > 1 ? 's' : '') : '') : n.kind === 'group' ? 'Subcategory' + (n.children.length ? ' · ' + n.children.length + ' item' + (n.children.length > 1 ? 's' : '') : '') : d.leaf ? 'Task' : 'Task with ' + n.children.length + ' subtask' + (n.children.length > 1 ? 's' : '');
+    const conv = C.canMakeGroup(id) ? `<button class="kconv" data-act="togroup" title="Turn this task into a subcategory heading">Make subcategory</button>` : (n.kind === 'group' && !peopleGroup) ? `<button class="kconv" data-act="totask" ${C.canMakeTask(id) ? '' : n.project ? 'disabled title="Press Not a project first"' : 'disabled title="Move the subcategories inside it out first"'}>Make task</button>` : '';
     const prom = C.canPromote(id) ? `<button class="kconv" data-act="promote" title="Turn this into a new top-level category">Make main category</button>` : '';
     const toInfo = C.canMakeInfo(id) && !n.deadline && !n.timeline ? `<button class="kconv" data-act="toinfo" title="Text and links only: no date, progress or rating">Make info note</button>` : '';
     const toPers = C.canMakePerson(id) ? `<button class="kconv" data-act="toperson" title="Put this name in the people list (its tasks stay tasks)">Make person</button>` : C.canPersonToTask(id) ? `<button class="kconv" data-act="persontotask" title="An ordinary task again (the name stays in the people list)">Make task</button>` : '';
-    h += `<div class="ikind">${kindLabel}${conv}${toPers}${toInfo}${prom}</div></div>`;
+    const toProj = C.canMakeProject(id) ? `<button class="kconv" data-act="toproject" title="Start and end dates, milestones, a Gantt view; tasks inside inherit the project end">Make project</button>` : '';
+    h += `<div class="ikind">${kindLabel}${conv}${toProj}${toPers}${toInfo}${prom}</div></div>`;
 
     // progress
     if (d.leaf) {
@@ -109,7 +110,9 @@
       if (par && par.kind !== 'category' && par.kind !== 'group') h += `<div class="irow small"><label>Weight in “${E(OTT.title(par))}”</label><input type="number" min="0.1" step="0.5" data-f="weight" value="${n.weight || 1}" class="num"></div>`;
       // ratings
       h += section('Critical × Urgent', ratingGrid(n, d));
-      // deadline
+      // deadline (a project has its own dates instead)
+      if (M.isProject(n)) h += OTT.project.section(n, d, id, { dateField, section });
+      else {
       let dl = `<div class="irow dates">${dateField('data-f="deadline"', n.deadline, n.end ? 'start' : 'DD/MM/YY')}<span class="dto">to</span>${dateField('data-f="end"', d.end, 'end (optional)')}${n.deadline ? `<button class="mini" data-act="clear-deadline" title="Clear the date${d.end ? 's' : ''}">${ICON('x')}</button>` : ''}</div>`;
       dl += `<div class="irow"><label class="lead">urgent from <input type="number" min="0" max="365" data-f="lead" value="${n.lead != null ? n.lead : ''}" placeholder="${S.settings.defaultLead || 14}" class="num"> days before ${d.end ? 'it starts' : 'the deadline'}</label></div>`;
       if (!n.deadline && d.deadline) dl += `<div class="hint">Inherits ${E(OTT.fmtDate(d.deadline))} from above.</div>`;
@@ -124,6 +127,7 @@
       if (n.deadline) dl += `<div class="irow ccol"><label>Calendar colour</label><input type="color" data-f="color" value="${n.color || color}">${n.color ? '<button class="lnk" data-act="clearcolor">use category colour</button>' : '<span class="hint">category colour</span>'}</div>`;
       else dl += `<div class="hint">One date = a deadline. Add an end date for a period (event, meeting, travel…).</div>`;
       h += section(d.end ? 'Period' : 'Date', dl);
+      }
       h += section('Timeline', timelineBody(id, n, d), 'tlsec');
     }
     // person record
@@ -175,6 +179,12 @@
     return h;
   }
 
+  /** Kind of a step inside a project: plain step, milestone or deliverable (with a short reference such as D1.2). */
+  function stepKind(st) {
+    return `<select class="stype" data-stype="${st.id}" title="Kind of step"><option value="">step</option><option value="milestone" ${st.type === 'milestone' ? 'selected' : ''}>◆ milestone</option><option value="deliverable" ${st.type === 'deliverable' ? 'selected' : ''}>▣ deliverable</option></select>`
+      + (st.type ? `<input class="sref" data-sref="${st.id}" value="${E(st.ref || '')}" placeholder="D1.2" title="Reference, e.g. D1.2 or M3" spellcheck="false">` : '');
+  }
+
   /** Dated steps towards the deadline, a quick-entry line and pin/copy tools. */
   function timelineBody(id, n, d) {
     const has = n.timeline && n.timeline.length;
@@ -186,7 +196,7 @@
         const st = l.s;
         if (l.t === 'todo') { const k = st.id + '|' + l.td.id; return `<div class="tli todo ${l.td.done ? 'done' : ''} ${l.late ? 'late' : ''}"><span class="tlmk"></span><button class="tdmk chk" data-tdk="${k}" title="${l.td.done ? 'Mark as not done' : 'Mark as done'}">${l.td.done ? ICON('check') : ''}</button><input data-tdt="${k}" value="${E(l.td.text)}" placeholder="To do" title="${E(l.td.text)}"><button class="mini" data-tdrm="${k}" title="Remove to-do">${ICON('x')}</button></div>`; }
         const nt = (st.todos || []).length;
-        return `<div class="tli ${st.done ? 'done' : ''} ${l.late ? 'late' : ''}"><button class="tlmk chk" data-tlk="${st.id}" title="${st.done ? 'Mark as not done' : 'Mark as done' + (nt ? ' (ticks all its to-dos)' : '')}">${st.done ? ICON('check') : ''}</button>${dateField(`data-tld="${st.id}"`, st.date)}<input data-tlt="${st.id}" value="${E(st.title)}" placeholder="${nt ? (st.todos.filter(t => t.done).length + '/' + nt + ' to-dos') : 'What should be ready'}" title="${E(st.title)}${st.done ? ' — done' : ' — ' + E(OTT.stepDays(l.days))}"><button class="mini" data-tlrm="${st.id}" title="Remove step${nt ? ' and its to-dos' : ''}">${ICON('x')}</button></div>`;
+        return `<div class="tli ${st.done ? 'done' : ''} ${l.late ? 'late' : ''}"><button class="tlmk chk" data-tlk="${st.id}" title="${st.done ? 'Mark as not done' : 'Mark as done' + (nt ? ' (ticks all its to-dos)' : '')}">${st.done ? ICON('check') : ''}</button>${dateField(`data-tld="${st.id}"`, st.date)}${M.isProject(n) ? stepKind(st) : ''}<input data-tlt="${st.id}" value="${E(st.title)}" placeholder="${nt ? (st.todos.filter(t => t.done).length + '/' + nt + ' to-dos') : 'What should be ready'}" title="${E(st.title)}${st.done ? ' — done' : ' — ' + E(OTT.stepDays(l.days))}"><button class="mini" data-tlrm="${st.id}" title="Remove step${nt ? ' and its to-dos' : ''}">${ICON('x')}</button></div>`;
       }).join('') + '</div>';
     }
     s += `<textarea data-f="tladd" rows="1" spellcheck="true" placeholder="${has ? 'Add a step…' : 'Add dated steps, e.g. “-14 Collect abstracts” or “1 Dec Take old posters down”'}"></textarea><div class="tlprev"></div>`;
@@ -297,6 +307,7 @@
     if (b.dataset.reveal) { const a = n.attachments.find(x => x.id === b.dataset.reveal); ott.revealAttachment(a); return; }
     if (b.dataset.rmatt) { const a = n.attachments.find(x => x.id === b.dataset.rmatt); OTT.tx('Remove attachment', (c) => { const x = c.touch(id); x.attachments = x.attachments.filter(y => y.id !== a.id); }); OTT.toast(a.copied ? 'Removed from the task (the copied file stays in the tree folder)' : 'Removed from the task (the file itself is untouched)'); return; }
     const act = b.dataset.act;
+    if (act && /^(proj-|toproject$)/.test(act) && OTT.project.act(act, id)) return;
     if (act === 'clear-deadline') return OTT.tx('Clear date', (c) => { const x = c.touch(id); x.deadline = null; delete x.end; });
     if (act === 'markdone') return C.setStage(id, M.STAGE_MAX);
     if (act === 'clearcolor') return OTT.tx('Calendar colour', (c) => { delete c.touch(id).color; });
@@ -328,12 +339,13 @@
       const v = t.value.trim();
       if (v) {
         // in the end field, "+3" / "fri" count from the start date
-        const r = M.parseStep(v, { deadline: OTT.d(id).deadline, today: f === 'end' && n.deadline ? n.deadline : M.todayStr() });
+        const r = M.parseStep(v, { deadline: OTT.d(id).deadline, today: f === 'end' && n.deadline ? n.deadline : f === 'pend' && n.project && n.project.start ? n.project.start : M.todayStr() });
         if (!r.date || r.title) { OTT.toast('“' + v + '” is not a date — use DD/MM/YY (or 1 Dec, -14, +7, fri…)', 'warn', 4500); t.value = t.dataset.iso ? OTT.dmy(t.dataset.iso) : ''; return; }
         iso = r.date;
         t.value = OTT.dmy(iso);
       }
     }
+    if (f === 'pstart' || f === 'pend') { OTT.project.setDate(id, f === 'pstart' ? 'start' : 'end', iso); return; }
     if (t.dataset.tld) { if (iso) C.setStep(id, t.dataset.tld, { date: iso }, 'Step date'); else t.value = OTT.dmy(t.dataset.iso); return; }
     if (f === 'deadline') {
       if (!iso) { OTT.tx('Clear date', (c) => { const x = c.touch(id); x.deadline = null; delete x.end; }); return; }
@@ -349,6 +361,8 @@
       OTT.tx('Period end', (c) => { c.touch(id).end = iso; });
       return;
     }
+    if (t.dataset.stype) { t.blur(); C.setStep(id, t.dataset.stype, t.value ? { type: t.value } : { type: null, ref: null }, 'Kind of step'); return; }
+    if (t.dataset.sref) { C.setStep(id, t.dataset.sref, { ref: t.value.trim() || null }, 'Step reference'); return; }
     if (f === 'color') { OTT.tx('Calendar colour', (c) => { c.touch(id).color = t.value; }); return; }
     if (t.dataset.tlt) { C.setStep(id, t.dataset.tlt, { title: t.value.trim() }, 'Step title'); return; }
     if (t.dataset.tdt) { const [sid, tid] = t.dataset.tdt.split('|'); C.setTodo(id, sid, tid, t.value.trim()); return; }
@@ -366,6 +380,7 @@
         if (!p) OTT.toast('New person “' + v + '” added under People › Other');
         break;
       }
+      case 'pstatus': case 'pfunder': case 'pgrantNo': case 'phome': if (t.tagName === 'SELECT') t.blur(); OTT.project.setField(id, f.slice(1), t.value); break;
       case 'stk': addStakeholder(t); break;
       case 'balloc': case 'bspent': case 'bcur': {
         const b = Object.assign({}, n.budget || {});

@@ -43,11 +43,12 @@ A new data folder starts with the categories Topic 1–4 + People; rename them v
 - `shared/model.js` — pure model: derived progress/urgency/inheritance, editions, People branch rules,
   Danish holidays, DTU periods.
 - `renderer/` — `app.js` (state, undo, saving, commands, clipboard, keys), `map.js` (centre + left
-  tree, spotlight), `outline.js` (outline + side panel), `matrix.js`, `calendar.js`, `inspector.js`,
+  tree, spotlight), `outline.js` (outline + side panel), `matrix.js`, `calendar.js`, `project.js` (projects: commands, inspector section), `inspector.js`,
   `dialogs.js`, `phone.js` (review of requests from the phone), `boot.js`, `styles.css`.
 
 ## Test mode
-Model checks without Electron: `node tools/test-model.js`.
+Model checks without Electron: `node tools/test-model.js`, `node tools/test-ics.js` (calendar file), and with Playwright installed
+`node tools/test-projects-ui.js` (drives the real screens in headless Chromium).
 
 `electron.exe "<this folder>" --test --data <dir> --userdata <dir> --script <file.js> --out <log>`
 runs a script `module.exports = async (t) => {...}` with `t.exec(js)`, `t.shot(png)`, `t.key()`,

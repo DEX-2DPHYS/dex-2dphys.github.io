@@ -367,7 +367,7 @@ document.addEventListener('click', (e) => {
 
 C.canMakeTask = (id) => {
   const n = S.ed.nodes[id];
-  if (!n || n.kind !== 'group' || M.inPeople(S.ed, id)) return false;
+  if (!n || n.kind !== 'group' || M.inPeople(S.ed, id) || n.project) return false;   // a project first becomes an ordinary subcategory again
   return n.children.every(c => !S.ed.nodes[c].kind);
 };
 C.toGroup = (id) => {
@@ -472,7 +472,7 @@ C.promoteToCategory = async (id) => {
   id = id || S.sel;
   if (!C.canPromote(id)) return OTT.toast(M.inPeople(S.ed, id) ? 'Items in People cannot become categories.' : 'Only tasks and subcategories can become a category.');
   const n = S.ed.nodes[id];
-  const lost = [n.deadline && 'deadline', (n.crit || n.urg) && 'ratings', n.owner && 'owner', n.budget && 'budget'].filter(Boolean);
+  const lost = [M.isProject(n) && 'project dates, status and logo', n.timeline && n.timeline.length && 'timeline and milestones', n.deadline && 'deadline', (n.crit || n.urg) && 'ratings', n.owner && 'owner', n.budget && 'budget'].filter(Boolean);
   const name = (n.title || 'New category').trim();
   const key = 'c' + M.uid().slice(-6);
   // place it right after the category it came from
@@ -1487,6 +1487,8 @@ OTT.contextMenu = (x, y, id) => {
   { const k = C.peopleCandidates(id).length; if (k > 1) add('Make the ' + k + ' tasks below people', '', () => C.toPerson(C.peopleCandidates(id))); }
   if (C.canPersonToTask(id)) add('Make task (not a person)', '', () => C.personToTask(id));
   { const k = C.personsToTaskCandidates(id).length; if (k > 1) add('Make the ' + k + ' people below tasks', '', () => C.personToTask(C.personsToTaskCandidates(id))); }
+  if (C.canMakeProject(id)) add('Make project', '', () => C.makeProject(id));
+  if (M.isProject(n)) add('Not a project (keep as subcategory)', '', () => C.removeProject(id));
   if (n.kind === 'group' && !M.inPeople(S.ed, id)) add('Make task', '', () => C.toTask(id), !C.canMakeTask(id));
   if (C.canPromote(id)) add('Make main category', '', () => C.promoteToCategory(id));
   if (C.canDemote(id)) add('Move into another category…', '', () => OTT.dialogs.demote(id));
