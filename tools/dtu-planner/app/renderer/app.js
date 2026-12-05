@@ -24,7 +24,7 @@ OTT.views = {};
 //   el          selector of the container (map and tree share #mapwrap)
 //   typeToEdit  false = typing a letter does not start renaming the selected item (matrix, notes)
 OTT.viewDefs = [];
-OTT.registerView = (def) => { if (!OTT.viewDefs.some(d => d.id === def.id)) OTT.viewDefs.push(Object.assign({ typeToEdit: true }, def)); };
+OTT.registerView = (def) => { if (OTT.viewDefs.some(d => d.id === def.id)) return console.warn('registerView: duplicate view id ' + def.id); OTT.viewDefs.push(Object.assign({ typeToEdit: true }, def)); };
 OTT.viewDef = (id) => OTT.viewDefs.find(d => d.id === id);
 [
   { id: 'map', icon: 'map', label: 'Map', title: 'Map from centre', el: '#mapwrap' },

@@ -113,7 +113,7 @@
       let dl = `<div class="irow dates">${dateField('data-f="deadline"', n.deadline, n.end ? 'start' : 'DD/MM/YY')}<span class="dto">to</span>${dateField('data-f="end"', d.end, 'end (optional)')}${n.deadline ? `<button class="mini" data-act="clear-deadline" title="Clear the date${d.end ? 's' : ''}">${ICON('x')}</button>` : ''}</div>`;
       dl += `<div class="irow"><label class="lead">urgent from <input type="number" min="0" max="365" data-f="lead" value="${n.lead != null ? n.lead : ''}" placeholder="${S.settings.defaultLead || 14}" class="num"> days before ${d.end ? 'it starts' : 'the deadline'}</label></div>`;
       if (!n.deadline && d.deadline) dl += `<div class="hint">Inherits ${E(OTT.fmtDate(d.deadline))} from above.</div>`;
-      if (d.late) dl += `<div class="hint warn">${ICON('warn')} Later than the parent's date (${E(OTT.fmtDate(OTT.d(n.parent).deadline))}).</div>`;
+      if (d.late) dl += `<div class="hint warn">${ICON('warn')} Later than the parent's date (${E(OTT.fmtDate(d.inhDeadline))}).</div>`;
       if (d.end) {
         const len = M.daysUntil(d.end, n.deadline) + 1;
         if (d.done) dl += `<div class="hint">${len} days · done</div>`;

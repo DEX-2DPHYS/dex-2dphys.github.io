@@ -167,9 +167,16 @@
 
   /** A project is an ordinary subcategory ('group') that carries a `project` block: {start, end, …}. */
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-  function isProject(n) { return !!n && n.kind === 'group' && !!n.project && typeof n.project === 'object'; }
-  /** The project's end date (YYYY-MM-DD) or null. */
-  function projectEnd(n) { return n && n.project && typeof n.project === 'object' && DATE_RE.test(n.project.end || '') ? n.project.end : null; }
+  /** A real calendar date in YYYY-MM-DD form (2027-02-30 is not). */
+  function isDate(s) {
+    if (typeof s !== 'string' || !DATE_RE.test(s)) return false;
+    const [y, m, d] = s.split('-').map(Number), t = new Date(y, m - 1, d);
+    return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
+  }
+  function isProject(n) { return !!n && n.kind === 'group' && !!n.project && typeof n.project === 'object' && !Array.isArray(n.project); }
+  /** The project's end date (YYYY-MM-DD) or null. Only a real project has one: a stale block on a node that was turned back into a task is ignored. */
+  function projectEnd(n) { return isProject(n) && isDate(n.project.end) ? n.project.end : null; }
+  const earlier = (a, b) => (a && b ? (a < b ? a : b) : a || b || null);
 
   /**
    * Make sure all active category nodes from settings exist in an edition (added at end if missing).
@@ -219,6 +226,10 @@
       n.children = kids;
       for (const k of ['stakeholders', 'attachments', 'relates']) if (!Array.isArray(n[k])) n[k] = [];
       if (n.project != null && (typeof n.project !== 'object' || Array.isArray(n.project))) { delete n.project; fixes.push('bad project block on ' + id); }
+      else if (n.project) {
+        for (const k of ['start', 'end']) if (n.project[k] != null && !isDate(n.project[k])) { delete n.project[k]; fixes.push('bad project ' + k + ' on ' + id); }
+        if (n.project.start && n.project.end && n.project.end < n.project.start) { delete n.project.end; fixes.push('project end before start on ' + id); }
+      }
       if (n.end != null && (!n.deadline || !/^\d{4}-\d{2}-\d{2}$/.test(n.end) || n.end <= n.deadline)) { delete n.end; }
       if (n.timeline != null) {
         if (!Array.isArray(n.timeline)) { delete n.timeline; fixes.push('bad timeline on ' + id); }
@@ -371,7 +382,7 @@
   /**
    * Compute derived values for every node in one pass.
    * Returns Map id -> {progress, crit, critOwn, urg, urgOwn, urgBase, deadline, deadlineOwn,
-   *   days, overdue, late (deadline after parent's), budget:{cur:{alloc,spent}}, leaf, depth, cat, done}
+   *   days, overdue, late (own date or project end after the inherited one), inhDeadline, budget:{cur:{alloc,spent}}, leaf, depth, cat, done}
    */
   function derive(ed, settings, today) {
     const out = new Map();
@@ -387,11 +398,14 @@
       d.urgOwn = n.urg != null; d.urgBase = n.urg != null ? n.urg : inh.urg;
       d.deadlineOwn = !!n.deadline; d.deadline = n.deadline || inh.deadline;
       d.lead = n.lead != null ? n.lead : inh.lead;
-      d.late = !!(n.deadline && inh.deadline && n.deadline > inh.deadline);
+      const pEnd = projectEnd(n), ownDate = n.deadline || pEnd;   // a project's end counts as its date
+      d.inhDeadline = inh.deadline || null;                         // the date this node inherits (for hints)
+      d.late = !!(ownDate && inh.deadline && ownDate > inh.deadline);
       out.set(id, d);
-      // a project's own dates live in n.project (start/end), never in deadline: children inherit the project END
-      // (inheriting a period's start would make every task of a running project overdue)
-      const next = { crit: d.crit, urg: d.urgBase, deadline: projectEnd(n) || d.deadline, lead: d.lead };
+      // a project's own dates live in n.project (start/end), never in deadline: children inherit the project END,
+      // or an earlier date from above / the node itself (inheriting a period's start would make every task of a
+      // running project overdue)
+      const next = { crit: d.crit, urg: d.urgBase, deadline: earlier(pEnd, d.deadline), lead: d.lead };
       for (const c of n.children) down(c, next, depth + 1, d.cat);
     }
     down('root', { crit: null, urg: null, deadline: null, lead: defLead }, 0, null);
@@ -609,6 +623,6 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  const api = { FORMAT, STAGES, STAGE_MAX, DEFAULT_LEAD, FINAL_DAYS, DEFAULT_CATEGORIES, PEOPLE_CAT, setStartCategories, setAppName, getAppName, addGroups, childKind, inPeople, isTask, isProject, projectEnd, STEP_TYPES, makeEdition, extractStructure, countStructure, applyStructure, uid, nowIso, defaultSettings, newNode, newEdition, syncCategories, validate, todayStr, daysUntil, addDays, sortSteps, parseStep, parseTodo, parseSteps, stepTitle, easter, dkDays, dkDay, isoWeek, DTU_PERIODS, derive, pathTitles, isAncestor, subtreeIds, dueItems, escapeHtml };
+  const api = { FORMAT, STAGES, STAGE_MAX, DEFAULT_LEAD, FINAL_DAYS, DEFAULT_CATEGORIES, PEOPLE_CAT, setStartCategories, setAppName, getAppName, addGroups, childKind, inPeople, isTask, isProject, isDate, projectEnd, STEP_TYPES, makeEdition, extractStructure, countStructure, applyStructure, uid, nowIso, defaultSettings, newNode, newEdition, syncCategories, validate, todayStr, daysUntil, addDays, sortSteps, parseStep, parseTodo, parseSteps, stepTitle, easter, dkDays, dkDay, isoWeek, DTU_PERIODS, derive, pathTitles, isAncestor, subtreeIds, dueItems, escapeHtml };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OTTModel = api;
 })(typeof self !== 'undefined' ? self : this);

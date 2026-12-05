@@ -197,7 +197,7 @@
       const ub = document.getElementById('updatebar'); if (ub && ub.firstChild && ub.firstChild.nodeType === 3) ub.firstChild.nodeValue = 'A newer version of ' + b.appName + ' is ready. ';
     }
     S.ui = b.ui || {};
-    S.view = S.ui.view || 'map';
+    S.view = OTT.viewDef(S.ui.view) ? S.ui.view : 'map';   // an unknown saved view (e.g. a removed one) opens the map
     S.inspectorOpen = S.ui.inspector !== false;
     S.showLinks = S.ui.links !== false;
     if (S.ui.lensW) document.body.style.setProperty('--lensw', S.ui.lensW);
