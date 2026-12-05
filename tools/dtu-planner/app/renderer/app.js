@@ -583,6 +583,7 @@ C.addSteps = (id, steps) => {
       }
       const st = { id: M.uid(), title: s.title || '', date: s.date, done: !!s.done };
       if (s.todos && s.todos.length) st.todos = mkTodos(s.todos);
+      if (M.STEP_TYPES.includes(s.type)) { st.type = s.type; if (s.ref) st.ref = String(s.ref); }   // milestone / deliverable
       list.push(st);
     }
   });
@@ -624,7 +625,7 @@ C.copyTimeline = (from, to) => {
   if (!a || !b || !a.timeline || !a.timeline.length) return;
   const da = OTT.d(from).deadline, db = OTT.d(to).deadline;
   const shift = da && db ? M.daysUntil(db, da) : 0;
-  C.addSteps(to, a.timeline.map(s => ({ title: s.title, date: shift ? M.addDays(s.date, shift) : s.date, todos: (s.todos || []).map(t => t.text) })));
+  C.addSteps(to, a.timeline.map(s => ({ title: s.title, date: shift ? M.addDays(s.date, shift) : s.date, todos: (s.todos || []).map(t => t.text), type: M.isProject(b) ? s.type : undefined, ref: M.isProject(b) ? s.ref : undefined })));
   OTT.toast('Copied ' + a.timeline.length + ' step' + (a.timeline.length > 1 ? 's' : '') + (shift ? ', moved ' + Math.abs(shift) + ' days ' + (shift > 0 ? 'later' : 'earlier') + ' to fit this deadline' : ''));
 };
 /** Lines of a timeline including the deadline and a 'today' marker, for the map, pop-up and inspector. */
