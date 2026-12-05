@@ -408,7 +408,7 @@
       // a project's own dates live in n.project (start/end), never in deadline: children inherit the project END,
       // or an earlier date from above / the node itself (inheriting a period's start would make every task of a
       // running project overdue)
-      const next = { crit: d.crit, urg: d.urgBase, deadline: earlier(pEnd, d.deadline), lead: d.lead, project: d.isProject ? id : d.inProject };
+      const next = { crit: d.crit, urg: d.urgBase, deadline: earlier(pEnd, d.end && d.inProject ? d.end : d.deadline), lead: d.lead, project: d.isProject ? id : d.inProject };
       for (const c of n.children) down(c, next, depth + 1, d.cat);
     }
     down('root', { crit: null, urg: null, deadline: null, lead: defLead, project: null }, 0, null);
@@ -454,7 +454,7 @@
       const span = d.isProject && d.pEnd ? { start: d.pStart, end: d.pEnd } : d.end && d.inProject ? { start: n.deadline, end: d.end } : null;
       if (span) {
         const sD = span.start ? daysUntil(span.start, tday) : 0, eD = daysUntil(span.end, tday), lead = d.lead != null ? d.lead : defLead;
-        d.endDays = eD; d.now = sD <= 0 && eD >= 0; d.ended = eD < 0; d.slipped = d.ended && !d.done;
+        d.endDays = eD; d.startDays = sD; d.now = sD <= 0 && eD >= 0; d.ended = eD < 0; d.slipped = d.ended && !d.done;
         if (!d.done) ramp = d.slipped ? 3 : d.now ? (eD <= FINAL_DAYS ? 3 : eD <= lead ? 2 : 0) : (sD <= FINAL_DAYS ? 3 : sD <= lead ? 2 : 0);
         d.overdue = d.slipped;
       } else {
@@ -547,7 +547,10 @@
     for (const [id, d] of der) {
       const n = ed.nodes[id];
       if (d.isProject) {   // the project's own end: when it nears or has slipped
-        if (d.pEnd && !d.done && (d.slipped || (d.ramped && d.urg >= 2))) items.push({ id, title: (n.title || '(untitled)') + ' — project end', path: pathTitles(ed, id), days: d.endDays, deadline: d.pEnd, urg: d.urg, crit: d.crit, overdue: !!d.slipped, cat: d.cat, project: true });
+        if (d.pEnd && !d.done && (d.slipped || (d.ramped && d.urg >= 2))) {
+          const starting = !d.now && !d.ended && d.startDays > 0;   // not begun yet: the date that nears is the start
+          items.push({ id, title: (n.title || '(untitled)') + (starting ? ' — project starts' : ' — project end'), path: pathTitles(ed, id), days: starting ? d.startDays : d.endDays, deadline: starting ? d.pStart : d.pEnd, urg: d.urg, crit: d.crit, overdue: !!d.slipped, cat: d.cat, project: true });
+        }
         continue;
       }
       if (n.kind) continue;

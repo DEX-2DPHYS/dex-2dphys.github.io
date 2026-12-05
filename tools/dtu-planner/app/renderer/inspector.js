@@ -210,7 +210,7 @@
   }
   function stepPreview(text, id) {
     const d = OTT.d(id);
-    return M.parseSteps(text, { deadline: d.deadline, today: M.todayStr() }).map(r => {
+    return M.parseSteps(text, { deadline: OTT.stepBase(id), today: M.todayStr() }).map(r => {
       if (r.error || !r.attach) return r;
       const st = OTT.attachStep(id);   // "- …" lines without a date line: under the next open step
       return st ? Object.assign(r, { attachTo: st.id, date: st.date, title: M.stepTitle(st) }) : Object.assign(r, { error: 'Start with a date line, then the “- ” to-dos below it.' });
@@ -339,7 +339,7 @@
       const v = t.value.trim();
       if (v) {
         // in the end field, "+3" / "fri" count from the start date
-        const r = M.parseStep(v, { deadline: OTT.d(id).deadline, today: f === 'end' && n.deadline ? n.deadline : f === 'pend' && n.project && n.project.start ? n.project.start : M.todayStr() });
+        const r = M.parseStep(v, { deadline: OTT.stepBase(id), today: f === 'end' && n.deadline ? n.deadline : f === 'pend' && n.project && n.project.start ? n.project.start : M.todayStr() });
         if (!r.date || r.title) { OTT.toast('“' + v + '” is not a date — use DD/MM/YY (or 1 Dec, -14, +7, fri…)', 'warn', 4500); t.value = t.dataset.iso ? OTT.dmy(t.dataset.iso) : ''; return; }
         iso = r.date;
         t.value = OTT.dmy(iso);
@@ -416,7 +416,7 @@
         if (/^\s*(?:[-–—•*▪◦]|\[\s?\])\s*$/.test(last) && lines.length > 1) { lines.pop(); t.value = lines.join('\n'); }
         else {
           const isTodo = M.parseTodo(last) != null;
-          const r = !isTodo && last.trim() ? M.parseStep(last.trim(), { deadline: OTT.d(S.sel).deadline, today: M.todayStr() }) : null;
+          const r = !isTodo && last.trim() ? M.parseStep(last.trim(), { deadline: OTT.stepBase(S.sel), today: M.todayStr() }) : null;
           if (isTodo || (r && !r.error && !r.title)) { t.value += '\n- '; t.dispatchEvent(new Event('input', { bubbles: true })); return; }
         }
       }

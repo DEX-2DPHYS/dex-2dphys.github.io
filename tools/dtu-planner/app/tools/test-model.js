@@ -247,4 +247,22 @@ test('projectHealth: time elapsed against progress', () => {
   assert.strictEqual(h({ start: '2026-10-01', end: '2027-02-01', status: 'done' }, [0]), null);
 });
 
+test('subtasks of a running work span inside a project inherit its END (not overdue)', () => {
+  const { s, ed } = fixture({ start: '2026-01-01', end: '2027-12-31' });
+  const add = (f) => { const x = M.newNode(f); ed.nodes[x.id] = x; ed.nodes[x.parent].children.push(x.id); return x; };
+  add({ id: 'wp', parent: 'p', title: 'WP', deadline: '2026-11-01', end: '2027-03-01' });
+  add({ id: 'wpt', parent: 'wp', title: 'sub' });
+  M.validate(ed);
+  const d = M.derive(ed, s, TODAY).get('wpt');
+  assert.strictEqual(d.deadline, '2027-03-01');
+  assert.strictEqual(d.overdue, false);
+});
+
+test('reminder for a project that has not started names its start, not its end', () => {
+  const { s, ed } = fixture({ start: '2026-12-08', end: '2027-12-31' });
+  const it = M.dueItems(ed, s, TODAY).find(x => x.id === 'p');
+  assert.ok(it, 'listed');
+  { assert.ok(/starts/.test(it.title), it.title); assert.strictEqual(it.deadline, '2026-12-08'); assert.strictEqual(it.days, 3); }
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));

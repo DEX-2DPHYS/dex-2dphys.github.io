@@ -54,6 +54,7 @@ OTT.fmtRange = (a, b) => {
 };
 OTT.dueLabel = (d) => {
   if (!d.deadline) return '';
+  if (d.slipped) return Math.abs(d.endDays) + 'd late';   // a work span inside a project that ended unfinished
   if (d.end) {   // a period (event, travel…): never 'late'
     if (d.done) return OTT.fmtRange(d.deadline, d.end);
     if (d.now) return 'now';
@@ -629,18 +630,21 @@ C.copyTimeline = (from, to) => {
   OTT.toast('Copied ' + a.timeline.length + ' step' + (a.timeline.length > 1 ? 's' : '') + (shift ? ', moved ' + Math.abs(shift) + ' days ' + (shift > 0 ? 'later' : 'earlier') + ' to fit this deadline' : ''));
 };
 /** Lines of a timeline including the deadline and a 'today' marker, for the map, pop-up and inspector. */
+/** The date relative steps (-14) count back from: the deadline, or for a project its end (or an earlier inherited date). */
+OTT.stepBase = (id) => { const d = OTT.d(id); return d.isProject && d.pEnd ? (d.deadline && d.deadline < d.pEnd ? d.deadline : d.pEnd) : d.deadline; };
 OTT.tlLines = (id) => {
   const n = S.ed.nodes[id], d = OTT.d(id), today = M.todayStr();
+  const dl = n.deadline || (d.isProject ? d.pEnd : null);
   const lines = [];
   for (const s of M.sortSteps(n.timeline || [])) {
     const days = M.daysUntil(s.date, today), late = !s.done && days < 0;
     lines.push({ t: 'step', s, days, late });
     for (const td of s.todos || []) lines.push({ t: 'todo', s, td, days, late: late && !td.done });
   }
-  if (n.deadline) {
-    let i = lines.findIndex(l => l.t === 'step' && l.s.date > n.deadline);
+  if (dl) {
+    let i = lines.findIndex(l => l.t === 'step' && l.s.date > dl);
     if (i < 0) i = lines.length;
-    lines.splice(i, 0, { t: 'dl', date: n.deadline, days: d.days, late: d.overdue });
+    lines.splice(i, 0, { t: 'dl', date: dl, days: d.isProject ? d.endDays : d.days, late: d.overdue });
   }
   let k = lines.findIndex(l => l.t !== 'todo' && (l.t === 'step' ? l.s.date : l.date) >= today);
   if (k < 0) k = lines.length;

@@ -24,7 +24,7 @@
     for (const [id, d] of S.der) {
       const n = S.ed.nodes[id];
       if (!d.leaf || d.done || n.kind) continue;
-      if (d.end && d.ended) continue;
+      if (d.end && d.ended && !d.slipped) continue;
       if (S.catFilter && !S.catFilter.includes(d.cat)) continue;
       if (S.focus !== 'root' && !M.isAncestor(S.ed, S.focus, id)) continue;
       const rated = d.crit != null || d.urg != null;
