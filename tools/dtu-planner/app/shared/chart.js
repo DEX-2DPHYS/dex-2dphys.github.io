@@ -182,7 +182,7 @@
       if (o.addRows && r.depth === 1 && r.kind !== 'task' && !(o.collapsed && o.collapsed.has(r.id))) cur = r;
     }
     if (cur) lines.push({ add: 'task', parent: cur.id, depth: 2 });
-    if (o.addRows && !(o.collapsed && o.collapsed.has(sch.project.id))) lines.push({ add: 'block', depth: 1 });
+    if (o.addRows && !(o.collapsed && o.collapsed.has(sch.project.id))) lines.push({ add: 'task', parent: sch.project.id, depth: 1 }, { add: 'block', depth: 1 });   // a project can be plain tasks too
     const ax = timeAxis(range, ppd, LW, 0, st, o.zoom, W), y0 = ax.h, H = y0 + lines.length * rowH;
     let s = ax.svg + rect(0, 0, LW, ax.h, st.head) + text(10, ax.h - 8, fit(sch.project.title, LW - 20, 12.5, true), 12.5, st.headFg, { bold: true });
     // row backgrounds, labels

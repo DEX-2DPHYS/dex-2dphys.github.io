@@ -137,8 +137,8 @@
   }
   /** Titles for `count` new tasks in `parent`: the block's pattern (T3.4…) numbered after the highest one there. */
   function taskTitles(parent, pid, count) {
-    const b = blockOf(parent, pid), k = b ? blockNo(b, pid) : 0, def = blockDef(pid);
-    const mk = (i) => (k ? def.task(k, i) : 'Task ' + i), pre = mk(''), sibs = S.ed.nodes[parent].children.filter(shownKid);
+    const b = blockOf(parent, pid), k = b ? blockNo(b, pid) : 0, def = blockDef(pid), sub = parent !== pid && parent !== b;
+    const mk = (i) => (sub ? 'Subtask ' + i : k ? def.task(k, i) : 'Task ' + i), pre = mk(''), sibs = S.ed.nodes[parent].children.filter(shownKid);
     let top = 0, seen = 0;
     for (const c of sibs) { const t = S.ed.nodes[c].title || ''; if (t.startsWith(pre)) { const m = /^(\d+)/.exec(t.slice(pre.length)); if (m) { top = Math.max(top, +m[1]); seen++; } } }
     const base = seen ? top : sibs.length;
@@ -256,9 +256,10 @@
     const sibs = b.children.filter(shownKid), own = P.ownDates(b), pp = projPeriod(pid);
     let from = null;
     for (let i = sibs.length - 1; i >= 0 && !from; i--) { const o = P.ownDates(S.ed.nodes[sibs[i]]); if (o) from = M.addDays(o.end, 1); }
-    if (!from) from = (own && own.start) || pp.s || M.todayStr();
-    const to = (own && !own.point && own.end > from ? own.end : null) || (pp.e && pp.e > from ? pp.e : null);
-    const parts = to && P.dayOf({ start: from }, to) + 1 >= count * 7 ? split(from, to, count) : Array.from({ length: count }, (_, i) => ({ start: M.addDays(from, 30 * i), end: M.addDays(from, 30 * i + 29) }));
+    if (!from) from = own && !own.point ? own.start : own ? clampTo(M.todayStr(), pp.s, own.end) : pp.s || M.todayStr();   // under a deadline-only task: from today up to that deadline
+    const to = (own && own.end > from ? own.end : null) || (pp.e && pp.e > from ? pp.e : null);
+    const parts = count === 1 ? [{ start: from, end: to && to < M.addDays(from, 29) ? to : M.addDays(from, 29) }]   // one at a time: 30 days (inside what is left)
+      : to && P.dayOf({ start: from }, to) + 1 >= count * 7 ? split(from, to, count) : Array.from({ length: count }, (_, i) => ({ start: M.addDays(from, 30 * i), end: M.addDays(from, 30 * i + 29) }));
     const titles = taskTitles(bid, pid, count), ids = [];
     OTT.tx(count === 1 ? 'Add task' : 'Add ' + count + ' tasks', (c) => {
       c.touch(bid).collapsed = false;
@@ -280,7 +281,8 @@
     setTimeout(() => { inp.focus(); inp.select(); }, 30);
   }
   function askTasks(bid) {
-    askCount('Add tasks to “' + OTT.title(S.ed.nodes[bid]) + '”', 'They share the rest of its period one after another (or get a month each), numbered after the tasks it has. Rename them afterwards.', 3, (k) => addTasks(bid, k));
+    const sub = !!S.ed.nodes[bid].parent && blockOf(bid, current()) !== bid && bid !== current();
+    askCount((sub ? 'Add subtasks to “' : 'Add tasks to “') + OTT.title(S.ed.nodes[bid]) + '”', 'They share the rest of its period one after another (or get a month each), numbered after the tasks it has. Rename them afterwards.', 3, (k) => addTasks(bid, k));
   }
   /** Set up a project in one go: how many blocks, how many tasks in each, how they lie in time. One undo step. */
   function setupDialog() {
@@ -365,10 +367,15 @@
       a('Add ' + def.name.toLowerCase(), '', () => addBlock(null));
     }
     if (isB) {
-      a('Add task', 'Tab', () => addTasks(id, 1));
+      a('Add task', 'Tab', () => addTasks(id, 1));   // Tab: inside the selected row, as everywhere in the app
       a('Add tasks… (how many?)', '', () => askTasks(id));
     }
-    if (!isP && !isB) a('Add task after this', 'Tab', () => addTask(id));
+    if (isP) a('Add task (not in a ' + def.name.toLowerCase() + ')', '', () => addTasks(id, 1));
+    if (!isP && !isB) {
+      a('Add task after this', '', () => addTask(id));
+      a('Add subtask', 'Tab', () => addTasks(id, 1));
+      a('Add subtasks… (how many?)', '', () => askTasks(id));
+    }
     a('Add milestone', '', () => addMarker('milestone', id));
     a('Add deliverable', '', () => addMarker('deliverable', id));
     items.push(null);
@@ -419,7 +426,7 @@
       const def = blockDef(pid), kname = rowKindName(spec.id, pid);
       const blockSel = isP ? `<div class="gef"><label>Blocks</label><select data-ge="blocks" title="What the first level of this project is called">${Object.keys(BLOCKS).map(k => `<option value="${k}" ${k === blockKey(pid) ? 'selected' : ''}>${BLOCKS[k].name}s</option>`).join('')}</select></div>` : '';
       const hint = isProj ? 'The project’s own start and end.' : n.kind === 'group' ? 'Leave the dates empty to span its tasks.' : 'Only an end: a deadline. Both: a period. Type “+30” in End for 30 days after the start.';
-      const adds = (isP || isBlock ? `<button class="gbtn" data-ge="addtask" title="Add a task inside">+ Task</button>` : '') + (isP ? `<button class="gbtn" data-ge="addblock">+ ${E(def.short)}</button>` : '')
+      const adds = (isP || isBlock ? `<button class="gbtn" data-ge="addtask" title="Add a task inside">+ Task</button>` : `<button class="gbtn" data-ge="addsub" title="Add a subtask (Tab)">+ Subtask</button>`) + (isP ? `<button class="gbtn" data-ge="addblock">+ ${E(def.short)}</button>` : '')
         + `<button class="gbtn" data-ge="addms" title="Add a milestone here">◆ Milestone</button><button class="gbtn" data-ge="adddl" title="Add a deliverable here">▣ Deliverable</button>`;
       h = `<div class="gehead"><b>${E(kname)}</b><button class="dx" data-ge="close" title="Close (Esc)">${ICON('x')}</button></div>
         <div class="gef"><label>Name</label><input data-ge="title" value="${E(n.title || '')}" placeholder="${E(kname)} name" spellcheck="true"></div>
@@ -552,6 +559,7 @@
     if (k === 'del') return removeFromCard();
     if (!saveCard()) return;
     if (k === 'addtask') addTask(c.id);
+    else if (k === 'addsub') addTasks(c.id, 1);
     else if (k === 'addblock') addBlock();
     else if (k === 'addms') addMarker('milestone', c.id);
     else if (k === 'adddl') addMarker('deliverable', c.id);
@@ -728,7 +736,7 @@
     if (!shown && !selDep && ['Delete', 'Backspace', 'Enter', 'Tab', 'Insert', 'F2', ' '].includes(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); return; }   // the selected item is not on this chart: do not delete or add things the user cannot see
     if (!selDep && shown && !e.ctrlKey && !e.metaKey && !e.altKey) {   // the chart's own keys for the selected row
       if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); return editSelected(); }
-      if ((e.key === 'Tab' && !e.shiftKey) || e.key === 'Insert') { e.preventDefault(); e.stopPropagation(); return addTask(); }
+      if ((e.key === 'Tab' && !e.shiftKey) || e.key === 'Insert') { e.preventDefault(); e.stopPropagation(); return addTasks(S.sel, 1); }   // inside the selected row (a task in a block, a subtask under a task), as in the map
     }
     if ((e.key === 'Delete' || e.key === 'Backspace') && selDep && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); e.stopPropagation(); const s = selDep; selDep = null; link(s.from, s.to, false); return; }
     if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {   // here Alt+arrows move dates; never let them fall through to indent / outdent

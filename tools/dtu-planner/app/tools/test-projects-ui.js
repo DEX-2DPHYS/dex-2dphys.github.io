@@ -312,11 +312,19 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
   // review fixes in the main project
   await page.evaluate(() => OTT.cmd.select('a')); await page.waitForTimeout(150);
   await page.focus('#gantt'); await page.keyboard.press('Tab'); await page.waitForTimeout(300);
-  ok('Tab on a loose task in the project adds the next task beside it, not inside it', await page.evaluate(() => OTT.S.ed.nodes[OTT.S.sel].parent === 'proj' && OTT.S.ed.nodes.proj.children.indexOf(OTT.S.sel) === OTT.S.ed.nodes.proj.children.indexOf('a') + 1));
+  ok('Tab on a task adds a subtask inside it, within its dates (as in the map)', await page.evaluate(() => { const n = OTT.S.ed.nodes[OTT.S.sel], a = OTT.S.ed.nodes.a; return n.parent === 'a' && n.title === 'Subtask 1' && n.deadline >= a.deadline && (n.end || n.deadline) <= a.end; }));
   await page.keyboard.press('Tab'); await page.waitForTimeout(100);
   ok('Tab inside the card moves between its fields and stays in it', await page.evaluate(() => !!document.activeElement.closest('#gantt .gedit')));
   await page.keyboard.press('Escape');
   await page.evaluate(() => OTT.undo()); await page.waitForTimeout(250);
+  // a project of plain tasks: "+ Add task" at the end of the project adds one directly in it
+  const pk0 = await page.evaluate(() => OTT.S.ed.nodes.proj.children.length);
+  await page.click('#gantt .gadd[data-add="task"][data-parent="proj"] text'); await page.waitForTimeout(300);
+  ok('“+ Add task” at the end adds a plain task in the project (no work package needed)', await page.evaluate((k) => { const n = OTT.S.ed.nodes[OTT.S.sel]; return OTT.S.ed.nodes.proj.children.length === k + 1 && n.parent === 'proj' && !n.kind && /^Task \d+$/.test(n.title); }, pk0));
+  await page.keyboard.press('Escape');
+  await page.click('#gantt .gl[data-id="a"]', { button: 'right' }); await page.waitForTimeout(200);
+  ok('right-click on a task offers subtasks', await page.evaluate(() => [...document.querySelectorAll('#ctxmenu button span')].some(b => b.textContent === 'Add subtasks… (how many?)')));
+  await page.keyboard.press('Escape'); await page.evaluate(() => { document.querySelector('#ctxmenu').hidden = true; OTT.undo(); }); await page.waitForTimeout(250);
   await page.evaluate(() => OTT.cmd.addSteps('a', [{ title: 'Sample ready', date: '2027-01-15', type: 'milestone', ref: 'M7' }])); await page.waitForTimeout(250);
   await page.dblclick('#gantt .gl[data-id="b"]'); await page.waitForTimeout(250);
   await page.fill('#gantt .gedit [data-ge="title"]', 'Write the paper');

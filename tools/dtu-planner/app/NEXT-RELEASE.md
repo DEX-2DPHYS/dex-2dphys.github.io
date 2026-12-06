@@ -14,7 +14,7 @@ Last release: **0.5.0** (2026-12-06, tag `dtu-planner-v0.5.0`, built by the work
 
 - **Build the project in the chart** (Charts view, Gantt and the other types):
   - Toolbar **+ WP** (adds a work package to the project, named WP<n> and opened for its name), **+ Task** (in the selected work
-    package, after the selected task, 30 days from the end of the one before, kept inside the project; named T<wp>.<n>; also Tab),
+    package, after the selected task, 30 days from the end of the one before, kept inside the project; named T<wp>.<n>),
     **◆ Milestone** / **▣ Deliverable** (on the selected row, at its end; numbered M<n> and D<wp>.<n>), **Edit…** (also Enter or
     double-click a bar or a name).
   - **Edit card**: name, start and end (DD/MM/YY, 1 Dec, +30 from the start; only an end = a deadline; a work package left empty
@@ -29,6 +29,9 @@ Last release: **0.5.0** (2026-12-06, tag `dtu-planner-v0.5.0`, built by the work
     (on screen only, never in an export).
   - **Right-click a row**: on a work package *Add task*, *Add tasks… (how many?)* (they share the rest of its period), milestone,
     deliverable, rename/dates, add a work package after it, delete; *All commands…* opens the usual menu.
+  - **Work packages are optional**: a project can be plain tasks and subtasks. “+ Add task” at the end of the chart adds a task
+    directly in the project; **Tab** (or Ins) adds inside the selected row, as in the map — a task in a work package, a subtask under
+    a task (within its dates); right-click a task for *Add subtask* / *Add subtasks… (how many?)*.
   - Only subcategories directly in the project count as blocks; loose tasks there stay tasks (new ones go next to them). Numbers
     continue from the highest T3.n / D3.n / Mn already there.
   - The chart now fills the window height (it used to stop below the last row).
