@@ -944,48 +944,36 @@ a.aname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .tli .stype { font-size: 11px; margin-left: 4px; max-width: 106px; }
 .tli .sref { width: 52px; font-size: 11px; margin-left: 3px; }
 
-/* ---------- gantt ---------- */
-#gantt { display: none; flex-direction: column; overflow: hidden; }
+/* ---------- project charts (Gantt and friends); the chart itself is an SVG with its colours inside ---------- */
+#gantt { display: none; flex-direction: column; overflow: hidden; position: relative; }
 #gantt.on { display: flex; }
-.gtop { display: flex; align-items: center; gap: 8px; padding: 10px 16px; flex: 0 0 auto; }
-.gtop select { max-width: 280px; }
+.gtop { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 10px 16px; flex: 0 0 auto; }
+.gtop select { max-width: 240px; }
 .gtop .grow { flex: 1; }
+.gsep { width: 1px; height: 18px; background: var(--line, #ddd); margin: 0 4px; }
+.gopt { font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .gempty { margin: 40px auto; max-width: 420px; text-align: center; color: var(--muted, #777); line-height: 1.6; }
-.gscroll { flex: 1 1 auto; overflow: auto; position: relative; }
-.gcols { display: flex; position: relative; }
-.glabels { position: sticky; left: 0; z-index: 3; background: var(--bg, #fff); border-right: 1px solid var(--line, #ddd); flex: 0 0 auto; }
-.ghead { border-bottom: 1px solid var(--line, #ddd); position: relative; box-sizing: border-box; font-weight: 600; font-size: 12.5px; padding: 6px 10px; }
-.glabels .ghead { display: flex; align-items: flex-end; }
-.gm { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line, #ddd); font-size: 11px; padding: 4px 4px; box-sizing: border-box; overflow: hidden; white-space: nowrap; color: var(--muted, #777); }
-.gm.yr { border-left-color: var(--accent); } .gm b { display: block; color: var(--fg, #222); }
-.glab { display: flex; align-items: center; gap: 4px; font-size: 12.5px; cursor: pointer; box-sizing: border-box; border-bottom: 1px solid transparent; white-space: nowrap; overflow: hidden; }
-.glab.project, .glab.group { font-weight: 600; }
-.glab.sel, .grow-line.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.glab.done .gt { text-decoration: line-through; opacity: .6; }
-.gfold { width: 16px; flex: 0 0 16px; background: none; border: 0; cursor: pointer; padding: 0; color: inherit; }
-.gtag.bad { font-style: normal; font-size: 10.5px; color: var(--u3); margin-left: auto; padding-right: 6px; }
-.gplot { position: relative; flex: 0 0 auto; }
-.gbody { position: relative; }
-.grow-line { position: absolute; left: 0; box-sizing: border-box; border-bottom: 1px solid var(--line, #eee); cursor: pointer; }
-.grow-line.alt { background: color-mix(in srgb, currentColor 3%, transparent); }
-.gbar { position: absolute; top: 7px; height: 16px; border-radius: 4px; background: color-mix(in srgb, var(--c) 35%, transparent); border: 1.5px solid var(--c); box-sizing: border-box; overflow: hidden; }
-.gbar .gfill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c); opacity: .8; }
-.gbar.project { top: 9px; height: 12px; }
-.gbar.group { top: 10px; height: 10px; border-radius: 2px; }
-.gbar.rolled { background-image: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in srgb, var(--c) 30%, transparent) 4px 8px); }
-.gbar.done { opacity: .55; }
-.gbar.slipped { border-color: var(--u3); background: color-mix(in srgb, var(--u3) 30%, transparent); }
-.gbar.late { border-style: dashed; }
-.gbar.point { width: 12px; height: 12px; top: 9px; background: none; border: 0; overflow: visible; }
-.gbar.point i { display: block; width: 11px; height: 11px; background: var(--c); transform: rotate(45deg); border-radius: 2px; }
-.gmk { position: absolute; top: 5px; font-size: 14px; line-height: 20px; color: var(--accent); white-space: nowrap; z-index: 2; }
-.gmk span { font-size: 10.5px; margin-left: 2px; color: var(--muted, #777); }
-.gmk.late { color: var(--u3); } .gmk.done { opacity: .5; }
-.gtoday { position: absolute; top: 0; width: 0; border-left: 2px solid var(--u3); z-index: 1; pointer-events: none; }
-.gund { padding: 8px 16px; font-size: 12.5px; border-top: 1px solid var(--line, #ddd); flex: 0 0 auto; }
-.gund a { display: inline-block; margin: 2px 8px 2px 0; padding: 1px 8px; border: 1px solid var(--line, #ccc); border-radius: 10px; cursor: pointer; }
-.gund a.sel { border-color: var(--accent); }
-.gbar.edit { cursor: grab; } .gbar.edit.dragging { cursor: grabbing; box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 4; }
-.gbar .gh { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; z-index: 2; }
-.gbar .gh.l { left: -1px; } .gbar .gh.r { right: -1px; }
-.gbar .gh:hover { background: color-mix(in srgb, var(--c) 60%, transparent); }
+.gscroll { flex: 1 1 auto; overflow: auto; position: relative; margin: 0 16px; border: 1px solid var(--line, #ddd); border-radius: 8px; background: var(--bg, #fff); }
+.gscroll svg { display: block; user-select: none; -webkit-user-select: none; }
+.ghint { padding: 6px 18px 8px; font-size: 12px; color: var(--muted, #777); flex: 0 0 auto; }
+.gtip { position: absolute; z-index: 20; background: #1d2228; color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 5px; pointer-events: none; white-space: nowrap; }
+.gchart .gb[data-edit] { cursor: grab; }
+.gchart .gh { cursor: ew-resize; }
+.gchart .gl, .gchart .gcell { cursor: pointer; }
+.gchart .gm[data-edit] { cursor: ew-resize; }
+.gchart .gport { opacity: 0; cursor: crosshair; transition: opacity .1s; }
+.gchart .gb:hover .gport, .gchart .gport:hover { opacity: 1; }
+.gchart .gghost { fill: rgba(60, 130, 230, .25); stroke: #3c82e6; stroke-width: 1.5; stroke-dasharray: 4 2; pointer-events: none; }
+.gchart .gghost.draw { fill: rgba(60, 170, 90, .25); stroke: #3caa5a; }
+.gchart .glink { stroke: #3c82e6; stroke-width: 2; stroke-dasharray: 4 3; pointer-events: none; }
+.gchart .gtarget rect, .gchart rect.gtarget { stroke: #3c82e6 !important; stroke-width: 2.5 !important; }
+.gchart .gdep .hit { cursor: pointer; }
+.gchart .gdep:hover path:not(.hit) { stroke-width: 2.4; }
+.gchart .gfold { cursor: pointer; }
+.gfmt { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.achips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.achip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 4px 2px 8px; border: 1px solid var(--line, #ccc); border-radius: 10px; }
+.achip i { font-style: normal; color: var(--muted, #777); } .achip.bad { border-color: var(--u3); color: var(--u3); }
+.achip .mini { width: 18px; height: 18px; padding: 0; }
+.gbtn { font: inherit; font-size: 12.5px; padding: 4px 12px; border: 1px solid var(--line, #ccc); border-radius: 8px; background: var(--card, #fff); color: inherit; cursor: pointer; }
+.gbtn:hover { border-color: var(--accent); } .gbtn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }

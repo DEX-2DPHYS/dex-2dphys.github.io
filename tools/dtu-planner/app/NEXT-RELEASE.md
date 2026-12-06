@@ -33,7 +33,7 @@ Groundwork for project nodes (no visible change yet):
 new step fields (`type`, `ref`) when they load and save a file.
 - Right-click / inspector › **Make project**: dates, status, funder, grant no., web page, logo; health line; tasks inside inherit the project end.
 - Timeline steps in a project can be a **milestone ◆** or **deliverable ▣** with a reference (D1.2).
-- **Gantt** view for one project; drag bars to move or resize dates.
+- **Charts** view for one project: Gantt, swimlanes, milestone timeline, month grid and task list, in five styles; edit by dragging, link tasks (arrows), export as PNG / SVG / PDF / clipboard. New field `after` (dependencies): install 0.5.0 everywhere first.
 - Done / on-hold projects are quiet inside; planned ones wait for their start.
 - Calendar: project strips and milestones; Outlook file: project span and milestones; reminders: project end, slipped work spans.
 - Work spans (start–end) inside a project ramp towards their end and turn overdue when they end unfinished.

@@ -84,4 +84,28 @@ test('dragging: move keeps the length, resize changes one end, bad results are r
   assert.strictEqual(P.drag(p, 'right', -1), null);
 });
 
+test('dependencies: listed with conflicts, cycles refused, links added and removed', () => {
+  const { ed, der } = fixture();
+  ed.nodes.b.after = ['a'];          // a ends 31 Dec 2026, b is due 15 Feb 2027: fine
+  ed.nodes.a.after = ['d'];          // d ends 1 Nov, a starts 1 Oct: conflict
+  ed.nodes.e.after = ['zzz'];        // dangling: ignored
+  M.validate(ed);
+  assert.deepStrictEqual(ed.nodes.e.after, undefined, 'validate drops ids that do not exist');
+  const sch = P.schedule(ed, M.derive(ed, M.defaultSettings(), TODAY), 'p', TODAY);
+  const dep = (f, t) => sch.deps.find(x => x.from === f && x.to === t);
+  assert.strictEqual(dep('a', 'b').conflict, false);
+  assert.strictEqual(dep('d', 'a').conflict, true);
+  assert.strictEqual(sch.deps.length, 2);
+  assert.strictEqual(P.wouldCycle(ed, 'b', 'a'), true, 'b follows a, so a may not follow b');
+  assert.strictEqual(P.wouldCycle(ed, 'b', 'e'), false);
+  assert.strictEqual(P.wouldCycle(ed, 'a', 'a'), true);
+  assert.deepStrictEqual(P.withLink(ed.nodes.b, 'c', true), ['a', 'c']);
+  assert.strictEqual(P.withLink(ed.nodes.b, 'a', true), null);
+  assert.deepStrictEqual(P.withLink(ed.nodes.b, 'a', false), []);
+  assert.ok(!sch.deps.some(x => x.unknown), 'all linked rows here are dated');
+  const sch2 = P.schedule(ed, M.derive(ed, M.defaultSettings(), TODAY), 'p', TODAY);
+  ed.nodes.c.after = ['a']; M.validate(ed);
+  assert.ok(P.schedule(ed, M.derive(ed, M.defaultSettings(), TODAY), 'p', TODAY).deps.find(x => x.to === 'c').unknown, 'undated follower: unknown');
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));

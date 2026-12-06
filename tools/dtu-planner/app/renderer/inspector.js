@@ -128,6 +128,7 @@
       else dl += `<div class="hint">One date = a deadline. Add an end date for a period (event, meeting, travel…).</div>`;
       h += section(d.end ? 'Period' : 'Date', dl);
       }
+      if (d.inProject || M.isProject(n)) h += OTT.project.afterSection(n, d, id, { section });
       h += section('Timeline', timelineBody(id, n, d), 'tlsec');
     }
     // person record
@@ -307,7 +308,7 @@
     if (b.dataset.reveal) { const a = n.attachments.find(x => x.id === b.dataset.reveal); ott.revealAttachment(a); return; }
     if (b.dataset.rmatt) { const a = n.attachments.find(x => x.id === b.dataset.rmatt); OTT.tx('Remove attachment', (c) => { const x = c.touch(id); x.attachments = x.attachments.filter(y => y.id !== a.id); }); OTT.toast(a.copied ? 'Removed from the task (the copied file stays in the tree folder)' : 'Removed from the task (the file itself is untouched)'); return; }
     const act = b.dataset.act;
-    if (act && /^(proj-|toproject$)/.test(act) && OTT.project.act(act, id)) return;
+    if (act && /^(proj-|toproject$|unafter$)/.test(act) && OTT.project.act(act, id, b.dataset.pred)) return;
     if (act === 'clear-deadline') return OTT.tx('Clear date', (c) => { const x = c.touch(id); x.deadline = null; delete x.end; });
     if (act === 'markdone') return C.setStage(id, M.STAGE_MAX);
     if (act === 'clearcolor') return OTT.tx('Calendar colour', (c) => { delete c.touch(id).color; });
@@ -380,6 +381,7 @@
         if (!p) OTT.toast('New person “' + v + '” added under People › Other');
         break;
       }
+      case 'addafter': if (t.value) { const v = t.value; t.blur(); OTT.project.link(v, id, true); } break;
       case 'pstatus': case 'pfunder': case 'pgrantNo': case 'phome': if (t.tagName === 'SELECT') t.blur(); OTT.project.setField(id, f.slice(1), t.value); break;
       case 'stk': addStakeholder(t); break;
       case 'balloc': case 'bspent': case 'bcur': {

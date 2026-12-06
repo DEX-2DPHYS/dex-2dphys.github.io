@@ -225,6 +225,11 @@
       }
       n.children = kids;
       for (const k of ['stakeholders', 'attachments', 'relates']) if (!Array.isArray(n[k])) n[k] = [];
+      if (n.after != null) {   // dependencies: ids of the nodes that must finish before this one starts (drawn in the Gantt view)
+        const ok = Array.isArray(n.after) ? [...new Set(n.after.filter(x => typeof x === 'string' && x !== id && ed.nodes[x]))] : [];
+        if (!Array.isArray(n.after) || ok.length !== n.after.length) fixes.push('bad dependencies on ' + id);
+        if (ok.length) n.after = ok; else delete n.after;
+      }
       if (n.project != null && (typeof n.project !== 'object' || Array.isArray(n.project))) { delete n.project; fixes.push('bad project block on ' + id); }
       else if (n.project) {
         for (const k of ['start', 'end']) if (n.project[k] != null && !isDate(n.project[k])) { delete n.project[k]; fixes.push('bad project ' + k + ' on ' + id); }
@@ -640,6 +645,7 @@
       const n = nodes[id];
       n.children = n.children.filter(c => nodes[c]);
       n.relates = (n.relates || []).filter(r => nodes[r]);
+      if (n.after) { n.after = n.after.filter(r => nodes[r]); if (!n.after.length) delete n.after; }
     }
     for (const id of rescued) { const q = nodes[nodes[id].parent]; if (q && !q.children.includes(id)) q.children.push(id); }
     // categories present in settings but not in src are added by syncCategories

@@ -609,6 +609,24 @@ function setupIpc() {
   h('phone:auto', () => { delete config.phoneDir; saveConfig(); scheduleExports(200); if (phoneCheck) setTimeout(phoneCheck, 300); return { ok: true, dir: phoneDir() }; });
   h('phone:sync', () => { runExports(); return { ok: true, dir: phoneSync.dir() }; });
   h('clip:read', () => clipboard.readText());
+  // a chart as a file: the user picks where (the renderer sends text for SVG, base64 for PNG)
+  h('file:saveAs', async (name, data, opts) => {
+    opts = opts || {};
+    const safe = String(name || 'chart').replace(/[\\/:*?"<>|]/g, '-');
+    const ext = (path.extname(safe) || '').slice(1).toLowerCase();
+    if (!['svg', 'png'].includes(ext)) return { ok: false, error: 'Only svg and png can be saved here.' };
+    const r = await dialog.showSaveDialog(win, { title: 'Save chart', defaultPath: path.join(config.exportDir && fs.existsSync(config.exportDir) ? config.exportDir : app.getPath('documents'), safe), filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+    if (r.canceled || !r.filePath) return { canceled: true };
+    config.exportDir = path.dirname(r.filePath); saveConfig();
+    atomicWrite(r.filePath, opts.base64 ? Buffer.from(String(data), 'base64') : String(data));
+    return { ok: true, file: r.filePath };
+  });
+  h('clip:image', (dataUrl) => {
+    const img = nativeImage.createFromDataURL(String(dataUrl));
+    if (img.isEmpty()) return { ok: false, error: 'Empty image' };
+    clipboard.writeImage(img);
+    return { ok: true };
+  });
   h('clip:write', (text) => { clipboard.writeText(String(text)); return { ok: true }; });
 
   ipcMain.on('app:titlebar', (_e, colors) => { try { win && win.setTitleBarOverlay(colors); } catch (_) {} });

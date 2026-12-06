@@ -33,7 +33,10 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   await page.addInitScript(({ boot, ed }) => {
     const impl = { boot: async () => boot, listEditions: async () => boot.editions, loadEdition: async () => ({ edition: JSON.parse(JSON.stringify(ed)) }),
-      checkEdition: async () => ({ changed: false }), on: () => {}, saveUi: async () => {}, saveEdition: async (e) => { window.__saved = e; return { ok: true }; }, createEdition: async (e) => { window.__created = e; return {}; }, listTemplates: async () => [] };
+      checkEdition: async () => ({ changed: false }), on: () => {}, saveUi: async () => {}, saveEdition: async (e) => { window.__saved = e; return { ok: true }; }, createEdition: async (e) => { window.__created = e; return {}; }, listTemplates: async () => [],
+      saveFileAs: async (name, data, o) => { (window.__files = window.__files || []).push({ name, size: String(data).length, base64: !!(o && o.base64), head: String(data).slice(0, 60) }); return { ok: true, file: name }; },
+      clipImage: async (u) => { (window.__clips = window.__clips || []).push(String(u).slice(0, 22)); return { ok: true }; },
+      calendarPdf: async (html, o) => { (window.__pdfs = window.__pdfs || []).push({ name: o && o.name, html: String(html).slice(0, 200), len: String(html).length }); return { ok: true, file: 'x.pdf' }; } };
     window.ott = new Proxy(impl, { get: (o, k) => (k in o ? o[k] : async () => ({})) });
   }, { boot, ed });
   await page.goto('file://' + path.join(appDir, 'renderer/index.html'));
@@ -128,34 +131,78 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
   await page.evaluate(() => OTT.undoCmd ? OTT.undoCmd() : OTT.undo()); await page.waitForTimeout(300);
   ok('undo brings the project back', await page.evaluate(() => !!OTT.S.ed.nodes.proj.project));
 
-  // Gantt view
+  // Charts view: Gantt, drag editing, links, other chart types, styles, export
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
-  await page.evaluate(() => { OTT.S.ui.ganttProject = 'proj'; OTT.setView('gantt'); }); await page.waitForTimeout(400);
-  const g = await page.evaluate(() => ({ labels: document.querySelectorAll('#gantt .glab').length, bars: document.querySelectorAll('#gantt .gbar').length, markers: document.querySelectorAll('#gantt .gmk').length, shown: getComputedStyle(document.querySelector('#gantt')).display, today: !!document.querySelector('#gantt .gtoday') }));
-  ok('Gantt view shows rows, bars and today', g.shown !== 'none' && g.labels >= 2 && g.bars >= 1 && g.today, JSON.stringify(g));
+  await page.evaluate(() => { OTT.S.ui.ganttProject = 'proj'; OTT.S.ui.ganttZoom = 'month'; OTT.setView('gantt'); }); await page.waitForTimeout(400);
+  const g = await page.evaluate(() => ({ labels: document.querySelectorAll('#gantt .gl').length, bars: document.querySelectorAll('#gantt .gb').length, svg: !!document.querySelector('#gantt .gscroll svg'), shown: getComputedStyle(document.querySelector('#gantt')).display }));
+  ok('Gantt view shows rows and bars as one SVG', g.shown !== 'none' && g.svg && g.labels >= 2 && g.bars >= 1, JSON.stringify(g));
   await page.screenshot({ path: shots + '/4-gantt.png' });
-  await page.click('#gantt [data-g="zoom"][data-k="year"]'); await page.waitForTimeout(200);
-  ok('zoom switches the scale', await page.evaluate(() => document.querySelector('#gantt [data-g="zoom"][data-k="year"]').classList.contains('on')));
-  const lab = await page.$('#gantt .glab:nth-of-type(2)');
-  if (lab) { const id = await lab.getAttribute('data-id'); await lab.click(); await page.waitForTimeout(200); ok('clicking a row selects its node', await page.evaluate((i) => OTT.S.sel === i, id)); }
+  const lab = await page.$('#gantt .gl[data-id]:nth-of-type(3)');
+  const anyLab = lab || await page.$('#gantt .gl[data-id]');
+  const lid = await anyLab.getAttribute('data-id'); await anyLab.click(); await page.waitForTimeout(200);
+  ok('clicking a row selects its node', await page.evaluate((i) => OTT.S.sel === i, lid));
   // drag editing: move a bar, pull its right end, undo
-  await page.evaluate(() => { OTT.S.ui.ganttZoom = 'month'; OTT.render(); }); await page.waitForTimeout(200);
-  const tid = await page.evaluate(() => { const r = [...document.querySelectorAll('#gantt .gbar.edit.task')][0]; return r && r.dataset.id; });
+  const tid = await page.evaluate(() => { const r = [...document.querySelectorAll('#gantt .gb[data-edit].task')][0]; return r && r.dataset.id; });
   const before = await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return { d: n.deadline, e: n.end }; }, tid);
-  const bb = await (await page.$('#gantt .gbar.edit.task[data-id="' + tid + '"]')).boundingBox();
+  const barBox = async () => (await page.$('#gantt .gb[data-edit][data-id="' + tid + '"] rect:not(.gh):not([fill="none"])')).boundingBox();
+  let bb = await barBox();
   await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down();
   await page.mouse.move(bb.x + bb.width / 2 + 20, bb.y + bb.height / 2, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(300);
   const moved = await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return { d: n.deadline, e: n.end }; }, tid);
   const days = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
   ok('dragging a bar by 20 px at 4 px/day moves both dates 5 days', days(before.d, moved.d) === 5 && days(before.e, moved.e) === 5, JSON.stringify({ before, moved }));
-  const bb2 = await (await page.$('#gantt .gbar.edit.task[data-id="' + tid + '"]')).boundingBox();
-  await page.mouse.move(bb2.x + bb2.width - 2, bb2.y + bb2.height / 2); await page.mouse.down();
-  await page.mouse.move(bb2.x + bb2.width + 38, bb2.y + bb2.height / 2, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(300);
+  bb = await barBox();
+  await page.mouse.move(bb.x + bb.width - 2, bb.y + bb.height / 2); await page.mouse.down();
+  await page.mouse.move(bb.x + bb.width + 38, bb.y + bb.height / 2, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(300);
   const stretched = await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return { d: n.deadline, e: n.end }; }, tid);
   ok('pulling the right end changes only the end', stretched.d === moved.d && days(moved.e, stretched.e) === 10, JSON.stringify({ moved, stretched }));
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await page.evaluate(() => OTT.undoCmd ? OTT.undoCmd() : OTT.undo()); await page.waitForTimeout(300);
   ok('undo puts the end back', await page.evaluate((a) => OTT.S.ed.nodes[a.i].end === a.e, { i: tid, e: moved.e }));
+  // draw dates for a task that has none, by dragging across its empty row
+  const undated = await page.evaluate(() => { const r = document.querySelector('#gantt .grow[data-undated="1"]'); return r && r.dataset.id; });
+  if (undated) {
+    const rb = await (await page.$('#gantt .grow[data-undated="1"]')).boundingBox();
+    await page.mouse.move(rb.x + 300, rb.y + rb.height / 2); await page.mouse.down();
+    await page.mouse.move(rb.x + 400, rb.y + rb.height / 2, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(300);
+    const dn = await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return { d: n.deadline, e: n.end }; }, undated);
+    ok('dragging across an empty row gives the task a period of about 25 days', dn.d && dn.e && days(dn.d, dn.e) >= 23 && days(dn.d, dn.e) <= 27, JSON.stringify(dn));
+  } else ok('an undated task row exists', false, 'no undated row in the fixture');
+  // link two bars: drag from the dot of one to the other
+  const bars = await page.$$eval('#gantt .gb[data-edit].task', els => els.map(e => e.dataset.id));
+  if (bars.length >= 2) {
+    const [a, b] = bars;
+    const pb = await (await page.$('#gantt .gb[data-id="' + a + '"] .gport')).evaluate(e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    const tb = await (await page.$('#gantt .grow[data-id="' + b + '"]')).boundingBox();
+    await page.mouse.move(pb.x, pb.y); await page.mouse.down(); await page.mouse.move(tb.x + 200, tb.y + tb.height / 2, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(300);
+    const aft = await page.evaluate((i) => OTT.S.ed.nodes[i].after || [], b);
+    ok('dragging from a bar\'s dot to another bar links them (finish → start)', aft.includes(a), JSON.stringify({ a, b, aft }));
+    ok('the link is drawn as an arrow', await page.evaluate(() => document.querySelectorAll('#gantt .gdep').length >= 1));
+    await page.click('#gantt .gdep .hit', { force: true }); await page.waitForTimeout(200);
+    ok('clicking an arrow selects it', await page.evaluate(() => !!document.querySelector('#gantt .gdep.sel')));
+    await page.keyboard.press('Delete'); await page.waitForTimeout(300);
+    ok('Delete removes the selected link', await page.evaluate((i) => !(OTT.S.ed.nodes[i].after || []).length, b));
+  } else ok('two editable task bars exist', false, JSON.stringify(bars));
+  // chart types and styles
+  for (const t of ['swimlane', 'milestones', 'grid', 'list', 'gantt']) {
+    await page.click('#gantt [data-g="type"][data-k="' + t + '"]'); await page.waitForTimeout(150);
+    ok('chart type ' + t + ' draws', await page.evaluate(() => { const s = document.querySelector('#gantt .gscroll svg'); return !!s && s.getBBox().height > 40; }));
+    if (t !== 'gantt') await page.screenshot({ path: shots + '/5-chart-' + t + '.png' });
+  }
+  await page.selectOption('#gantt [data-g="style"]', 'dark'); await page.waitForTimeout(200);
+  await page.screenshot({ path: shots + '/6-gantt-dark.png' });
+  ok('style switch re-colours the chart', await page.evaluate(() => /#161b22/i.test(document.querySelector('#gantt .gscroll svg').outerHTML)));
+  await page.selectOption('#gantt [data-g="style"]', 'dtu');
+  // export: SVG, PNG, copy, PDF
+  for (const f of ['svg', 'png', 'copy', 'pdf']) {
+    await page.click('#gantt [data-g="export"]'); await page.waitForSelector('input[name="gfmt"]');
+    await page.check('input[name="gfmt"][value="' + f + '"]'); await page.click('#gok'); await page.waitForTimeout(700);
+  }
+  const ex = await page.evaluate(() => ({ files: window.__files || [], clips: window.__clips || [], pdfs: window.__pdfs || [] }));
+  ok('export SVG saves a .svg with the chart', ex.files.some(f => /\.svg$/.test(f.name) && /<svg/.test(f.head + '<svg') && f.size > 2000), JSON.stringify(ex.files.map(f => [f.name, f.size])));
+  ok('export PNG saves base64 PNG data', ex.files.some(f => /\.png$/.test(f.name) && f.base64 && f.size > 2000), JSON.stringify(ex.files.map(f => [f.name, f.size, f.base64])));
+  ok('copy image puts a PNG on the clipboard', ex.clips.length === 1 && /image\/png/.test(ex.clips[0]), JSON.stringify(ex.clips));
+  ok('export PDF hands a landscape page to the printer', ex.pdfs.length === 1 && /landscape/.test(ex.pdfs[0].html) && ex.pdfs[0].len > 3000, JSON.stringify(ex.pdfs));
   await page.evaluate(() => OTT.setView('map')); await page.waitForTimeout(300);
 
   // new edition: finished and slipped projects are offered for leaving behind

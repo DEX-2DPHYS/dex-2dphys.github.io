@@ -1,96 +1,74 @@
-/* DTU Planner — Gantt view of one project. Rows and bars come from shared/project.js (schedule); this file draws them
-   and handles selecting. Dates are never invented here: a row shows the dates its node carries (or its tasks' span). */
+/* DTU Planner — project charts view. The picture itself is an SVG string made by shared/chart.js (five chart types, five
+   styles); this file puts it on screen, handles editing on top of it and exports it:
+     drag a bar to move it, pull an end to resize, drag across an empty row to give a task its dates,
+     drag from a bar's dot to another bar to link them (finish → start), double-click a row to add a milestone
+     (Shift: deliverable), drag a milestone to move it, Alt+←/→ to nudge the selected task by a day (Shift: a week).
+   Dates are never invented here: a row shows the dates its node carries (or its tasks' span). */
 (function () {
   'use strict';
   const S = OTT.S, C = OTT.cmd;
-  const P = OTTProject;
+  const P = OTTProject, CH = OTTChart;
   const box = $('#gantt');
-  const LABEL_W = 270, ROW_H = 30, HEAD_H = 46;
-  const ZOOMS = [{ k: 'week', ppd: 12, name: 'Weeks' }, { k: 'month', ppd: 4, name: 'Months' }, { k: 'year', ppd: 1.3, name: 'Years' }];
-  let scrollX = null;            // horizontal scroll of the chart (kept while the view is redrawn)
-  const collapsed = new Set();   // rows folded in this session
+  let scrollX = null, scrollY = 0;        // chart scroll, kept while the view is redrawn
+  let selDep = null;                       // the link picked by a click: { from, to }
+  const collapsed = new Set();             // rows folded in this session
+  let last = null;                         // { sch, out } of the latest draw (geometry for the pointer code)
 
-  OTT.registerView({ id: 'gantt', icon: 'gantt', label: 'Gantt', title: 'Gantt chart of one project', el: '#gantt', typeToEdit: false });
+  OTT.registerView({ id: 'gantt', icon: 'gantt', label: 'Gantt', title: 'Project charts: Gantt, swimlanes, milestones, month grid, list', el: '#gantt', typeToEdit: false });
 
-  const projects = () => [...Object.values(S.ed.nodes)].filter(n => M.isProject(n));
+  const ui = (k, d) => (S.ui['gantt' + k] != null ? S.ui['gantt' + k] : d);
+  const setUi = (k, v) => { S.ui['gantt' + k] = v; OTT.saveUiSoon(); };
+  const projects = () => Object.values(S.ed.nodes).filter(n => M.isProject(n));
   /** The project shown: the one picked, else the one around the selection, else the first. */
   function current() {
     const all = projects();
     if (!all.length) return null;
-    const picked = S.ui.ganttProject && S.ed.nodes[S.ui.ganttProject] && M.isProject(S.ed.nodes[S.ui.ganttProject]) ? S.ui.ganttProject : null;
-    if (picked) return picked;
+    const picked = ui('Project', null);
+    if (picked && S.ed.nodes[picked] && M.isProject(S.ed.nodes[picked])) return picked;
     const d = S.der.get(S.sel) || {};
     return d.isProject ? S.sel : d.inProject || all[0].id;
   }
-  const zoom = () => ZOOMS.find(z => z.k === S.ui.ganttZoom) || ZOOMS[1];
+  const opts = (extra) => Object.assign({
+    type: ui('Type', 'gantt'), style: ui('Style', 'dtu'), zoom: ui('Zoom', 'month'), deps: ui('Deps', true), compact: ui('Compact', false),
+    monthNumbers: ui('MonthNo', 'calendar'), collapsed, sel: S.sel, selDep, catColor: OTT.catColor, interactive: true,
+  }, extra || {});
+  const schedule = (pid) => P.schedule(S.ed, S.der, pid, M.todayStr());
 
-  function monthHeader(range, ppd) {
-    let s = '';
-    const [y0, m0] = range.start.split('-').map(Number);
-    for (let y = y0, m = m0; ; m++) {
-      if (m > 12) { m = 1; y++; }
-      const a = y + '-' + String(m).padStart(2, '0') + '-01';
-      if (a > range.end) break;
-      const left = Math.max(0, P.dayOf(range, a)) * ppd;
-      const next = m === 12 ? (y + 1) + '-01-01' : y + '-' + String(m + 1).padStart(2, '0') + '-01';
-      const w = (Math.min(P.dayOf(range, next), P.dayOf(range, range.end) + 1) - Math.max(0, P.dayOf(range, a))) * ppd;
-      const name = new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'short' });
-      s += `<div class="gm ${m === 1 ? 'yr' : ''}" style="left:${left}px;width:${w}px">${w > 26 ? E(name) : ''}${m === 1 || (a === range.start.slice(0, 8) + '01' && left === 0) ? '<b>' + y + '</b>' : ''}</div>`;
-    }
-    return s;
+  // ---------- drawing ----------
+  function toolbar(pid, sch, type) {
+    const o = projects().map(n => `<option value="${n.id}" ${n.id === pid ? 'selected' : ''}>${E(OTT.title(n))}</option>`).join('');
+    const chips = (list, cur, key) => list.map(x => `<button class="chip ${x.id === cur ? 'on' : ''}" data-g="${key}" data-k="${x.id}" title="${E(x.hint || '')}">${E(x.name)}</button>`).join('');
+    const styles = Object.keys(CH.STYLES).map(k => `<option value="${k}" ${k === ui('Style', 'dtu') ? 'selected' : ''}>${E(CH.STYLES[k].name)}</option>`).join('');
+    const zooms = (type === 'gantt' || type === 'swimlane') ? `<span class="gsep"></span>` + Object.keys(CH.ZOOMS).map(k => `<button class="chip ${ui('Zoom', 'month') === k ? 'on' : ''}" data-g="zoom" data-k="${k}">${CH.ZOOMS[k].name}</button>`).join('') : '';
+    const deps = (type === 'gantt' || type === 'swimlane') ? `<label class="gopt" title="Show the links between tasks"><input type="checkbox" data-g="deps" ${ui('Deps', true) ? 'checked' : ''}> Links</label>` : '';
+    const mno = type === 'grid' ? `<label class="gopt" title="Number the columns M1, M2… from the project start"><input type="checkbox" data-g="monthno" ${ui('MonthNo', 'calendar') === 'project' ? 'checked' : ''}> Project months</label>` : '';
+    return `<div class="gtop"><select data-g="project" title="Project shown">${o}</select><span class="gsep"></span>${chips(CH.TYPES, type, 'type')}${zooms}
+      <span class="gsep"></span><select data-g="style" title="Colours and look">${styles}</select>${deps}${mno}
+      <label class="gopt" title="Tighter rows"><input type="checkbox" data-g="compact" ${ui('Compact', false) ? 'checked' : ''}> Compact</label>
+      <span class="hint">${E(M.projectLabel(S.der.get(pid)) || '')}</span><span class="grow"></span>
+      ${selDep ? '<button class="gbtn" data-g="unlink" title="Remove the selected link (Delete)">Remove link</button>' : ''}
+      <button class="gbtn" data-g="today" title="Scroll to today">Today</button><button class="gbtn pri" data-g="export" title="Save as PNG, SVG or PDF, or copy">Export…</button></div>`;
   }
-
-  function barHtml(r, range, ppd, color) {
-    if (!r.start) return '';
-    const x = P.dayOf(range, r.start) * ppd;
-    const cls = ['gbar', r.kind, r.done ? 'done' : '', r.slipped ? 'slipped' : '', r.late ? 'late' : '', r.rolled ? 'rolled' : '', r.point ? 'point' : ''].filter(Boolean).join(' ');
-    const tip = E(r.title + ' — ' + (r.point ? OTT.fmtDate(r.end) : OTT.fmtRange(r.start, r.end)) + (r.rolled ? ' (from its tasks)' : '') + (r.slipped ? ' — ended, not done' : '') + (r.late ? ' — ends after the project' : ''));
-    if (r.point) return `<div class="${cls} edit" data-id="${r.id}" data-x="${x - 6}" style="left:${x - 6}px;--c:${color}" title="${tip}"><i></i></div>`;
-    const w = Math.max(6, (P.dayOf(range, r.end) - P.dayOf(range, r.start) + 1) * ppd);
-    const fill = r.progress != null ? `<span class="gfill" style="width:${Math.round(r.progress * 100)}%"></span>` : '';
-    const grips = r.rolled ? '' : '<b class="gh l" data-grip="left"></b><b class="gh r" data-grip="right"></b>';   // a rolled-up bar has no dates of its own to drag
-    return `<div class="${cls} ${r.rolled ? '' : 'edit'}" data-id="${r.id}" data-x="${x}" style="left:${x}px;width:${w}px;--c:${color}" title="${tip}">${fill}${grips}</div>`;
-  }
-  function markerHtml(m, rid, range, ppd) {
-    const x = P.dayOf(range, m.date) * ppd;
-    return `<div class="gmk ${m.type} ${m.done ? 'done' : ''} ${m.late ? 'late' : ''}" data-id="${rid}" style="left:${x - 7}px" title="${E((m.ref ? m.ref + ' · ' : '') + m.title + ' — ' + OTT.fmtDate(m.date))}">${m.type === 'milestone' ? '◆' : '▣'}${m.ref ? '<span>' + E(m.ref) + '</span>' : ''}</div>`;
-  }
-
   function render() {
+    const prev = $('.gscroll', box);
+    if (prev) { scrollX = prev.scrollLeft; scrollY = prev.scrollTop; }
     const pid = current();
-    if (!pid) { box.innerHTML = '<div class="gempty"><b>No project yet.</b><br>Select a task or subcategory and choose <i>Make project</i> (right-click, or in the details).</div>'; return; }
-    const sch = P.schedule(S.ed, S.der, pid, M.todayStr());
-    const z = zoom();
-    const opts = projects().map(n => `<option value="${n.id}" ${n.id === pid ? 'selected' : ''}>${E(OTT.title(n))}</option>`).join('');
-    const bar = `<div class="gtop"><select data-g="project" title="Project shown">${opts}</select>${ZOOMS.map(x => `<button class="chip ${x === z ? 'on' : ''}" data-g="zoom" data-k="${x.k}">${x.name}</button>`).join('')}<span class="hint">${E(M.projectLabel(S.der.get(pid)) || '')}</span><span class="grow"></span><button class="mini txt" data-g="today" title="Scroll to today">Today</button></div>`;
-    if (!sch.range) { box.innerHTML = bar + '<div class="gempty">This project has no dates yet. Set its start and end in the details, or give tasks inside it a date.</div>'; return; }
-    const range = { start: M.addDays(sch.range.start, -7), end: M.addDays(sch.range.end, 14) };
-    const days = P.dayOf(range, range.end) + 1, W = Math.ceil(days * z.ppd);
-    // rows hidden because an ancestor is folded
-    const hidden = (r) => { for (let p = r.parent; p; ) { if (collapsed.has(p)) return true; const pr = sch.rows.find(x => x.id === p); p = pr ? pr.parent : null; } return false; };
-    const vis = sch.rows.filter(r => !hidden(r));
-    const dated = vis.filter(r => !r.undated), undated = vis.filter(r => r.undated);
-    let labels = '', plot = '';
-    dated.forEach((r, i) => {
-      const color = OTT.catColor((S.der.get(r.id) || {}).cat);
-      const fold = r.hasChildren ? `<button class="gfold" data-g="fold" data-id="${r.id}" title="Fold / unfold">${collapsed.has(r.id) ? '▸' : '▾'}</button>` : '<span class="gfold"></span>';
-      labels += `<div class="glab ${r.kind} ${r.id === S.sel ? 'sel' : ''} ${r.done ? 'done' : ''}" data-id="${r.id}" style="height:${ROW_H}px;padding-left:${6 + r.depth * 16}px">${fold}<span class="gt">${E(r.title)}</span>${r.slipped ? '<i class="gtag bad">late</i>' : ''}</div>`;
-      plot += `<div class="grow-line ${i % 2 ? 'alt' : ''} ${r.id === S.sel ? 'sel' : ''}" style="top:${i * ROW_H}px;height:${ROW_H}px;width:${W}px" data-id="${r.id}">${barHtml(r, range, z.ppd, color)}${r.markers.map(m => markerHtml(m, r.id, range, z.ppd)).join('')}</div>`;
-    });
-    const todayX = P.dayOf(range, sch.today) * z.ppd;
-    const lines = `<div class="gtoday" style="left:${todayX}px;height:${dated.length * ROW_H}px"></div>`;
-    const und = undated.length ? `<div class="gund"><b>No dates yet</b> — ${undated.map(r => `<a data-id="${r.id}" class="${r.id === S.sel ? 'sel' : ''}">${E(r.title)}</a>`).join('')}</div>` : '';
-    box.innerHTML = bar + `<div class="gscroll"><div class="gcols" style="width:${LABEL_W + W}px"><div class="glabels" style="width:${LABEL_W}px"><div class="ghead" style="height:${HEAD_H}px">${E(sch.project.title)}</div>${labels}</div><div class="gplot" style="width:${W}px"><div class="ghead" style="height:${HEAD_H}px;width:${W}px">${monthHeader(range, z.ppd)}</div><div class="gbody" style="height:${dated.length * ROW_H}px;width:${W}px">${plot}${lines}</div></div></div></div>${und}`;
+    if (!pid) { box.innerHTML = '<div class="gempty"><b>No project yet.</b><br>Select a task or subcategory and choose <i>Make project</i> (right-click, or in the details).</div>'; last = null; return; }
+    const sch = schedule(pid), type = ui('Type', 'gantt');
+    if (selDep && !sch.deps.some(d => d.from === selDep.from && d.to === selDep.to)) selDep = null;
+    const head = toolbar(pid, sch, type);
+    if (!sch.range) { box.innerHTML = head + '<div class="gempty">This project has no dates yet. Set its start and end in the details, or give tasks inside it a date.</div>'; last = null; return; }
+    const out = CH.render(sch, opts({ project: S.ed.nodes[pid].project }));
+    last = { sch, out, pid };
+    const hint = type === 'gantt' || type === 'swimlane' ? 'Drag a bar to move it · pull an end to resize · drag across an empty row to set dates · drag from a bar’s dot to another bar to link · double-click to add a milestone (Shift: deliverable)' : 'Click a row to select it.';
+    box.innerHTML = head + `<div class="gscroll">${out.svg}</div><div class="ghint">${hint}</div><div class="gtip" hidden></div>`;
     const sc = $('.gscroll', box);
-    if (scrollX != null) sc.scrollLeft = scrollX; else sc.scrollLeft = Math.max(0, todayX - 200);
-    sc.addEventListener('scroll', () => { scrollX = sc.scrollLeft; });
+    sc.scrollTop = scrollY;
+    sc.scrollLeft = scrollX != null ? scrollX : (out.geom.x0 != null ? Math.max(0, out.geom.x0 + P.dayOf(out.geom.range, sch.today) * out.geom.ppd - 240) : 0);
   }
 
-  // ---------- dragging a bar: move it, or pull one end; the dates change when the mouse is released ----------
-  let drag = null, justDragged = false;
+  // ---------- editing ----------
   function applyDates(id, res, label) {
-    const n = S.ed.nodes[id];
-    if (!n) return;
     OTT.tx(label, (c) => {
       const x = c.touch(id);
       if (M.isProject(x)) {
@@ -101,67 +79,238 @@
       else x.deadline = res.end;
     });
   }
+  function setDates(id, start, end, label) {   // a task that had no dates gets them (a period, or just a deadline when it is one day)
+    OTT.tx(label, (c) => { const x = c.touch(id); x.deadline = start; if (end && end > start) x.end = end; else delete x.end; });
+  }
+  function link(from, to, on) {
+    const n = S.ed.nodes[to];
+    if (!n || !S.ed.nodes[from]) return;
+    if (on && P.wouldCycle(S.ed, from, to)) return OTT.toast('That would make the tasks wait for each other in a circle.', 'warn');
+    const after = P.withLink(n, from, on);
+    if (!after) return;
+    OTT.tx(on ? 'Link tasks' : 'Remove link', (c) => { const x = c.touch(to); if (after.length) x.after = after; else delete x.after; });
+    if (on) {
+      const d = last && last.sch.deps; const a = last && last.sch.rows.find(r => r.id === from), b = last && last.sch.rows.find(r => r.id === to);
+      if (a && b && a.end && b.start && b.start <= a.end) OTT.toast('“' + OTT.title(n) + '” starts before “' + OTT.title(S.ed.nodes[from]) + '” has ended — the link is shown in red.', 'info', 4500);
+    }
+  }
+  OTT.project = Object.assign(OTT.project || {}, { link });
+
+  // ---------- pointer: drag, draw, link ----------
+  let drag = null, justDragged = false;
+  const svgEl = () => $('.gscroll svg', box);
+  const tip = (txt, x, y) => { const t = $('.gtip', box); if (!t) return; t.hidden = !txt; if (txt) { t.textContent = txt; const r = box.getBoundingClientRect(); t.style.left = Math.min(r.width - 160, Math.max(0, x - r.left + 12)) + 'px'; t.style.top = (y - r.top + 14) + 'px'; } };
+  const fmtRange = (r) => r.start === r.end ? OTT.fmtDate(r.end) : OTT.fmtRange(r.start, r.end);
+  const ghost = (x, y, w, h, cls) => {
+    const svg = svgEl(); let g = svg.querySelector('.gghost');
+    if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); g.setAttribute('class', 'gghost'); svg.appendChild(g); }
+    g.setAttribute('x', x); g.setAttribute('y', y); g.setAttribute('width', Math.max(2, w)); g.setAttribute('height', h); g.setAttribute('class', 'gghost ' + (cls || ''));
+  };
+  const clearGhost = () => { const g = svgEl() && svgEl().querySelector('.gghost, .glink'); document.querySelectorAll('#gantt .gghost, #gantt .glink').forEach(e => e.remove()); tip(''); };
+  const dayAtX = (clientX) => { const g = last.out.geom, r = svgEl().getBoundingClientRect(); return Math.floor((clientX - r.left - g.x0) / g.ppd); };
+
   box.addEventListener('pointerdown', (e) => {
-    const bar = e.target.closest('.gbar.edit');
-    if (!bar || e.button !== 0) return;
-    const sc = $('.gscroll', box), z = zoom();
-    drag = { id: bar.dataset.id, bar, mode: e.target.dataset.grip || 'move', x0: e.clientX, ppd: z.ppd, left: parseFloat(bar.style.left), width: parseFloat(bar.style.width) || 0, delta: 0, moved: false };
-    bar.setPointerCapture(e.pointerId);
-    e.preventDefault();
+    if (e.button !== 0 || !last || !last.out.geom.ppd) return;
+    const g = last.out.geom, svg = svgEl();
+    if (!svg || !svg.contains(e.target)) return;
+    const port = e.target.closest('[data-port]');
+    if (port) {
+      const bar = port.closest('.gb'), x = +bar.dataset.x + +bar.dataset.w + 7, y = +bar.dataset.y + +bar.dataset.h / 2;
+      drag = { kind: 'link', id: bar.dataset.id, x, y, moved: true };
+      const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      ln.setAttribute('class', 'glink'); ln.setAttribute('x1', x); ln.setAttribute('y1', y); ln.setAttribute('x2', x); ln.setAttribute('y2', y); svg.appendChild(ln);
+      box.setPointerCapture(e.pointerId); e.preventDefault(); return;
+    }
+    const mk = e.target.closest('.gm[data-edit]');
+    if (mk) { drag = { kind: 'marker', id: mk.dataset.id, step: mk.dataset.step, date: mk.dataset.date, x0: e.clientX, ppd: g.ppd, delta: 0, el: mk, moved: false }; box.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+    const bar = e.target.closest('.gb[data-edit]');
+    if (bar) {
+      drag = { kind: 'bar', id: bar.dataset.id, mode: e.target.dataset.grip || 'move', x0: e.clientX, ppd: g.ppd, bx: +bar.dataset.x, bw: +bar.dataset.w, by: +bar.dataset.y, bh: +bar.dataset.h, delta: 0, moved: false, el: bar };
+      box.setPointerCapture(e.pointerId); e.preventDefault(); return;
+    }
+    const row = e.target.closest('.grow[data-undated="1"]');
+    if (row) {
+      const rr = row.getBoundingClientRect();
+      drag = { kind: 'draw', id: row.dataset.id, d0: dayAtX(e.clientX), d1: dayAtX(e.clientX), y: +row.getAttribute('y'), h: +row.getAttribute('height'), moved: false, x0: e.clientX };
+      box.setPointerCapture(e.pointerId); e.preventDefault();
+    }
   });
   box.addEventListener('pointermove', (e) => {
-    if (!drag) return;
+    if (!drag || !last) return;
+    const g = last.out.geom;
+    if (drag.kind === 'link') {
+      const r = svgEl().getBoundingClientRect(), ln = svgEl().querySelector('.glink');
+      if (ln) { ln.setAttribute('x2', e.clientX - r.left); ln.setAttribute('y2', e.clientY - r.top); }
+      const t = document.elementFromPoint(e.clientX, e.clientY), tr = t && t.closest && t.closest('.gb[data-id], .gl[data-id], .grow[data-id], .gcell[data-id]');
+      document.querySelectorAll('#gantt .gtarget').forEach(x => x.classList.remove('gtarget'));
+      if (tr && tr.dataset.id !== drag.id) tr.classList.add('gtarget');
+      return;
+    }
     const dx = e.clientX - drag.x0;
     if (!drag.moved && Math.abs(dx) < 4) return;
     drag.moved = true;
-    const delta = Math.round(dx / drag.ppd), n = S.ed.nodes[drag.id];
-    const res = P.drag(n, drag.mode, delta);
-    drag.delta = res ? delta : drag.delta;
-    const d = drag.delta * drag.ppd, b = drag.bar;
-    if (drag.mode === 'move') b.style.left = (drag.left + d) + 'px';
-    else if (drag.mode === 'left') { b.style.left = (drag.left + d) + 'px'; b.style.width = Math.max(6, drag.width - d) + 'px'; }
-    else b.style.width = Math.max(6, drag.width + d) + 'px';
-    b.classList.add('dragging');
-    const r = P.drag(n, drag.mode, drag.delta);
-    b.title = r ? (r.start === r.end ? OTT.fmtDate(r.end) : OTT.fmtRange(r.start, r.end)) : '';
+    if (drag.kind === 'bar') {
+      const delta = Math.round(dx / drag.ppd), res = P.drag(S.ed.nodes[drag.id], drag.mode, delta);
+      if (res) drag.delta = delta;
+      const r2 = P.drag(S.ed.nodes[drag.id], drag.mode, drag.delta), d = drag.delta * drag.ppd;
+      const x = drag.mode === 'right' ? drag.bx : drag.bx + d, w = drag.mode === 'move' ? drag.bw : drag.mode === 'left' ? drag.bw - d : drag.bw + d;
+      ghost(x, drag.by, w, drag.bh, 'bar');
+      tip(r2 ? fmtRange(r2) : '', e.clientX, e.clientY);
+    } else if (drag.kind === 'marker') {
+      drag.delta = Math.round(dx / drag.ppd);
+      drag.el.setAttribute('transform', `translate(${drag.delta * drag.ppd},0)`);
+      tip(OTT.fmtDate(M.addDays(drag.date, drag.delta)), e.clientX, e.clientY);
+    } else if (drag.kind === 'draw') {
+      drag.d1 = dayAtX(e.clientX);
+      const a = Math.min(drag.d0, drag.d1), b = Math.max(drag.d0, drag.d1);
+      ghost(g.x0 + a * g.ppd, drag.y + 6, (b - a + 1) * g.ppd, drag.h - 12, 'draw');
+      tip(OTT.fmtRange(P.dateAt(g.range, a), P.dateAt(g.range, b)), e.clientX, e.clientY);
+    }
   });
   const endDrag = (e, cancel) => {
     if (!drag) return;
     const d = drag; drag = null;
+    document.querySelectorAll('#gantt .gtarget').forEach(x => x.classList.remove('gtarget'));
+    if (d.kind === 'link') {
+      const t = document.elementFromPoint(e.clientX, e.clientY), tr = t && t.closest && t.closest('.gb[data-id], .gl[data-id], .grow[data-id], .gcell[data-id]');
+      clearGhost();
+      if (!cancel && tr && tr.dataset.id !== d.id) link(d.id, tr.dataset.id, true); else OTT.render();
+      return;
+    }
     if (!d.moved) return;
     justDragged = true; setTimeout(() => { justDragged = false; }, 0);
-    const res = !cancel && d.delta ? P.drag(S.ed.nodes[d.id], d.mode, d.delta) : null;
-    if (res) applyDates(d.id, res, d.mode === 'move' ? 'Move dates' : d.mode === 'left' ? 'Change start' : 'Change end');
-    else OTT.render();   // put the bar back
+    clearGhost();
+    if (cancel) return OTT.render();
+    if (d.kind === 'bar') {
+      const res = d.delta ? P.drag(S.ed.nodes[d.id], d.mode, d.delta) : null;
+      if (res) applyDates(d.id, res, d.mode === 'move' ? 'Move dates' : d.mode === 'left' ? 'Change start' : 'Change end'); else OTT.render();
+    } else if (d.kind === 'marker') {
+      if (d.delta) C.setStep(d.id, d.step, { date: M.addDays(d.date, d.delta) }, 'Move milestone'); else OTT.render();
+    } else if (d.kind === 'draw') {
+      const g = last.out.geom, a = Math.min(d.d0, d.d1), b = Math.max(d.d0, d.d1);
+      setDates(d.id, P.dateAt(g.range, a), P.dateAt(g.range, b), 'Set dates');
+    }
   };
   box.addEventListener('pointerup', (e) => endDrag(e, false));
   box.addEventListener('pointercancel', (e) => endDrag(e, true));
-  document.addEventListener('keydown', (e) => { if (drag && e.key === 'Escape') { endDrag(e, true); } });
 
+  // ---------- clicks ----------
   box.addEventListener('click', (e) => {
     if (justDragged) return;
     const g = e.target.closest('[data-g]');
-    if (g) {
-      const k = g.dataset.g;
-      if (k === 'zoom') { S.ui.ganttZoom = g.dataset.k; scrollX = null; OTT.saveUiSoon(); render(); }
-      else if (k === 'today') { scrollX = null; render(); }
-      else if (k === 'fold') { const id = g.dataset.id; if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id); render(); }
-      return;
+    if (g && g.tagName !== 'SELECT' && g.tagName !== 'INPUT') {
+      const k = g.dataset.g, v = g.dataset.k;
+      if (k === 'type') { setUi('Type', v); scrollX = null; }
+      else if (k === 'zoom') { setUi('Zoom', v); scrollX = null; }
+      else if (k === 'today') scrollX = null;
+      else if (k === 'unlink') { if (selDep) { const s = selDep; selDep = null; link(s.from, s.to, false); } return; }
+      else if (k === 'export') return exportDialog();
+      return render();
     }
+    const fold = e.target.closest('[data-fold]');
+    if (fold) { const id = fold.dataset.fold; if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id); return render(); }
+    const dep = e.target.closest('.gdep');
+    if (dep) { selDep = { from: dep.dataset.from, to: dep.dataset.to }; box.focus({ preventScroll: true }); return render(); }
     const t = e.target.closest('[data-id]');
+    if (selDep) { selDep = null; if (!t) return render(); }
     if (t) C.select(t.dataset.id);
   });
-  box.addEventListener('change', (e) => {
-    if (e.target.dataset.g === 'project') { S.ui.ganttProject = e.target.value; scrollX = null; OTT.saveUiSoon(); e.target.blur(); C.select(e.target.value); }
+  box.addEventListener('dblclick', (e) => {
+    if (!last || last.out.geom.type !== 'gantt') return;
+    if (e.target.closest('.gb, .gm, .gl, .gdep')) return;
+    const row = e.target.closest('.grow[data-id]');
+    if (!row) return;
+    const g = last.out.geom, date = P.dateAt(g.range, dayAtX(e.clientX));
+    C.addSteps(row.dataset.id, [{ title: e.shiftKey ? 'Deliverable' : 'Milestone', date, type: e.shiftKey ? 'deliverable' : 'milestone' }]);
   });
+  box.addEventListener('change', (e) => {
+    const t = e.target, k = t.dataset.g;
+    if (k === 'project') { setUi('Project', t.value); scrollX = null; t.blur(); C.select(t.value); }
+    else if (k === 'style') { setUi('Style', t.value); t.blur(); render(); }
+    else if (k === 'deps') { setUi('Deps', t.checked); render(); }
+    else if (k === 'compact') { setUi('Compact', t.checked); render(); }
+    else if (k === 'monthno') { setUi('MonthNo', t.checked ? 'project' : 'calendar'); render(); }
+  });
+  box.addEventListener('keydown', (e) => {
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selDep && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); e.stopPropagation(); const s = selDep; selDep = null; link(s.from, s.to, false); return; }
+    if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.sel) {
+      const n = S.ed.nodes[S.sel], k = (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 7 : 1), res = n && !n.kind || (n && M.isProject(n)) ? P.drag(n, 'move', k) : null;
+      if (res) { e.preventDefault(); e.stopPropagation(); applyDates(S.sel, res, 'Move dates'); }
+    }
+  }, true);
+
+  // ---------- export ----------
+  const safeName = () => (OTT.title(S.ed.nodes[current()]) + ' - ' + (CH.TYPES.find(t => t.id === ui('Type', 'gantt')) || {}).name).replace(/[\\/:*?"<>|]/g, '-');
+  function exportSvg(o) {
+    const pid = current(), sch = schedule(pid), type = ui('Type', 'gantt');
+    const fitW = (type === 'gantt' || type === 'swimlane') ? o.width : 0;
+    return CH.render(sch, opts({ interactive: false, frame: o.frame, fitWidth: fitW, zoom: 'month', sel: null, selDep: null, collapsed, project: S.ed.nodes[pid].project }));
+  }
+  function toCanvas(out, scale) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas'), k = Math.min(scale, 12000 / Math.max(out.width, out.height));
+        cv.width = Math.round(out.width * k); cv.height = Math.round(out.height * k);
+        const cx = cv.getContext('2d'); cx.scale(k, k); cx.drawImage(img, 0, 0, out.width, out.height);
+        res(cv);
+      };
+      img.onerror = () => rej(new Error('The picture could not be made'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(out.svg);
+    });
+  }
+  function exportDialog() {
+    if (!last) return;
+    const type = ui('Type', 'gantt'), fits = type === 'gantt' || type === 'swimlane';
+    const dlg = OTT.dialogs.open(`<header><h2>Export chart</h2><p>${E((CH.TYPES.find(t => t.id === type) || {}).name)} · ${E(CH.STYLES[ui('Style', 'dtu')].name)} style</p><button class="dx" data-close>${ICON('x')}</button></header>
+      <div class="dbody">
+        <div class="irow"><label>Format</label><div class="gfmt">
+          <label class="ctg"><input type="radio" name="gfmt" value="png" checked> PNG image</label>
+          <label class="ctg"><input type="radio" name="gfmt" value="svg"> SVG (editable)</label>
+          <label class="ctg"><input type="radio" name="gfmt" value="pdf"> PDF page</label>
+          <label class="ctg"><input type="radio" name="gfmt" value="copy"> Copy image</label></div></div>
+        ${fits ? `<div class="irow"><label>Width</label><select id="gw"><option value="1400">Slide (1400 px)</option><option value="2000" selected>Wide (2000 px)</option><option value="3000">Poster (3000 px)</option></select></div>` : ''}
+        <div class="irow" id="gpaper" hidden><label>Paper</label><label class="ctg"><input type="radio" name="gpap" value="A4" checked> A4</label><label class="ctg"><input type="radio" name="gpap" value="A3"> A3</label></div>
+        <div class="irow"><label></label><label class="ctg"><input type="checkbox" id="gframe" checked> Add title, dates and legend</label></div>
+        <p class="hint">Exactly what you see, in the chosen style, fitted to the width. Rows you folded stay folded. PDF opens when done.</p>
+      </div><footer><button data-close>Cancel</button><button class="primary" id="gok">Export</button></footer>`, 'small');
+    const fmtOf = () => ($('input[name="gfmt"]:checked', dlg) || {}).value;
+    dlg.addEventListener('change', () => { $('#gpaper', dlg).hidden = fmtOf() !== 'pdf'; });
+    $('#gok', dlg).onclick = async () => {
+      const f = fmtOf(), o = { frame: $('#gframe', dlg).checked, width: fits ? +$('#gw', dlg).value : 0 };
+      const paper = ($('input[name="gpap"]:checked', dlg) || {}).value || 'A4', name = safeName();
+      OTT.dialogs.close();
+      try { await doExport(f, o, paper, name); } catch (err) { OTT.toast('Export failed: ' + err.message, 'error', 5000); }
+    };
+  }
+  async function doExport(f, o, paper, name) {
+    const out = exportSvg(o);
+    if (!out) return OTT.toast('Nothing to export yet — the project has no dates.', 'warn');
+    if (f === 'svg') {
+      const r = await ott.saveFileAs(name + '.svg', '<?xml version="1.0" encoding="UTF-8"?>\n' + out.svg);
+      return OTT.toast(r && r.ok ? 'Saved ' + r.file : r && r.canceled ? 'Not saved' : 'Could not save: ' + ((r && r.error) || '?'), r && r.ok ? '' : 'warn', 4500);
+    }
+    if (f === 'pdf') {
+      const html = `<!doctype html><meta charset="utf-8"><style>@page{size:${paper} landscape;margin:8mm}html,body{margin:0}svg{width:100%;height:auto;display:block}</style>${out.svg}`;
+      const r = await ott.calendarPdf(html, { size: paper, name: name + ' ' + paper + '.pdf' });
+      return OTT.toast(r && r.ok ? 'PDF saved and opened' : 'PDF failed: ' + ((r && r.error) || '?'), r && r.ok ? '' : 'error', 5000);
+    }
+    const cv = await toCanvas(out, 2);
+    if (f === 'copy') {
+      const r = await ott.clipImage(cv.toDataURL('image/png'));
+      return OTT.toast(r && r.ok ? 'Chart copied — paste it into a slide or mail' : 'Could not copy: ' + ((r && r.error) || '?'), r && r.ok ? '' : 'warn', 4000);
+    }
+    const r = await ott.saveFileAs(name + '.png', cv.toDataURL('image/png').split(',')[1], { base64: true });
+    OTT.toast(r && r.ok ? 'Saved ' + r.file : r && r.canceled ? 'Not saved' : 'Could not save: ' + ((r && r.error) || '?'), r && r.ok ? '' : 'warn', 4500);
+  }
 
   function navigate(key) {
-    const ids = $$('.glab', box).map(c => c.dataset.id);
+    const ids = [...new Set($$('.gl[data-id]', box).map(c => c.dataset.id))];
     if (!ids.length) return;
     const i = ids.indexOf(S.sel);
     if (key === 'ArrowDown') C.select(ids[Math.min(ids.length - 1, i + 1)]);
     else if (key === 'ArrowUp') C.select(ids[Math.max(0, i - 1)]);
   }
-  const scrollTo = (id) => { const c = box.querySelector(`.glab[data-id="${CSS.escape(id)}"]`); if (c) c.scrollIntoView({ block: 'nearest' }); };
-  OTT.views.gantt = { render, navigate, scrollTo };
+  const scrollTo = () => {};
+  OTT.views.gantt = { render, navigate, scrollTo, exportSvg, doExport };
 })();

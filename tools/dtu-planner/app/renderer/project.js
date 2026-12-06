@@ -88,6 +88,24 @@
     return h.section('Project', b, 'projsec');
   }
 
+  // ---------- dependencies ("starts after …") ----------
+  /** Inspector section for a node inside a project: what it waits for, and a picker to add one. Conflicts are shown in red. */
+  function afterSection(n, d, id, h) {
+    const root = d.isProject ? id : d.inProject;
+    if (!root) return '';
+    const cur = Array.isArray(n.after) ? n.after.filter(x => node(x)) : [];
+    const mine = new Set(M.subtreeIds(S.ed, id));
+    const own = n.deadline || (M.isProject(n) ? n.project.start : null);
+    const chips = cur.map(a => {
+      const p = node(a), pe = (S.der.get(a) || {}).pEnd || p.end || p.deadline, bad = own && pe && own <= pe;
+      return `<span class="achip ${bad ? 'bad' : ''}" title="${bad ? 'Starts on or before the day this ends' : ''}">${E(OTT.title(p))}${pe ? ' <i>ends ' + E(OTT.fmtDate(pe)) + '</i>' : ''}<button class="mini" data-act="unafter" data-pred="${E(a)}" title="Remove this link">×</button></span>`;
+    }).join('');
+    const cands = M.subtreeIds(S.ed, root).filter(x => x !== root && !mine.has(x) && !cur.includes(x) ).filter(x => { const k = node(x).kind; return (!k || k === 'group') && !M.inPeople(S.ed, x); }).filter(x => !OTTProject.wouldCycle(S.ed, x, id));
+    const opt = cands.slice(0, 200).map(x => `<option value="${E(x)}">${E('  '.repeat(Math.max(0, M.pathTitles(S.ed, x).length - M.pathTitles(S.ed, root).length - 1)) + OTT.title(node(x)))}</option>`).join('');
+    const body = (chips ? `<div class="achips">${chips}</div>` : '') + (opt ? `<div class="irow"><label>Starts after</label><select data-f="addafter"><option value="">Add…</option>${opt}</select></div>` : (chips ? '' : '<div class="hint">Nothing else to wait for in this project.</div>')) + '<div class="hint">A link means: this cannot start before the other has ended. Shown as arrows in the Gantt view; nothing moves by itself.</div>';
+    return h.section('After', body, 'aftersec');
+  }
+
   // ---------- edits ----------
   function setProject(id, label, fn) {
     tx(label, (c) => { const x = c.touch(id); x.project = Object.assign({}, x.project); fn(x.project); });
@@ -142,10 +160,11 @@
   }
 
   /** Clicks on the project buttons (data-act="proj-…"); returns true when handled. */
-  function act(a, id) {
+  function act(a, id, pred) {
     const n = node(id);
     if (!n) return false;
     if (a === 'toproject') { C.makeProject(id); return true; }
+    if (a === 'unafter') { OTT.project.link(pred, id, false); return true; }
     if (!n.project) return false;
     if (a === 'proj-off') { C.removeProject(id); return true; }
     if (a === 'proj-logo') { pickLogo(id); return true; }
@@ -159,5 +178,5 @@
     return false;
   }
 
-  OTT.project = { section, act, setDate, setField, whyNot, STATUS };
+  OTT.project = { section, afterSection, act, setDate, setField, whyNot, STATUS };
 })();

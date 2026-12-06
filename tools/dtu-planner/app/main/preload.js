@@ -56,6 +56,8 @@ contextBridge.exposeInMainWorld('ott', {
   phoneSync: inv('phone:sync'),
   clipRead: inv('clip:read'),
   clipWrite: inv('clip:write'),
+  clipImage: inv('clip:image'),
+  saveFileAs: inv('file:saveAs'),
   pathForFile: (f) => { try { return webUtils.getPathForFile(f); } catch (_) { return ''; } },
   setTitlebar: (c) => ipcRenderer.send('app:titlebar', c),
   flushed: () => ipcRenderer.send('app:flushed'),

@@ -92,10 +92,22 @@ timeline step: { …, type: 'milestone' | 'deliverable', ref: 'D1.2' }      (kin
   the milestones/deliverables (plain steps only with the Steps option); reminders: project end when it nears or slipped.
 - **Editions:** projects copy with the edition (decision 2026-12-05). The new-edition review lists projects that are
   over: finished ones unticked (left behind), unfinished ones ticked. "Make main category" names the project data it loses.
-- **Gantt view** (`renderer/gantt.js`, rows computed by the pure `shared/project.js` `schedule()`): one project at a time (picker),
-  weeks/months/years zoom, today line, bars from each node's own dates (a subcategory without dates spans its tasks, hatched),
-  a deadline alone is a diamond, milestones ◆ / deliverables ▣ on their row, late-ending rows dashed, slipped rows red,
-  tasks without any date listed underneath. Drag a bar to move its dates, pull either end to change one (days, undoable, Esc cancels); a hatched roll-up bar has no dates of its own, so it is not draggable. `P.drag()` in shared/project.js decides what a drag may do.
+- **Charts view** ("Gantt" in the top bar, Ctrl+7). The picture is an SVG **string** made by pure `shared/chart.js` from the rows of
+  `shared/project.js` `schedule()`; `renderer/gantt.js` shows it, edits on top of it, and exports the very same string (no CSS variables:
+  every colour is inside the SVG, so PNG / SVG / PDF / clipboard are identical to the screen).
+  - **Types:** Gantt (bars, summary brackets, links) · Swimlanes (a lane per work package, blocks packed into sub-rows, milestones on
+    the lane) · Milestones (one line, flags + staggered labels) · Month grid (columns = months, optional M1…Mn) · Task list (dates,
+    length, progress, status chip, "after").
+  - **Styles:** DTU, Ocean, Pastel, Black & white (hatching instead of colour, for print), Dark. A style is a plain object in `STYLES`.
+  - **Editing:** drag a bar to move, pull an end to resize, drag across an empty row to give a task dates, drag a milestone to move it,
+    double-click a row to add a milestone (Shift: deliverable), Alt+←/→ nudges the selected task (Shift: a week), drag from a bar's dot to
+    another bar to link, click an arrow + Delete to unlink. Every edit is one undo step. `P.drag()` / `P.withLink()` decide what is allowed.
+  - **Dependencies:** `after: [ids]` on a node = "cannot start before these have ended" (finish → start). Drawn as arrows; **red when the
+    dates conflict; nothing moves by itself.** Cycles are refused (`P.wouldCycle`); `validate()` drops ids that no longer exist; older
+    builds strip the field (install 0.5.0 first). Also editable in the inspector (section "After").
+  - **Export:** PNG (2× scale), SVG, PDF page (A4/A3 landscape, through the calendar's PDF route), copy image; width presets for slides/poster;
+    optional title block (funder, grant no., dates, logo) and legend. Gantt/swimlane are squeezed to the chosen width (`fitWidth`).
+  - Choices (type, style, zoom, links, compact) are kept in the UI state.
 - **Quiet projects:** status *done* and *on hold* mute everything inside (no urgency, nothing overdue, no reminders; a done
   project still lists its open milestones); *planned* does nothing until its start nears.
 - **New edition:** a task ticked by hand inside a project that is left behind moves up to where the project was.
