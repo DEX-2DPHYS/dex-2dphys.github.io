@@ -8,37 +8,20 @@ under its version in "Released" and start an empty one.
 The phone app is a web page on DEX, not part of the desktop release: `tools\publish-dex.ps1 <dex> -PhoneOnly`
 updates it for everyone at once.
 
-Last release: **0.4.0** (2026-12-01).
+Last release: **0.4.0** (2026-12-01). **0.5.0 is prepared** (version bumped, notes below) but not tagged yet — see "Release 0.5.0: steps".
 
-## Waiting (next: 0.5.0)
+## Waiting (next: 0.5.1 or 0.6.0)
 
-Groundwork for project nodes (no visible change yet):
-- **View registry** (`OTT.registerView` in `renderer/app.js`): the top-bar buttons, Ctrl+1…9, which view container is
-  shown and where focus goes now come from one list. A new view = one `registerView` call + its container div.
-  Behaviour of the six existing views is unchanged (checked with a headless smoke test).
-- **Project dates** (`shared/model.js`): a subcategory with a `project` block {start, end, …} passes the project END on to
-  its tasks as their deadline (or an earlier date set above it or on it). A project's own dates are not kept in
-  `deadline`/`end`, because a period hands its START down to its subtasks and they would all look overdue.
-  `M.isProject`, `M.projectEnd`, `M.isDate`; `validate()` drops a project date that is not a real date, or an end
-  before the start. Not yet shown anywhere: the project end creates no reminder or calendar entry (step 1).
-- **Timeline steps keep `type` (`milestone` | `deliverable`) and `ref` (e.g. "D1.2")** when an edition is loaded;
-  `validate()` used to strip any step field it did not know. Not yet used by the screens.
-- `tools/test-model.js`: dependency-free checks of the above (`node tools/test-model.js`).
-- Known, left alone: an ordinary task with a period (start–end) still hands its start date to its subtasks. And
-  "Copy steps from…" rebuilds steps from title/date/to-dos only, so it drops `type`/`ref`.
+(empty)
 
-## Planned for 0.6.0 (on the same branch, after 0.5.0 is installed everywhere)
+## Release 0.5.0: steps
 
-**Project nodes** — see DESIGN.md "Added 2026-12-05 — projects". Install 0.5.0 on every PC first: older builds strip the
-new step fields (`type`, `ref`) when they load and save a file.
-- Right-click / inspector › **Make project**: dates, status, funder, grant no., web page, logo; health line; tasks inside inherit the project end.
-- Timeline steps in a project can be a **milestone ◆** or **deliverable ▣** with a reference (D1.2).
-- **Charts** view for one project: Gantt, swimlanes, milestone timeline, month grid and task list, in five styles; edit by dragging, link tasks (arrows), export as PNG / SVG / PDF / clipboard. New field `after` (dependencies): install 0.5.0 everywhere first.
-- Done / on-hold projects are quiet inside; planned ones wait for their start.
-- Calendar: project strips and milestones; Outlook file: project span and milestones; reminders: project end, slipped work spans.
-- Work spans (start–end) inside a project ramp towards their end and turn overdue when they end unfinished.
-- New edition: finished projects are offered for leaving behind.
-- Publish the phone page too (`tools\publish-dex.ps1 <dex> -PhoneOnly`), so its copy of `model.js` knows the rules.
+The source already is on DEX `main` (`tools/dtu-planner/app`), and `package.json` says 0.5.0.
+1. **Back up** the data folder on the PC you test on (Settings › Data › Export backup…), and try the laptop build once: `powershell -File tools\build-exe.ps1`, install, open Gantt (Ctrl+7).
+2. **Tag**: `git tag dtu-planner-v0.5.0 origin/main` then `git push origin dtu-planner-v0.5.0`. The workflow *DTU Planner release* builds the installer and portable exe, publishes release `dtu-planner-v0.5.0` and refreshes `latest.json`, from which installed copies update themselves.
+3. **Install 0.5.0 on every PC** before anyone uses projects: older builds strip the new fields (`after`, step `type`/`ref`) when they open and save a plan.
+4. **Phone page** (optional, after step 3): `tools\publish-dex.ps1 <dex checkout> -PhoneOnly`, commit, push to `main`. It copies `shared/model.js` to `phone/model.js` so the phone knows the project rules. Check the phone afterwards (Due › Calendar).
+5. Then move the 0.5.0 text below out of "prepared" and set "Last release" to the date of the tag.
 
 ## Phone app status
 
@@ -67,6 +50,17 @@ new step fields (`type`, `ref`) when they load and save a file.
   PDF follow the open edition too?
 
 ## Released
+
+### 0.5.0 — prepared 2026-12-06 (not tagged yet)
+**Project nodes.** A project is a subcategory with start, end, status, funder, grant number, web page and logo. See DESIGN.md "Added 2026-12-05 — projects".
+- Right-click / details › **Make project**; **Not a project** undoes it. Health line (time gone against work done); label on the map card.
+- Tasks inside a project inherit the project end as their deadline (or an earlier date). A work span (start–end) inside a project ramps towards its end and turns overdue if it ends unfinished. Done and on-hold projects are quiet inside; planned ones wait for their start.
+- Timeline steps in a project can be a **milestone ◆** or **deliverable ▣** with a reference (D1.2). Calendar: project strips and milestones. Outlook file: project span, milestones, deliverables. Reminders: project end, slipped work, missed milestones.
+- New edition: finished projects are offered for leaving behind; tasks you tick by hand inside one move up.
+- **Charts** view (top bar "Gantt", Ctrl+7) for one project: Gantt, swimlanes, milestone timeline, month grid, task list; five styles (DTU, Ocean, Pastel, Black & white, Dark). Edit by dragging bars, drawing dates across an empty row, dragging milestones, Alt+←/→. **Links** between tasks (finish → start, red when the dates conflict; drag from a bar's dot, or "After" in the details). Export as PNG, SVG, PDF page or to the clipboard.
+- Under the hood: view registry (`OTT.registerView`), `shared/project.js` (rows, drag, links; pure), `shared/chart.js` (SVG; pure), new node field `after`, step fields `type`/`ref`; tests `node tools/test-model.js`, `test-ics.js`, `test-schedule.js`, `test-chart.js`, `test-projects-ui.js` (needs Playwright).
+- **Install on every PC before using projects** (older builds drop `after`, `type`, `ref`).
+- Known: calendar project strips shift sideways between months and crowd the day events when there are many projects; they cannot be clicked. A project dragged or pasted under a task or into People stays a project. "Make main category" only warns afterwards. Ordinary periods outside projects still hand their start date to subtasks. Ctrl+digit view shortcuts do not work on AZERTY keyboards.
 
 ### 0.4.0 — 2026-12-01
 - **Help has tabs**: the **?** button opens *Keys & gestures* and *Several PCs & your phone*. The second tab is a guide to
