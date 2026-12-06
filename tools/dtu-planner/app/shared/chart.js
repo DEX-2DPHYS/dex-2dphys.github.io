@@ -173,11 +173,27 @@
     const days = P.dayOf(range, range.end) + 1, ppd = scale(o, LW, days);
     const over = o.labels === 'none' ? 0 : Math.max(0, ...rows.filter(r => r.start && !r.undated).map(r => LW + (P.dayOf(range, r.end) + 1) * ppd + (o.interactive ? 16 : 6) + Math.min(220, tw(r.title, 11)) - (LW + days * ppd)));   // labels sit right of their bar
     const W = Math.ceil(LW + days * ppd + Math.max(40, over + 12));
-    const ax = timeAxis(range, ppd, LW, 0, st, o.zoom, W), y0 = ax.h, H = y0 + n * rowH;
+    // on screen (o.addRows) each open block ends with a "+ Add task" line and the chart with "+ Add <block>", like adding a track in a DAW
+    const lines = [];
+    let cur = null;
+    for (const r of rows) {
+      if (o.addRows && r.depth <= 1 && cur) { lines.push({ add: 'task', parent: cur.id, depth: 2 }); cur = null; }
+      lines.push({ r });
+      if (o.addRows && r.depth === 1 && r.kind !== 'task' && !(o.collapsed && o.collapsed.has(r.id))) cur = r;
+    }
+    if (cur) lines.push({ add: 'task', parent: cur.id, depth: 2 });
+    if (o.addRows && !(o.collapsed && o.collapsed.has(sch.project.id))) lines.push({ add: 'block', depth: 1 });
+    const ax = timeAxis(range, ppd, LW, 0, st, o.zoom, W), y0 = ax.h, H = y0 + lines.length * rowH;
     let s = ax.svg + rect(0, 0, LW, ax.h, st.head) + text(10, ax.h - 8, fit(sch.project.title, LW - 20, 12.5, true), 12.5, st.headFg, { bold: true });
     // row backgrounds, labels
-    rows.forEach((r, i) => {
-      const y = y0 + i * rowH;
+    lines.forEach((L, i) => {
+      const y = y0 + i * rowH, r = L.r;
+      if (!r) {
+        const label = L.add === 'task' ? '+ Add task' : '+ Add ' + String(o.blockName || 'work package').toLowerCase();
+        s += `<g class="gadd" data-add="${L.add}"${L.parent ? ` data-parent="${esc(L.parent)}"` : ''}><rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>`
+          + text(22 + L.depth * 14, y + rowH / 2 + 4, fit(label, LW - 30 - L.depth * 14, 12, false), 12, st.muted) + '</g>';
+        return;
+      }
       if (r.id === o.sel) s += rect(0, y, W, rowH, st.accent, { opacity: 0.13 });
       else if (i % 2) s += rect(0, y, W, rowH, st.alt);
       const bold = r.kind !== 'task', fold = r.hasChildren ? (o.collapsed && o.collapsed.has(r.id) ? '▸' : '▾') : '';
@@ -190,7 +206,9 @@
     // bars
     const G = {};
     let uid = 0, bars = '', marks = '', labels = '', hits = '';
-    rows.forEach((r, i) => {
+    lines.forEach((L, i) => {
+      const r = L.r;
+      if (!r) return;
       const y = y0 + i * rowH, bh = Math.round(rowH * st.barH * (r.kind === 'group' || r.kind === 'project' ? 1 : 1)), by = y + (rowH - bh) / 2;
       if (r.start) {
         const x = LW + P.dayOf(range, r.start) * ppd, w = r.point ? 12 : Math.max(5, (P.dayOf(range, r.end) - P.dayOf(range, r.start) + 1) * ppd);

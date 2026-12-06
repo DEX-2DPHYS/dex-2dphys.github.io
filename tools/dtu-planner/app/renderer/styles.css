@@ -971,6 +971,7 @@ a.aname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .gchart .gdep:hover path:not(.hit) { stroke-width: 2.4; }
 .gchart .gfold { cursor: pointer; }
 .gtopw, .gmain { display: contents; }
+.gchart .gadd { cursor: pointer; } .gchart .gadd:hover text { fill: var(--accent, #2f6fde); font-weight: 600; } .gchart .gadd:hover rect { fill: rgba(60, 130, 230, .06); }
 .gedit { position: absolute; z-index: 30; width: 380px; background: var(--card, #fff); color: var(--text, #222); border: 1px solid var(--line, #ccc); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); padding: 10px 12px 10px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
 .gedit:focus { outline: none; }
 .gedit .gehead { display: flex; align-items: center; gap: 8px; } .gedit .gehead .hint { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gedit .gehead b + .dx { margin-left: auto; }

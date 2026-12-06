@@ -47,7 +47,7 @@
     return `<div class="gtop"><select data-g="project" title="Project shown">${o}</select><span class="gsep"></span>${chips(CH.TYPES, type, 'type')}${zooms}
       <span class="gsep"></span><select data-g="style" title="Colours and look">${styles}</select>${deps}${mno}
       <label class="gopt" title="Tighter rows"><input type="checkbox" data-g="compact" ${ui('Compact', false) ? 'checked' : ''}> Compact</label>
-      <span class="gsep"></span><button class="gbtn" data-g="addblock" title="Add a ${E(blockDef(pid).name.toLowerCase())} to the project (what the first level is called: open the project row)">+ ${E(blockDef(pid).short)}</button><button class="gbtn" data-g="addtask" title="Add a task in the selected ${E(blockDef(pid).name.toLowerCase())} (Tab)">+ Task</button><button class="gbtn" data-g="addms" title="Add a milestone to the selected row">◆ Milestone</button><button class="gbtn" data-g="adddl" title="Add a deliverable to the selected row">▣ Deliverable</button><button class="gbtn" data-g="edit" title="Name and dates of the selected row (Enter, or double-click it)">Edit…</button>
+      <span class="gsep"></span><button class="gbtn" data-g="addblock" title="Add a ${E(blockDef(pid).name.toLowerCase())} to the project (what the first level is called: open the project row)">+ ${E(blockDef(pid).short)}</button><button class="gbtn" data-g="addtask" title="Add a task in the selected ${E(blockDef(pid).name.toLowerCase())} (Tab)">+ Task</button><button class="gbtn" data-g="addms" title="Add a milestone to the selected row">◆ Milestone</button><button class="gbtn" data-g="adddl" title="Add a deliverable to the selected row">▣ Deliverable</button><button class="gbtn" data-g="setup" title="Create ${E(blockDef(pid).name.toLowerCase())}s and their tasks in one go: how many, and how they lie in time">Set up…</button><button class="gbtn" data-g="edit" title="Name and dates of the selected row (Enter, or double-click it)">Edit…</button>
       <span class="hint">${E(M.projectLabel(S.der.get(pid)) || '')}</span><span class="grow"></span>
       ${selDep ? '<button class="gbtn" data-g="unlink" title="Remove the selected link (Delete)">Remove link</button>' : ''}
       <button class="gbtn" data-g="today" title="Scroll to today">Today</button><button class="gbtn pri" data-g="export" title="Save as PNG, SVG or PDF, or copy">Export…</button></div>`;
@@ -69,8 +69,8 @@
     const sch = schedule(pid), type = ui('Type', 'gantt');
     if (selDep && !sch.deps.some(d => d.from === selDep.from && d.to === selDep.to)) selDep = null;
     const head = toolbar(pid, sch, type);
-    if (!sch.range) { paint(head, '<div class="gempty">This project has no dates yet. Set its start and end (double-click the project, or in the details), or add a task.</div>'); last = { sch, out: { geom: {} }, pid }; return; }
-    const out = CH.render(sch, opts({ project: S.ed.nodes[pid].project }));
+    if (!sch.range) { paint(head, '<div class="gempty">This project has no dates yet.<br><button class="gbtn pri" data-g="setup">Set up ' + E(blockDef(pid).name.toLowerCase()) + 's and tasks…</button><br>or set its start and end in the details.</div>'); last = { sch, out: { geom: {} }, pid }; return; }
+    const out = CH.render(sch, opts({ project: S.ed.nodes[pid].project, addRows: true, blockName: blockDef(pid).name }));
     last = { sch, out, pid };
     const hint = type === 'gantt' || type === 'swimlane' ? 'Double-click a row to rename it or set its dates · drag a bar to move it, pull an end to resize · drag across an empty row to set dates · drag from a bar’s dot to another bar to link · click a milestone to edit it' : 'Click a row to select it · double-click to rename it or set its dates · click a milestone to edit it.';
     paint(head, `<div class="gscroll">${out.svg}</div><div class="ghint">${hint}</div><div class="gtip" hidden></div>`);
@@ -122,26 +122,37 @@
   const blockKey = (pid) => { const b = ((S.ed.nodes[pid] || {}).project || {}).blocks; return BLOCKS[b] ? b : 'wp'; };
   const blockDef = (pid) => BLOCKS[blockKey(pid)];
   const shownKid = (id) => { const n = S.ed.nodes[id]; return n && n.kind !== 'person' && n.kind !== 'info'; };
-  const blocksOf = (pid) => S.ed.nodes[pid].children.filter(shownKid);
+  const isGroup = (id) => shownKid(id) && S.ed.nodes[id].kind === 'group';
+  const blocksOf = (pid) => S.ed.nodes[pid].children.filter(isGroup);   // loose tasks directly in the project are not blocks
   /** The block (first-level child of project `pid`) that holds `id`, or null (the project itself, or outside it). */
   function blockOf(id, pid) {
     let n = S.ed.nodes[id];
     while (n && n.parent && n.parent !== pid) n = S.ed.nodes[n.parent];
-    return n && n.parent === pid ? n.id : null;
+    return n && n.parent === pid && n.kind === 'group' ? n.id : null;
   }
   /** The number a block goes by: the one in its title ("WP3 Fabrication" → 3), else its place in the project. */
   function blockNo(bid, pid) {
     const m = /(\d+)/.exec((S.ed.nodes[bid] || {}).title || '');
     return m ? +m[1] : blocksOf(pid).indexOf(bid) + 1;
   }
+  /** Titles for `count` new tasks in `parent`: the block's pattern (T3.4…) numbered after the highest one there. */
+  function taskTitles(parent, pid, count) {
+    const b = blockOf(parent, pid), k = b ? blockNo(b, pid) : 0, def = blockDef(pid);
+    const mk = (i) => (k ? def.task(k, i) : 'Task ' + i), pre = mk(''), sibs = S.ed.nodes[parent].children.filter(shownKid);
+    let top = 0, seen = 0;
+    for (const c of sibs) { const t = S.ed.nodes[c].title || ''; if (t.startsWith(pre)) { const m = /^(\d+)/.exec(t.slice(pre.length)); if (m) { top = Math.max(top, +m[1]); seen++; } } }
+    const base = seen ? top : sibs.length;
+    return Array.from({ length: count }, (_, j) => mk(base + j + 1));
+  }
   const inProject = (id, pid) => !!id && !!S.ed.nodes[id] && (id === pid || M.isAncestor(S.ed, pid, id));
   const clampTo = (iso, lo, hi) => (lo && iso < lo ? lo : hi && iso > hi ? hi : iso);
 
-  function addBlock() {
+  /** after: a block to add it after; null: after all blocks; left out: after the selected block. */
+  function addBlock(afterId) {
     const pid = current(); if (!pid) return;
     const def = blockDef(pid), list = blocksOf(pid);
     const nums = list.map(b => +((/(\d+)/.exec(S.ed.nodes[b].title || '') || [])[1] || 0));
-    const k = Math.max(list.length, ...nums) + 1, after = blockOf(S.sel, pid);
+    const k = Math.max(list.length, ...nums) + 1, after = afterId === undefined ? blockOf(S.sel, pid) : afterId;
     let newId;
     OTT.tx('Add ' + def.name.toLowerCase(), (c) => {
       const par = c.touch(pid);
@@ -165,7 +176,7 @@
     let parent, after = null;
     if (inProject(sel, pid) && sel !== pid) {
       const b = blockOf(sel, pid);
-      if (sel === b) parent = b; else { parent = S.ed.nodes[sel].parent; after = sel; }
+      if (sel === b) parent = b; else { parent = S.ed.nodes[sel].parent; after = sel; }   // a loose task in the project: the new one goes next to it
     } else parent = list.length ? list[list.length - 1] : pid;
     const par = S.ed.nodes[parent], p = S.ed.nodes[pid].project || {};
     const sibs = par.children.filter(shownKid), at = after ? sibs.indexOf(after) : sibs.length - 1;
@@ -176,8 +187,7 @@
     start = clampTo(start, pS, pE);
     let end = M.addDays(start, 29);
     if (pE && end > pE) end = pE;
-    const b = blockOf(parent, pid) || null, k = b ? blockNo(b, pid) : 0, i = sibs.length + 1;
-    const title = k ? blockDef(pid).task(k, i) : 'Task ' + i;
+    const title = taskTitles(parent, pid, 1)[0];
     let newId;
     OTT.tx('Add task', (c) => {
       const pp = c.touch(parent);
@@ -198,12 +208,12 @@
     const pre = type === 'milestone' ? 'M' : k ? 'D' + k + '.' : 'D';
     let count = 0, top = 0;
     for (const r of sch.rows) for (const m of r.markers) {
-      if (m.type !== type || (k && blockOf(r.id, pid) !== b)) continue;
+      if (m.type !== type || (type === 'deliverable' && (blockOf(r.id, pid) || null) !== (k ? b : null))) continue;   // deliverables are counted per block (or outside blocks)
       count++;
       const mm = m.ref && m.ref.startsWith(pre) ? /^(\d+)$/.exec(m.ref.slice(pre.length)) : null;
       if (mm) top = Math.max(top, +mm[1]);
     }
-    return pre + (Math.max(count, top) + 1);
+    return pre + ((top || count) + 1);
   }
   /** Add a milestone or deliverable to a row (by default at its end, or today inside the project) and open it. */
   function addMarker(type, rowId, date) {
@@ -217,13 +227,168 @@
     if (st) openCard({ kind: 'marker', id, step: st.id, fresh: true });
   }
 
+  /** k consecutive pieces of a period, as even as whole days allow (at least one day each). */
+  function split(from, to, k) {
+    const total = P.dayOf({ start: from }, to) + 1, out = [];
+    for (let i = 0; i < k; i++) {
+      const a = Math.floor(total * i / k), b = Math.max(a, Math.floor(total * (i + 1) / k) - 1);
+      out.push({ start: M.addDays(from, a), end: M.addDays(from, b) });
+    }
+    return out;
+  }
+  const projPeriod = (pid) => { const p = S.ed.nodes[pid].project || {}; return { s: M.isDate(p.start) ? p.start : null, e: M.isDate(p.end) ? p.end : null }; };
+  /** A task node in a tx: dates { start, end } (a period, or a deadline when it is one day) or none. */
+  function mkTask(c, parent, title, d, steps) {
+    const n = M.newNode({ parent, title });
+    if (d) { n.deadline = d.start; if (d.end > d.start) n.end = d.end; }
+    if (steps && steps.length) n.timeline = steps;
+    c.add(n);
+    c.touch(parent).children.push(n.id);
+    return n;
+  }
+  const mkStep = (type, ref, date, title) => ({ id: M.uid(), title: title || (type === 'milestone' ? 'Milestone' : 'Deliverable'), date, done: false, type, ref });
+  /** Add `count` tasks at the end of a block: they share what is left of its period (after its last task, up to its own
+   *  end or the project end), or get 30 days each when nothing is left. */
+  function addTasks(bid, count) {
+    const pid = current(), b = S.ed.nodes[bid];
+    if (!pid || !b || !(count >= 1)) return;
+    count = Math.min(50, Math.floor(count));
+    const sibs = b.children.filter(shownKid), own = P.ownDates(b), pp = projPeriod(pid);
+    let from = null;
+    for (let i = sibs.length - 1; i >= 0 && !from; i--) { const o = P.ownDates(S.ed.nodes[sibs[i]]); if (o) from = M.addDays(o.end, 1); }
+    if (!from) from = (own && own.start) || pp.s || M.todayStr();
+    const to = (own && !own.point && own.end > from ? own.end : null) || (pp.e && pp.e > from ? pp.e : null);
+    const parts = to && P.dayOf({ start: from }, to) + 1 >= count * 7 ? split(from, to, count) : Array.from({ length: count }, (_, i) => ({ start: M.addDays(from, 30 * i), end: M.addDays(from, 30 * i + 29) }));
+    const titles = taskTitles(bid, pid, count), ids = [];
+    OTT.tx(count === 1 ? 'Add task' : 'Add ' + count + ' tasks', (c) => {
+      c.touch(bid).collapsed = false;
+      parts.forEach((d, j) => ids.push(mkTask(c, bid, titles[j], d).id));
+    });
+    collapsed.delete(bid);
+    C.select(ids[0]);
+    if (count === 1) openCard({ kind: 'row', id: ids[0], fresh: true });
+    else OTT.toast('Added ' + count + ' tasks to “' + OTT.title(b) + '” — double-click one to rename it or change its dates.', 'info', 4500);
+  }
+  /** A small "how many?" question. */
+  function askCount(title, hint, def, cb) {
+    const dlg = OTT.dialogs.open(`<header><h2>${E(title)}</h2><button class="dx" data-close>${ICON('x')}</button></header>
+      <div class="dbody"><div class="irow"><label>How many</label><input type="number" id="gcnt" min="1" max="50" value="${def}" style="width:80px"></div><p class="hint">${E(hint)}</p></div>
+      <footer><button data-close>Cancel</button><button class="primary" id="gcok">Add</button></footer>`, 'small');
+    const inp = $('#gcnt', dlg), go = () => { const v = Math.floor(+inp.value); if (!(v >= 1 && v <= 50)) return OTT.toast('Between 1 and 50.', 'warn'); OTT.dialogs.close(); cb(v); };
+    $('#gcok', dlg).onclick = go;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } });   // Enter must not also reach the app (it would add a task)
+    setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  }
+  function askTasks(bid) {
+    askCount('Add tasks to “' + OTT.title(S.ed.nodes[bid]) + '”', 'They share the rest of its period one after another (or get a month each), numbered after the tasks it has. Rename them afterwards.', 3, (k) => addTasks(bid, k));
+  }
+  /** Set up a project in one go: how many blocks, how many tasks in each, how they lie in time. One undo step. */
+  function setupDialog() {
+    const pid = current(); if (!pid) return;
+    const pp = projPeriod(pid), have = blocksOf(pid).length;
+    const per = pp.s && pp.e ? `<p class="hint">Project period: ${E(OTT.fmtRange(pp.s, pp.e))}.</p>` : `<div class="irow"><label>Length</label><input type="number" id="gsm" min="1" max="120" value="24" style="width:80px"> months from ${E(OTT.fmtDate(pp.s || pp.e && M.addDays(pp.e, -730) || M.todayStr()))} <span class="hint">(becomes the project ${pp.s ? 'end' : 'period'})</span></div>`;
+    const dlg = OTT.dialogs.open(`<header><h2>Set up “${E(OTT.title(S.ed.nodes[pid]))}”</h2><p>Blocks and the tasks in them in one go — rename them afterwards${have ? '. They come after the ' + have + ' already there' : ''}.</p><button class="dx" data-close>${ICON('x')}</button></header>
+      <div class="dbody">
+        <div class="irow"><label>Called</label><select id="gsk">${Object.keys(BLOCKS).map(k => `<option value="${k}" ${k === blockKey(pid) ? 'selected' : ''}>${BLOCKS[k].name}s</option>`).join('')}</select></div>
+        <div class="irow"><label>How many</label><input type="number" id="gsn" min="1" max="30" value="${have ? 1 : 4}" style="width:70px"><label style="margin-left:14px">Tasks in each</label><input type="number" id="gst" min="0" max="30" value="3" style="width:70px"></div>
+        <div class="irow" style="align-items:flex-start"><label>Time</label><div class="gfmt" style="flex-direction:column">
+          <label class="ctg"><input type="radio" name="gsl" value="par" checked> Side by side — each runs the whole project, its tasks one after another</label>
+          <label class="ctg"><input type="radio" name="gsl" value="seq"> One after another — like phases</label>
+          <label class="ctg"><input type="radio" name="gsl" value="none"> No dates yet — draw them in the chart</label></div></div>
+        <div class="irow"><label>At the end</label><label class="ctg"><input type="checkbox" id="gsd"> a deliverable</label><label class="ctg"><input type="checkbox" id="gsms"> a milestone</label></div>
+        ${per}
+      </div><footer><button data-close>Cancel</button><button class="primary" id="gsok">Create</button></footer>`, 'small');
+    $('#gsok', dlg).onclick = () => {
+      const n = Math.floor(+$('#gsn', dlg).value), t = Math.floor(+$('#gst', dlg).value), months = $('#gsm', dlg) ? Math.floor(+$('#gsm', dlg).value) : 0;
+      if (!(n >= 1 && n <= 30) || !(t >= 0 && t <= 30)) return OTT.toast('Between 1 and 30 blocks, and 0 to 30 tasks in each.', 'warn');
+      if ($('#gsm', dlg) && !(months >= 1 && months <= 120)) return OTT.toast('A length of 1 to 120 months.', 'warn');
+      const o = { key: $('#gsk', dlg).value, n, t, layout: ($('input[name="gsl"]:checked', dlg) || {}).value || 'par', dl: $('#gsd', dlg).checked, ms: $('#gsms', dlg).checked, months };
+      OTT.dialogs.close();
+      setup(pid, o);
+    };
+  }
+  function setup(pid, o) {
+    const pp = projPeriod(pid);
+    let from = pp.s, to = pp.e;
+    if (!from || !to) {
+      from = from || (to ? null : M.todayStr());
+      if (!from) { const d = new Date(to + 'T12:00:00'); d.setMonth(d.getMonth() - o.months); from = M.addDays(d.toISOString().slice(0, 10), 1); }
+      if (!to) { const d = new Date(from + 'T12:00:00'); d.setMonth(d.getMonth() + o.months); to = M.addDays(d.toISOString().slice(0, 10), -1); }
+    }
+    const def = BLOCKS[o.key] || BLOCKS.wp, list = blocksOf(pid);
+    const nums = list.map(b => +((/(\d+)/.exec(S.ed.nodes[b].title || '') || [])[1] || 0));
+    const k0 = Math.max(list.length, ...nums);
+    let msNo = +(nextRef('milestone', pid).slice(1)) || 1;
+    const spans = o.layout === 'seq' ? split(from, to, o.n) : Array.from({ length: o.n }, () => ({ start: from, end: to }));
+    OTT.tx('Set up ' + o.n + ' ' + def.name.toLowerCase() + (o.n === 1 ? '' : 's'), (c) => {
+      const x = c.touch(pid), p = Object.assign({}, x.project);
+      if (!p.start) p.start = from;
+      if (!p.end) p.end = to;
+      if (o.key === 'wp') delete p.blocks; else p.blocks = o.key;
+      x.project = p; x.collapsed = false;
+      let at = 0; while (at < x.children.length && S.ed.nodes[x.children[at]] && S.ed.nodes[x.children[at]].kind === 'group') at++;   // after the blocks there are, before loose tasks
+      for (let i = 0; i < o.n; i++) {
+        const k = k0 + i + 1, span = spans[i], dated = o.layout !== 'none';
+        const b = M.newNode({ parent: pid, kind: 'group', title: def.title(k) });
+        c.add(b);
+        x.children.splice(at++, 0, b.id);
+        const end = span.end, steps = [];
+        if (dated && o.dl) steps.push(mkStep('deliverable', 'D' + k + '.1', end));
+        if (dated && o.ms) steps.push(mkStep('milestone', 'M' + (msNo++), end));
+        if (!o.t) { if (dated) { b.deadline = span.start; if (span.end > span.start) b.end = span.end; } if (steps.length) b.timeline = steps; continue; }
+        const parts = dated ? split(span.start, span.end, o.t) : [];
+        for (let j = 0; j < o.t; j++) mkTask(c, b.id, def.task(k, j + 1), dated ? parts[j] : null, j === o.t - 1 ? steps : null);
+      }
+    });
+    collapsed.delete(pid);
+    C.select(pid);
+    OTT.toast(o.n + ' ' + def.name.toLowerCase() + (o.n === 1 ? '' : 's') + (o.t ? ' with ' + o.t + ' task' + (o.t === 1 ? '' : 's') + ' each' : '') + ' — double-click any row to rename it (Ctrl+Z undoes all of it).', 'info', 5000);
+  }
+  /** Right-click on a row or a milestone of the chart: what can be done there. */
+  function rowMenu(e) {
+    const pid = current(); if (!pid || !last) return;
+    const mk = e.target.closest('[data-step]'), it = e.target.closest('[data-id]'), add = e.target.closest('.gadd');
+    if (add) return;
+    if (!it || !inProject(it.dataset.id, pid)) return;
+    e.preventDefault();
+    if (card) saveCard();
+    const id = it.dataset.id, def = blockDef(pid), isP = id === pid, isB = !isP && blockOf(id, pid) === id, items = [];
+    const a = (label, key, fn, dis) => items.push({ label, key, fn, dis });
+    C.select(id, { scroll: false });
+    if (mk) {
+      a('Edit…', 'click', () => openCard({ kind: 'marker', id, step: mk.dataset.step }));
+      a('Remove', '', () => C.removeStep(id, mk.dataset.step));
+      return OTT.showMenu(e.clientX, e.clientY, items);
+    }
+    if (isP) {
+      a('Set up ' + def.name.toLowerCase() + 's…', '', setupDialog);
+      a('Add ' + def.name.toLowerCase(), '', () => addBlock(null));
+    }
+    if (isB) {
+      a('Add task', 'Tab', () => addTasks(id, 1));
+      a('Add tasks… (how many?)', '', () => askTasks(id));
+    }
+    if (!isP && !isB) a('Add task after this', 'Tab', () => addTask(id));
+    a('Add milestone', '', () => addMarker('milestone', id));
+    a('Add deliverable', '', () => addMarker('deliverable', id));
+    items.push(null);
+    a(isP || isB ? 'Rename, dates…' : 'Rename, dates…', 'Enter', () => openCard({ kind: 'row', id }));
+    if (isB) a('Add ' + def.name.toLowerCase() + ' after this', '', () => addBlock(id));
+    if (!isP) a('Delete', 'Del', () => C.remove(id));
+    items.push(null);
+    a('All commands…', '', () => OTT.contextMenu(e.clientX, e.clientY, id));
+    OTT.showMenu(e.clientX, e.clientY, items);
+  }
+  box.addEventListener('contextmenu', rowMenu);
+
   // ---------- the edit card: name and dates of a row, or a milestone / deliverable ----------
   let card = null;                         // { kind: 'row'|'marker', id, step?, el }
-  const dfield = (f, iso, ph) => `<span class="dfield"><input class="dtext" data-ge="${f}" value="${iso ? OTT.dmy(iso) : ''}" placeholder="${ph || 'DD/MM/YY'}" spellcheck="false"><button class="dpick" type="button" tabindex="-1" title="Pick from calendar">${ICON('cal')}</button><input type="date" class="dhidden" tabindex="-1" value="${iso || ''}"></span>`;
+  const dfield = (f, iso, ph) => `<span class="dfield"><input class="dtext" data-ge="${f}" value="${iso ? OTT.dmy(iso) : ''}" data-iso="${iso || ''}" data-shown="${iso ? OTT.dmy(iso) : ''}" placeholder="${ph || 'DD/MM/YY'}" spellcheck="false"><button class="dpick" type="button" tabindex="-1" title="Pick from calendar">${ICON('cal')}</button><input type="date" class="dhidden" tabindex="-1" value="${iso || ''}"></span>`;
   /** A typed date ("12/3/27", "1 Dec", "+14" from `base`): ISO, '' when empty, or null when it is not a date. */
   function readDate(el, base) {
     const v = el.value.trim();
     if (!v) return '';
+    if (el.dataset.iso && v === el.dataset.shown) return el.dataset.iso;   // untouched: the date as stored (DD/MM/YY would turn 1999 into 2099)
     const r = M.parseStep(v, { deadline: base || M.todayStr(), today: base || M.todayStr() });
     return r.date && !r.title ? r.date : null;
   }
@@ -232,7 +397,7 @@
     return blockOf(id, pid) === id ? blockDef(pid).name : 'Task';
   }
   function openCard(spec) {
-    closeCard(true);
+    if (card && !saveCard()) return;   // the open card is saved first (or stays, when something in it is wrong)
     const pid = current(), n = S.ed.nodes[spec.id];
     if (!pid || !n) return;
     const el = document.createElement('div');
@@ -249,16 +414,16 @@
         <div class="gef"><label>Date</label>${dfield('date', st.date)}<label class="ctg"><input type="checkbox" data-ge="done" ${st.done ? 'checked' : ''}> Done</label></div>
         <div class="geacts"><button class="gbtn" data-ge="del" title="Remove this ${ty}">Remove</button><span class="grow"></span><button class="gbtn" data-ge="close">Cancel</button><button class="gbtn pri" data-ge="save">Save</button></div>`;
     } else {
-      const isP = spec.id === pid, isBlock = !isP && blockOf(spec.id, pid) === spec.id;
-      const own = P.ownDates(n), s = own && !own.point ? own.start : '', e = own ? own.end : '';
+      const isP = spec.id === pid, isProj = M.isProject(n), isBlock = !isP && blockOf(spec.id, pid) === spec.id;
+      const own = P.ownDates(n), s = isProj ? n.project.start || '' : own && !own.point ? own.start : '', e = isProj ? n.project.end || '' : own ? own.end : '';
       const def = blockDef(pid), kname = rowKindName(spec.id, pid);
       const blockSel = isP ? `<div class="gef"><label>Blocks</label><select data-ge="blocks" title="What the first level of this project is called">${Object.keys(BLOCKS).map(k => `<option value="${k}" ${k === blockKey(pid) ? 'selected' : ''}>${BLOCKS[k].name}s</option>`).join('')}</select></div>` : '';
-      const hint = isP ? 'The project’s own start and end.' : n.kind === 'group' ? 'Leave the dates empty to span its tasks.' : 'Only an end: a deadline. Both: a period. Type “+30” in End for 30 days after the start.';
+      const hint = isProj ? 'The project’s own start and end.' : n.kind === 'group' ? 'Leave the dates empty to span its tasks.' : 'Only an end: a deadline. Both: a period. Type “+30” in End for 30 days after the start.';
       const adds = (isP || isBlock ? `<button class="gbtn" data-ge="addtask" title="Add a task inside">+ Task</button>` : '') + (isP ? `<button class="gbtn" data-ge="addblock">+ ${E(def.short)}</button>` : '')
         + `<button class="gbtn" data-ge="addms" title="Add a milestone here">◆ Milestone</button><button class="gbtn" data-ge="adddl" title="Add a deliverable here">▣ Deliverable</button>`;
       h = `<div class="gehead"><b>${E(kname)}</b><button class="dx" data-ge="close" title="Close (Esc)">${ICON('x')}</button></div>
         <div class="gef"><label>Name</label><input data-ge="title" value="${E(n.title || '')}" placeholder="${E(kname)} name" spellcheck="true"></div>
-        <div class="gef"><label>Start</label>${dfield('start', s, n.kind === 'group' && !isP ? 'from tasks' : 'DD/MM/YY')}<span class="dto">to</span>${dfield('end', e, n.kind === 'group' && !isP ? 'from tasks' : 'end')}</div>
+        <div class="gef"><label>Start</label>${dfield('start', s, n.kind === 'group' && !isProj ? 'from tasks' : 'DD/MM/YY')}<span class="dto">to</span>${dfield('end', e, n.kind === 'group' && !isProj ? 'from tasks' : 'end')}</div>
         ${blockSel}<div class="hint">${hint}</div>
         <div class="geacts">${adds}</div>
         <div class="geacts">${isP ? '' : `<button class="gbtn" data-ge="del" title="Delete (Ctrl+Z to undo)">Delete</button>`}<span class="grow"></span><button class="gbtn" data-ge="close">Cancel</button><button class="gbtn pri" data-ge="save">Save</button></div>`;
@@ -292,52 +457,65 @@
     el.remove();
     if (!quiet) box.focus({ preventScroll: true });
   }
-  /** Save the card. Returns false (and says why) when something typed is not right; the card then stays open. */
-  function saveCard() {
+  /** Save the card. Returns false (and says why, unless o.quiet) when something typed is not right; the card then stays open.
+   *  Only what was changed is written, so a save never undoes a drag made meanwhile. o.defer: write it once the click that
+   *  closed the card has landed (a redraw before that would swallow the click). */
+  function saveCard(o) {
+    o = o || {};
     if (!card) return true;
-    const el = card.el, n = S.ed.nodes[card.id], pid = card.pid;
-    if (!n) { closeCard(); return true; }
-    const val = (k) => { const x = $(`[data-ge="${k}"]`, el); return x ? x : null; };
+    const el = card.el, n = S.ed.nodes[card.id], pid = card.pid, id = card.id;
+    if (!n) { closeCard(true); return true; }
+    const val = (k) => $(`[data-ge="${k}"]`, el);
+    const bad = (msg, k) => { if (!o.quiet) { OTT.toast(msg, 'warn', 4000); val(k).focus(); } return false; };
     const title = val('title').value.trim();
+    let commit = null;
     if (card.kind === 'marker') {
-      const st = (n.timeline || []).find(s => s.id === card.step);
-      if (!st) { closeCard(); return true; }
+      const st = (n.timeline || []).find(x => x.id === card.step);
+      if (!st) { closeCard(true); return true; }
       const date = readDate(val('date'));
-      if (!date) { OTT.toast(date === '' ? 'A ' + val('type').value + ' needs a date.' : 'That is not a date — use DD/MM/YY (or 1 Dec, +7, fri…)', 'warn', 4000); val('date').focus(); return false; }
-      const patch = { title, ref: val('ref').value.trim(), type: val('type').value, date, done: val('done').checked };
-      if (patch.done && !st.done && st.todos && st.todos.length) patch.todos = st.todos.map(t => Object.assign({}, t, { done: true }));
-      const same = patch.title === (st.title || '') && patch.ref === (st.ref || '') && patch.type === st.type && patch.date === st.date && patch.done === !!st.done;
-      const sid = card.step, id = card.id;
-      closeCard();
-      if (!same) C.setStep(id, sid, patch, 'Edit ' + patch.type + (title ? ' “' + title + '”' : ''));
-      return true;
+      if (!date) return bad(date === '' ? 'A ' + val('type').value + ' needs a date.' : 'That is not a date — use DD/MM/YY (or 1 Dec, +7, fri…)', 'date');
+      const now = { title, ref: val('ref').value.trim(), type: val('type').value, date, done: val('done').checked }, patch = {};
+      const was = { title: st.title || '', ref: st.ref || '', type: st.type, date: st.date, done: !!st.done };
+      for (const k of Object.keys(now)) if (now[k] !== was[k]) patch[k] = now[k];
+      if (patch.done && st.todos && st.todos.length) patch.todos = st.todos.map(t => Object.assign({}, t, { done: true }));
+      const sid = card.step;
+      if (Object.keys(patch).length) commit = () => { const cur = ((S.ed.nodes[id] || {}).timeline || []).some(x => x.id === sid); if (cur) C.setStep(id, sid, patch, 'Edit ' + now.type + (title ? ' “' + title + '”' : '')); };
+    } else {
+      const s0 = readDate(val('start'));
+      if (s0 === null) return bad('The start is not a date — use DD/MM/YY (or 1 Dec, +7, fri…)', 'start');
+      const e0 = readDate(val('end'), s0 || undefined);
+      if (e0 === null) return bad('The end is not a date — use DD/MM/YY, or +30 for 30 days after the start', 'end');
+      if (s0 && e0 && e0 < s0) return bad('The end must not be before the start.', 'end');
+      const isProj = M.isProject(n), bsel = val('blocks'), blocks = bsel && id === pid ? bsel.value : null;
+      const own = P.ownDates(n) || {};
+      const wasS = isProj ? n.project.start || '' : own.point ? '' : own.start || '', wasE = isProj ? n.project.end || '' : own.end || '';
+      const ch = { title: !!title && title !== n.title, dates: (s0 || '') !== wasS || (e0 || '') !== wasE, blocks: !!blocks && blocks !== blockKey(pid) };
+      if (ch.title || ch.dates || ch.blocks) commit = () => {
+        if (!S.ed.nodes[id]) return;
+        OTT.tx('Edit “' + (title || n.title) + '”', (c) => {
+          const x = c.touch(id);
+          if (ch.title) x.title = title;
+          if (isProj && (ch.dates || ch.blocks)) {
+            const p = Object.assign({}, x.project);
+            if (ch.dates) { if (s0) p.start = s0; else delete p.start; if (e0) p.end = e0; else delete p.end; }
+            if (ch.blocks) { if (blocks === 'wp') delete p.blocks; else p.blocks = blocks; }
+            x.project = p;
+          } else if (ch.dates) {
+            if (s0 && e0 && e0 > s0) { x.deadline = s0; x.end = e0; }
+            else if (s0 || e0) { x.deadline = e0 || s0; delete x.end; }
+            else { delete x.deadline; delete x.end; }
+          }
+        });
+      };
     }
-    let s = readDate(val('start')), e;
-    if (s === null) { OTT.toast('The start is not a date — use DD/MM/YY (or 1 Dec, +7, fri…)', 'warn', 4000); val('start').focus(); return false; }
-    e = readDate(val('end'), s || undefined);
-    if (e === null) { OTT.toast('The end is not a date — use DD/MM/YY, or +30 for 30 days after the start', 'warn', 4000); val('end').focus(); return false; }
-    if (s && e && e < s) { OTT.toast('The end must not be before the start.', 'warn'); val('end').focus(); return false; }
-    if (!title && !n.title) { OTT.toast('Give it a name.', 'warn'); val('title').focus(); return false; }
-    const isP = card.id === pid, bsel = val('blocks'), blocks = bsel ? bsel.value : null, id = card.id;
-    const own = P.ownDates(n) || {};
-    const changed = (title && title !== n.title)
-      || (isP ? ((s || '') !== (n.project.start || '') || (e || '') !== (n.project.end || '') || (blocks && blocks !== blockKey(pid)))
-        : (s || '') !== (own.point ? '' : own.start || '') || (e || '') !== (own.end || ''));
-    closeCard();
-    if (!changed) return true;
-    OTT.tx('Edit “' + (title || n.title) + '”', (c) => {
-      const x = c.touch(id);
-      if (title) x.title = title;
-      if (isP) {
-        const p = Object.assign({}, x.project);
-        if (s) p.start = s; else delete p.start;
-        if (e) p.end = e; else delete p.end;
-        if (blocks) { if (blocks === 'wp') delete p.blocks; else p.blocks = blocks; }
-        x.project = p;
-      } else if (s && e && e > s) { x.deadline = s; x.end = e; }
-      else if (s || e) { x.deadline = e || s; delete x.end; }
-      else { delete x.deadline; delete x.end; }
-    });
+    closeCard(!!o.defer || !!o.quiet);
+    if (!commit) return true;
+    if (!o.defer) { commit(); return true; }
+    let done = false;
+    const run = () => { if (done) return; done = true; document.removeEventListener('pointerup', later, true); setTimeout(commit, 0); };   // after the click event of this press
+    const later = () => run();
+    document.addEventListener('pointerup', later, true);
+    setTimeout(run, 2000);   // the pointer never came up here
     return true;
   }
   function removeFromCard() {
@@ -349,13 +527,19 @@
   box.addEventListener('keydown', (e) => {
     if (!card || !card.el.contains(e.target)) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCard(); return; }
+    if (e.key === 'Tab') {   // focus goes round inside the card
+      const f = [...card.el.querySelectorAll('input:not([tabindex="-1"]), select, button:not([tabindex="-1"])')].filter(x => x.offsetParent);
+      const i = f.indexOf(e.target), nx = f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length];
+      e.preventDefault(); e.stopPropagation(); if (nx) nx.focus(); return;
+    }
     if (e.key === 'Enter' && !e.target.closest('button') && e.target.tagName !== 'SELECT') { e.preventDefault(); e.stopPropagation(); saveCard(); return; }
     if (!e.ctrlKey && !e.metaKey) e.stopPropagation();   // typing in the card never reaches the chart's keys; Ctrl+S and the like still reach the app
   });
   // a click outside the card saves it (as leaving a field does in the details)
   document.addEventListener('pointerdown', (e) => {
     if (!card || card.el.contains(e.target)) return;
-    if (!saveCard()) { e.preventDefault(); e.stopPropagation(); }
+    if (S.view !== 'gantt' || !card.el.isConnected) return closeCard(true);
+    if (!saveCard({ defer: true })) { e.preventDefault(); e.stopPropagation(); }   // a wrong date: the card stays (only in this view)
   }, true);
   function cardClick(e) {
     const b = e.target.closest('[data-ge], .dpick');
@@ -492,11 +676,14 @@
       else if (k === 'unlink') { if (selDep) { const s = selDep; selDep = null; link(s.from, s.to, false); } return; }
       else if (k === 'export') return exportDialog();
       else if (k === 'addblock') return addBlock();
+      else if (k === 'setup') return setupDialog();
       else if (k === 'addtask') return addTask();
       else if (k === 'addms' || k === 'adddl') return addMarker(k === 'addms' ? 'milestone' : 'deliverable', S.sel);
       else if (k === 'edit') return editSelected();
       return render();
     }
+    const lane = e.target.closest('.gadd');   // "+ Add task" / "+ Add work package" lines
+    if (lane) { if (e.detail > 1) return; return lane.dataset.add === 'task' ? addTasks(lane.dataset.parent, 1) : addBlock(null); }
     const fold = e.target.closest('[data-fold]');
     if (fold) { const id = fold.dataset.fold; if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id); return render(); }
     const dep = e.target.closest('.gdep');
@@ -536,6 +723,7 @@
   });
   box.addEventListener('keydown', (e) => {
     if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || (card && card.el.contains(e.target))) return;
+    if (e.target.closest('.gtop, .gempty') && ['Enter', ' ', 'Tab'].includes(e.key) && !e.ctrlKey && !e.metaKey) { e.stopPropagation(); return; }   // a toolbar button: Enter/Space press it, Tab moves on (never the app's add-task keys)
     const shown = last && last.sch.rows.some(r => r.id === S.sel);
     if (!shown && !selDep && ['Delete', 'Backspace', 'Enter', 'Tab', 'Insert', 'F2', ' '].includes(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); return; }   // the selected item is not on this chart: do not delete or add things the user cannot see
     if (!selDep && shown && !e.ctrlKey && !e.metaKey && !e.altKey) {   // the chart's own keys for the selected row
@@ -625,5 +813,7 @@
     else if (key === 'ArrowUp') C.select(ids[Math.max(0, i - 1)]);
   }
   const scrollTo = () => {};
-  OTT.views.gantt = { render, navigate, scrollTo, exportSvg, doExport };
+  /** Called when another view shows: an open card is saved when it can be, else dropped. */
+  const hideCard = () => { if (card && !saveCard({ quiet: true })) closeCard(true); };
+  OTT.views.gantt = { render, navigate, scrollTo, exportSvg, doExport, hideCard };
 })();

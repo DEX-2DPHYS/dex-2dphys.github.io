@@ -1520,6 +1520,7 @@ OTT.contextMenu = (x, y, id) => {
   add('Delete', 'Del', () => C.remove(id), !C.canRemove(id));
   showMenu(x, y, items);
 };
+OTT.showMenu = (x, y, items) => showMenu(x, y, items);   // items: [{ label, key, fn, dis } | null for a line]
 function showMenu(x, y, items) {
   const m = $('#ctxmenu');
   m.innerHTML = items.map((it, i) => it ? `<button data-i="${i}" ${it.dis ? 'disabled' : ''} ${it.head ? 'class="mhead"' : ''}><span>${E(it.label)}</span><kbd>${E(it.key)}</kbd></button>` : '<hr>').join('');

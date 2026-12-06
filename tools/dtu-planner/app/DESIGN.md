@@ -108,6 +108,11 @@ timeline step: { …, type: 'milestone' | 'deliverable', ref: 'D1.2' }      (kin
     ref., kind, date and done. Defaults: blocks WP<n>, tasks T<wp>.<i> with 30 days after the previous task, milestones M<n>,
     deliverables D<wp>.<i>. Keys: Enter/F2 edit, Tab/Insert add a task; a click outside the card saves it. The toolbar is only
     replaced when its HTML changed, so a click on it survives the redraw that a save triggers.
+    Blocks = first-level **subcategories** of the project (loose tasks there are not blocks). A click outside the card closes it at
+    once and writes the change after that click has landed (a redraw before would swallow it); only changed fields are written.
+    `setup()` builds blocks + tasks (+ end deliverable / milestone) in one tx; `addTasks()` splits what is left of a block's period;
+    chart.js `o.addRows` draws the "+ Add task" / "+ Add <block>" lanes (`.gadd`, interactive only). Right-click: `rowMenu()`,
+    `OTT.showMenu(x, y, items)`.
   - **Dependencies:** `after: [ids]` on a node = "cannot start before these have ended" (finish → start). Drawn as arrows; **red when the
     dates conflict; nothing moves by itself.** Cycles are refused (`P.wouldCycle`); `validate()` drops ids that no longer exist; older
     builds strip the field (install 0.5.0 first). Also editable in the inspector (section "After").

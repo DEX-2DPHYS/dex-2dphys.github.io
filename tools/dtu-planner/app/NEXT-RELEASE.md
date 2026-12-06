@@ -22,6 +22,15 @@ Last release: **0.5.0** (2026-12-06, tag `dtu-planner-v0.5.0`, built by the work
     kind, date, done, remove. Enter or a click outside saves, Esc cancels; every save is one undo step.
   - The first level of a project is generic: double-click the project row and pick what it is called — **Work packages, Themes,
     Phases, Aims, Objectives** (stored as `project.blocks`; 0.5.0 keeps the field).
+  - **Set up…** (toolbar, or right-click the project row): how many work packages, how many tasks in each, side by side or one
+    after another (or no dates yet), optionally a deliverable / milestone at the end of each; asks for the length when the project has
+    no end. One Ctrl+Z takes it all back.
+  - **Add lanes, like tracks in a DAW**: every work package ends with a “+ Add task” line and the chart with “+ Add work package”
+    (on screen only, never in an export).
+  - **Right-click a row**: on a work package *Add task*, *Add tasks… (how many?)* (they share the rest of its period), milestone,
+    deliverable, rename/dates, add a work package after it, delete; *All commands…* opens the usual menu.
+  - Only subcategories directly in the project count as blocks; loose tasks there stay tasks (new ones go next to them). Numbers
+    continue from the highest T3.n / D3.n / Mn already there.
   - The chart now fills the window height (it used to stop below the last row).
 
 ## Release 0.5.0: steps
