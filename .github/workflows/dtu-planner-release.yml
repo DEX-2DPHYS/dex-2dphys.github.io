@@ -6,7 +6,8 @@
 #   2. refresh the rolling pre-release "dtu-planner": stable names DTUPlanner-setup.exe /
 #      DTUPlanner-portable.exe for the download page, and latest.json, which installed copies read
 #      to update themselves (version, download URL, SHA-512).
-# Run it from the Actions tab (Run workflow) to only build and keep the files as a workflow artifact.
+# Run it from the Actions tab (Run workflow) to only build and keep the files as a workflow artifact;
+# tick "publish" there to release without pushing a tag (the release creates the tag dtu-planner-v<version> on the chosen branch).
 
 name: DTU Planner release
 
@@ -14,6 +15,11 @@ on:
   push:
     tags: ['dtu-planner-v*']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the release (creates the tag dtu-planner-v<version> from package.json). Leave off to only build.'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -76,7 +82,7 @@ jobs:
           Get-Content dist/latest.json
 
       - name: Keep the build (manual runs)
-        if: github.ref_type != 'tag'
+        if: github.ref_type != 'tag' && !inputs.publish
         uses: actions/upload-artifact@v4
         with:
           name: dtu-planner-${{ steps.v.outputs.version }}
@@ -86,7 +92,7 @@ jobs:
             tools/dtu-planner/app/dist/latest.json
 
       - name: Publish releases
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -101,7 +107,7 @@ jobs:
 
           Download page: https://dex-2dphys.github.io/tools/dtu-planner/ · MIT licence
           "@
-          gh release create "dtu-planner-v$v" "dist/DTUPlanner-$v-setup.exe" "dist/DTUPlanner-$v-portable.exe" --title "DTU Planner $v" --notes $notes --latest=false
+          gh release create "dtu-planner-v$v" "dist/DTUPlanner-$v-setup.exe" "dist/DTUPlanner-$v-portable.exe" --target '${{ github.sha }}' --title "DTU Planner $v" --notes $notes --latest=false
           if ($LASTEXITCODE -ne 0) { throw 'creating the versioned release failed' }
 
           # rolling pre-release with stable names; the installer goes up before latest.json, so an
