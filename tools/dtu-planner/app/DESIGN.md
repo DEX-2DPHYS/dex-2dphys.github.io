@@ -102,6 +102,12 @@ timeline step: { …, type: 'milestone' | 'deliverable', ref: 'D1.2' }      (kin
   - **Editing:** drag a bar to move, pull an end to resize, drag across an empty row to give a task dates, drag a milestone to move it,
     double-click a row to add a milestone (Shift: deliverable), Alt+←/→ nudges the selected task (Shift: a week), drag from a bar's dot to
     another bar to link, click an arrow + Delete to unlink. Every edit is one undo step. `P.drag()` / `P.withLink()` decide what is allowed.
+  - **Building in the chart** (after 0.5.0): the first level of a project are its **blocks** (work packages, themes, phases, aims,
+    objectives — `project.blocks`, default work packages), tasks sit inside. Toolbar + block / + Task / ◆ Milestone / ▣ Deliverable /
+    Edit…; an **edit card** (`.gedit`, kept across redraws, outside the chart SVG) edits name and dates of a row or a milestone's name,
+    ref., kind, date and done. Defaults: blocks WP<n>, tasks T<wp>.<i> with 30 days after the previous task, milestones M<n>,
+    deliverables D<wp>.<i>. Keys: Enter/F2 edit, Tab/Insert add a task; a click outside the card saves it. The toolbar is only
+    replaced when its HTML changed, so a click on it survives the redraw that a save triggers.
   - **Dependencies:** `after: [ids]` on a node = "cannot start before these have ended" (finish → start). Drawn as arrows; **red when the
     dates conflict; nothing moves by itself.** Cycles are refused (`P.wouldCycle`); `validate()` drops ids that no longer exist; older
     builds strip the field (install 0.5.0 first). Also editable in the inspector (section "After").

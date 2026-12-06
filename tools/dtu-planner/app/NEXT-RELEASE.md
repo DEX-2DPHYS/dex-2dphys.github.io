@@ -8,11 +8,21 @@ under its version in "Released" and start an empty one.
 The phone app is a web page on DEX, not part of the desktop release: `tools\publish-dex.ps1 <dex> -PhoneOnly`
 updates it for everyone at once.
 
-Last release: **0.4.0** (2026-12-01). **0.5.0 is prepared** (version bumped, notes below) but not tagged yet — see "Release 0.5.0: steps".
+Last release: **0.5.0** (2026-12-06, tag `dtu-planner-v0.5.0`, built by the workflow's *publish* button). Still open from its steps: install on every PC, and the phone page (step 4 below).
 
 ## Waiting (next: 0.5.1 or 0.6.0)
 
-(empty)
+- **Build the project in the chart** (Charts view, Gantt and the other types):
+  - Toolbar **+ WP** (adds a work package to the project, named WP<n> and opened for its name), **+ Task** (in the selected work
+    package, after the selected task, 30 days from the end of the one before, kept inside the project; named T<wp>.<n>; also Tab),
+    **◆ Milestone** / **▣ Deliverable** (on the selected row, at its end; numbered M<n> and D<wp>.<n>), **Edit…** (also Enter or
+    double-click a bar or a name).
+  - **Edit card**: name, start and end (DD/MM/YY, 1 Dec, +30 from the start; only an end = a deadline; a work package left empty
+    spans its tasks), add a task / milestone / deliverable here, delete. Click a milestone or deliverable for its card: name, ref.,
+    kind, date, done, remove. Enter or a click outside saves, Esc cancels; every save is one undo step.
+  - The first level of a project is generic: double-click the project row and pick what it is called — **Work packages, Themes,
+    Phases, Aims, Objectives** (stored as `project.blocks`; 0.5.0 keeps the field).
+  - The chart now fills the window height (it used to stop below the last row).
 
 ## Release 0.5.0: steps
 
@@ -51,7 +61,7 @@ The source already is on DEX `main` (`tools/dtu-planner/app`), and `package.json
 
 ## Released
 
-### 0.5.0 — prepared 2026-12-06 (not tagged yet)
+### 0.5.0 — 2026-12-06
 **Project nodes.** A project is a subcategory with start, end, status, funder, grant number, web page and logo. See DESIGN.md "Added 2026-12-05 — projects".
 - Right-click / details › **Make project**; **Not a project** undoes it. Health line (time gone against work done); label on the map card.
 - Tasks inside a project inherit the project end as their deadline (or an earlier date). A work span (start–end) inside a project ramps towards its end and turns overdue if it ends unfinished. Done and on-hold projects are quiet inside; planned ones wait for their start.

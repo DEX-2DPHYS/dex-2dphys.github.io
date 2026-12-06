@@ -355,7 +355,7 @@
       if (r.id === o.sel && !L.m) s += rect(0, y, W, rowH, st.accent, { opacity: 0.13 }); else if (i % 2) s += rect(0, y, W, rowH, st.alt);
       if (L.m) {
         const m = L.m;
-        s += `<g class="gl" data-id="${esc(r.id)}"><rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>` + marker(m, xs[0] + 24 + r.depth * 14 + 8, cy, 5.5, st)
+        s += `<g class="gl" data-id="${esc(r.id)}" data-step="${esc(m.stepId)}"><rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>` + marker(m, xs[0] + 24 + r.depth * 14 + 8, cy, 5.5, st)
           + text(xs[0] + 44 + r.depth * 14, cy + 4, fit((m.ref ? m.ref + ' · ' : '') + m.title, cols[0][1] - 54 - r.depth * 14, 12), 12, m.late ? st.bad : st.fg, { opacity: m.done ? 0.55 : 1 })
           + text(xs[2] + 8, cy + 4, fmt(m.date), 12, m.late ? st.bad : st.fg) + text(xs[5] + 8, cy + 4, m.done ? 'Done' : m.late ? 'Missed' : m.type === 'milestone' ? 'Milestone' : 'Deliverable', 11, m.late ? st.bad : st.muted) + '</g>';
         return;

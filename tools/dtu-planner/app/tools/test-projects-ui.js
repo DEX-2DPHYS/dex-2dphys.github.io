@@ -204,6 +204,71 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
     await page.mouse.dblclick(ub.x + 250, ub.y + ub.height / 2); await page.waitForTimeout(300);
     ok('double-click on an empty row adds a milestone there', await page.evaluate((a) => (OTT.S.ed.nodes[a.i].timeline || []).length === a.n + 1, { i: und2, n: nb }));
   }
+  // ---------- editing structure in the chart: blocks (work packages…), tasks, milestones, deliverables ----------
+  await page.evaluate(() => { OTT.cmd.select('proj'); }); await page.waitForTimeout(200);
+  const kids0 = await page.evaluate(() => OTT.S.ed.nodes.proj.children.length);
+  await page.click('#gantt [data-g="addblock"]'); await page.waitForTimeout(300);
+  const wp = await page.evaluate(() => { const n = OTT.S.ed.nodes[OTT.S.sel]; return { id: n.id, title: n.title, kind: n.kind, parent: n.parent, card: !!document.querySelector('#gantt .gedit'), focus: document.activeElement && document.activeElement.dataset.ge }; });
+  ok('“+ WP” adds a work package (a block in the project) numbered after the others, and opens it for naming', wp.parent === 'proj' && wp.kind === 'group' && /^WP\d+$/.test(wp.title) && wp.card && wp.focus === 'title', JSON.stringify(wp));
+  await page.keyboard.type(' Fabrication'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  ok('typing a name and Enter renames the work package', await page.evaluate((i) => /^WP\d+ Fabrication$/.test(OTT.S.ed.nodes[i].title) && !document.querySelector('#gantt .gedit'), wp.id));
+  ok('the new work package is a row of the chart', await page.evaluate((i) => !!document.querySelector('#gantt .gl[data-id="' + i + '"]'), wp.id));
+  await page.focus('#gantt'); await page.keyboard.press('Tab'); await page.waitForTimeout(300);
+  const t1 = await page.evaluate(() => { const n = OTT.S.ed.nodes[OTT.S.sel]; return { id: n.id, title: n.title, parent: n.parent, d: n.deadline, e: n.end }; });
+  ok('Tab adds a task inside the selected work package, numbered T<wp>.1, with 30 days', t1.parent === wp.id && /^T\d+\.1$/.test(t1.title) && t1.d && t1.e && days(t1.d, t1.e) === 29, JSON.stringify(t1));
+  await page.fill('#gantt .gedit [data-ge="start"]', '01/02/27'); await page.fill('#gantt .gedit [data-ge="end"]', '+30');
+  await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  ok('the card sets start and end (“+30” counts from the start)', await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return n.deadline === '2027-02-01' && n.end === '2027-03-03'; }, t1.id));
+  await page.click('#gantt [data-g="addtask"]'); await page.waitForTimeout(300);
+  const t2 = await page.evaluate(() => { const n = OTT.S.ed.nodes[OTT.S.sel]; return { id: n.id, title: n.title, parent: n.parent, d: n.deadline, i: OTT.S.ed.nodes[n.parent].children.indexOf(n.id) }; });
+  ok('“+ Task” with a task selected adds the next one after it, starting the day after it ends', t2.parent === wp.id && /^T\d+\.2$/.test(t2.title) && t2.d === '2027-03-04' && t2.i === 1, JSON.stringify(t2));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  ok('Esc closes the card and keeps the new task', await page.evaluate((i) => !document.querySelector('#gantt .gedit') && !!OTT.S.ed.nodes[i], t2.id));
+  // a deliverable on the first task: at its end, numbered D<wp>.1
+  await page.evaluate((i) => OTT.cmd.select(i), t1.id); await page.waitForTimeout(150);
+  await page.click('#gantt [data-g="adddl"]'); await page.waitForTimeout(300);
+  const dl = await page.evaluate((i) => (OTT.S.ed.nodes[i].timeline || []).map(s => ({ id: s.id, type: s.type, ref: s.ref, date: s.date })), t1.id);
+  const wpNo = (/(\d+)/.exec(wp.title) || [])[1];
+  ok('“Deliverable” adds one at the task’s end, numbered D<wp>.1', dl.length === 1 && dl[0].type === 'deliverable' && dl[0].ref === 'D' + wpNo + '.1' && dl[0].date === '2027-03-03', JSON.stringify(dl));
+  await page.keyboard.type('Prototype report'); await page.click('#gantt .gedit [data-ge="save"]'); await page.waitForTimeout(300);
+  ok('its name is typed straight into the card', await page.evaluate((i) => OTT.S.ed.nodes[i].timeline[0].title === 'Prototype report', t1.id));
+  // click the marker: its card; change the date and the kind
+  const mkSel = '#gantt .gm[data-step="' + dl[0].id + '"]';
+  await page.click(mkSel, { force: true }); await page.waitForTimeout(250);
+  ok('clicking a deliverable opens its card', await page.evaluate(() => !!document.querySelector('#gantt .gedit [data-ge="ref"]')));
+  await page.fill('#gantt .gedit [data-ge="date"]', '10/03/27'); await page.selectOption('#gantt .gedit [data-ge="type"]', 'milestone');
+  await page.click('#gantt .gedit [data-ge="save"]'); await page.waitForTimeout(300);
+  ok('the card moves it and makes it a milestone', await page.evaluate((i) => { const s = OTT.S.ed.nodes[i].timeline[0]; return s.date === '2027-03-10' && s.type === 'milestone'; }, t1.id));
+  await page.click(mkSel, { force: true }); await page.waitForTimeout(250);
+  await page.click('#gantt .gedit [data-ge="del"]'); await page.waitForTimeout(300);
+  ok('“Remove” in the card removes it', await page.evaluate((i) => !(OTT.S.ed.nodes[i].timeline || []).length, t1.id));
+  // a wrong date keeps the card open and changes nothing
+  await page.dblclick('#gantt .gl[data-id="' + t1.id + '"]'); await page.waitForTimeout(250);
+  await page.fill('#gantt .gedit [data-ge="end"]', '01/01/27'); await page.keyboard.press('Enter'); await page.waitForTimeout(250);
+  ok('an end before the start is refused and the card stays open', await page.evaluate((i) => !!document.querySelector('#gantt .gedit') && OTT.S.ed.nodes[i].end === '2027-03-03', t1.id));
+  await page.fill('#gantt .gedit [data-ge="end"]', ''); await page.fill('#gantt .gedit [data-ge="start"]', ''); await page.fill('#gantt .gedit [data-ge="end"]', '15/03/27');
+  await page.fill('#gantt .gedit [data-ge="title"]', 'T1.1 Clean room booking'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  ok('only an end makes it a deadline; the rename is saved with it', await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return n.deadline === '2027-03-15' && !n.end && n.title === 'T1.1 Clean room booking'; }, t1.id));
+  await page.evaluate(() => OTT.undo()); await page.waitForTimeout(250);
+  ok('the card’s edit is one undo step', await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return n.deadline === '2027-02-01' && n.end === '2027-03-03' && /^T\d+\.1$/.test(n.title); }, t1.id));
+  // rename by double-click on the work package label, saved by clicking elsewhere
+  await page.dblclick('#gantt .gl[data-id="' + wp.id + '"]'); await page.waitForTimeout(250);
+  ok('double-click on a work package opens it (named “Work package”, dates from its tasks)', await page.evaluate(() => /Work package/.test(document.querySelector('#gantt .gedit .gehead').textContent) && document.querySelector('#gantt .gedit [data-ge="start"]').placeholder === 'from tasks'));
+  await page.fill('#gantt .gedit [data-ge="title"]', 'WP9 Devices');
+  await page.mouse.click(700, 880); await page.waitForTimeout(300);
+  ok('clicking outside the card saves it', await page.evaluate((i) => OTT.S.ed.nodes[i].title === 'WP9 Devices' && !document.querySelector('#gantt .gedit'), wp.id));
+  // what the project calls its blocks
+  await page.dblclick('#gantt .gl[data-id="proj"]'); await page.waitForTimeout(250);
+  await page.selectOption('#gantt .gedit [data-ge="blocks"]', 'theme'); await page.click('#gantt .gedit [data-ge="save"]'); await page.waitForTimeout(300);
+  ok('the project can call its blocks themes: the button follows', await page.evaluate(() => OTT.S.ed.nodes.proj.project.blocks === 'theme' && /\+ Theme/.test(document.querySelector('#gantt [data-g="addblock"]').textContent)));
+  await page.evaluate(() => OTT.cmd.select('proj')); await page.waitForTimeout(150);
+  await page.click('#gantt [data-g="addblock"]'); await page.waitForTimeout(300);
+  ok('a new block is then called “Theme n”', await page.evaluate(() => /^Theme \d+$/.test(OTT.S.ed.nodes[OTT.S.sel].title)));
+  await page.keyboard.press('Escape');
+  await page.screenshot({ path: shots + '/7-gantt-edited.png' });
+  await page.dblclick('#gantt .gl[data-id="' + t1.id + '"]'); await page.waitForTimeout(250);
+  await page.screenshot({ path: shots + '/8-gantt-card.png' });
+  await page.keyboard.press('Escape');
   // chart types and styles
   for (const t of ['swimlane', 'milestones', 'grid', 'list', 'gantt']) {
     await page.click('#gantt [data-g="type"][data-k="' + t + '"]'); await page.waitForTimeout(150);

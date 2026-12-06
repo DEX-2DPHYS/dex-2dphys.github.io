@@ -945,7 +945,7 @@ a.aname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .tli .sref { width: 52px; font-size: 11px; margin-left: 3px; }
 
 /* ---------- project charts (Gantt and friends); the chart itself is an SVG with its colours inside ---------- */
-#gantt { display: none; flex-direction: column; overflow: hidden; position: relative; }
+#gantt { display: none; flex-direction: column; overflow: hidden; }   /* stays position: absolute (.view), so it fills the stage */
 #gantt.on { display: flex; }
 .gtop { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 10px 16px; flex: 0 0 auto; }
 .gtop select { max-width: 240px; }
@@ -970,6 +970,16 @@ a.aname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .gchart .gdep .hit { cursor: pointer; }
 .gchart .gdep:hover path:not(.hit) { stroke-width: 2.4; }
 .gchart .gfold { cursor: pointer; }
+.gtopw, .gmain { display: contents; }
+.gedit { position: absolute; z-index: 30; width: 380px; background: var(--card, #fff); color: var(--text, #222); border: 1px solid var(--line, #ccc); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); padding: 10px 12px 10px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+.gedit:focus { outline: none; }
+.gedit .gehead { display: flex; align-items: center; gap: 8px; } .gedit .gehead .hint { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gedit .gehead b + .dx { margin-left: auto; }
+.gedit .dx { position: static; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; } .gedit .dx .ic { width: 14px; height: 14px; }
+.gedit .gef { display: flex; align-items: center; gap: 6px; } .gedit .gef > label:first-child { width: 46px; flex: none; color: var(--muted, #777); font-size: 12px; }
+.gedit .gef > input:not(.dtext):not([type=checkbox]) { flex: 1; min-width: 0; } .gedit .geref { flex: 0 0 90px !important; }
+.gedit .dfield { width: 118px; } .gedit .dto { color: var(--muted, #777); font-size: 12px; }
+.gedit .hint { font-size: 11.5px; color: var(--muted, #777); }
+.gedit .geacts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .gedit .geacts .grow { flex: 1; } .gedit .gbtn { padding: 3px 10px; }
 .gfmt { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .achips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .achip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 4px 2px 8px; border: 1px solid var(--line, #ccc); border-radius: 10px; }
