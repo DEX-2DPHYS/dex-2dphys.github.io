@@ -107,8 +107,15 @@ jobs:
 
           Download page: https://dex-2dphys.github.io/tools/dtu-planner/ · MIT licence
           "@
-          gh release create "dtu-planner-v$v" "dist/DTUPlanner-$v-setup.exe" "dist/DTUPlanner-$v-portable.exe" --target '${{ github.sha }}' --title "DTU Planner $v" --notes $notes --latest=false
-          if ($LASTEXITCODE -ne 0) { throw 'creating the versioned release failed' }
+          # a re-run after a half-finished run finds the versioned release already there: replace its files instead of failing
+          gh release view "dtu-planner-v$v" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "dtu-planner-v$v" "dist/DTUPlanner-$v-setup.exe" "dist/DTUPlanner-$v-portable.exe" --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'updating the versioned release failed' }
+          } else {
+            gh release create "dtu-planner-v$v" "dist/DTUPlanner-$v-setup.exe" "dist/DTUPlanner-$v-portable.exe" --target '${{ github.sha }}' --title "DTU Planner $v" --notes $notes --latest=false
+            if ($LASTEXITCODE -ne 0) { throw 'creating the versioned release failed' }
+          }
 
           # rolling pre-release with stable names; the installer goes up before latest.json, so an
           # installed copy never sees a version whose files are not there yet
