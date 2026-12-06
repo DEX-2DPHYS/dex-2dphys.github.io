@@ -92,7 +92,14 @@ timeline step: { …, type: 'milestone' | 'deliverable', ref: 'D1.2' }      (kin
   the milestones/deliverables (plain steps only with the Steps option); reminders: project end when it nears or slipped.
 - **Editions:** projects copy with the edition (decision 2026-12-05). The new-edition review lists projects that are
   over: finished ones unticked (left behind), unfinished ones ticked. "Make main category" names the project data it loses.
-- Not yet: Gantt view, project switcher / calendar filter, one-page PDF, partners and roles, dependencies, templates
+- **Gantt view** (`renderer/gantt.js`, rows computed by the pure `shared/project.js` `schedule()`): one project at a time (picker),
+  weeks/months/years zoom, today line, bars from each node's own dates (a subcategory without dates spans its tasks, hatched),
+  a deadline alone is a diamond, milestones ◆ / deliverables ▣ on their row, late-ending rows dashed, slipped rows red,
+  tasks without any date listed underneath. Read-only for now (select by click; dragging bars to change dates is next).
+- **Quiet projects:** status *done* and *on hold* mute everything inside (no urgency, nothing overdue, no reminders; a done
+  project still lists its open milestones); *planned* does nothing until its start nears.
+- **New edition:** a task ticked by hand inside a project that is left behind moves up to where the project was.
+- Not yet: project switcher / calendar filter, one-page PDF, partners and roles, dependencies, templates
   carrying the project block (structure templates still store titles only), phone view (the phone's own copy of
   `model.js` needs a DEX publish to learn the new rules).
 - Tests: `node tools/test-model.js`, `node tools/test-ics.js`, `node tools/test-projects-ui.js` (needs Playwright).

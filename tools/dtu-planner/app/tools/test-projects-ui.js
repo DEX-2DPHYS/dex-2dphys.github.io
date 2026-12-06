@@ -128,6 +128,18 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
   await page.evaluate(() => OTT.undoCmd ? OTT.undoCmd() : OTT.undo()); await page.waitForTimeout(300);
   ok('undo brings the project back', await page.evaluate(() => !!OTT.S.ed.nodes.proj.project));
 
+  // Gantt view
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.evaluate(() => { OTT.S.ui.ganttProject = 'proj'; OTT.setView('gantt'); }); await page.waitForTimeout(400);
+  const g = await page.evaluate(() => ({ labels: document.querySelectorAll('#gantt .glab').length, bars: document.querySelectorAll('#gantt .gbar').length, markers: document.querySelectorAll('#gantt .gmk').length, shown: getComputedStyle(document.querySelector('#gantt')).display, today: !!document.querySelector('#gantt .gtoday') }));
+  ok('Gantt view shows rows, bars and today', g.shown !== 'none' && g.labels >= 2 && g.bars >= 1 && g.today, JSON.stringify(g));
+  await page.screenshot({ path: shots + '/4-gantt.png' });
+  await page.click('#gantt [data-g="zoom"][data-k="year"]'); await page.waitForTimeout(200);
+  ok('zoom switches the scale', await page.evaluate(() => document.querySelector('#gantt [data-g="zoom"][data-k="year"]').classList.contains('on')));
+  const lab = await page.$('#gantt .glab:nth-of-type(2)');
+  if (lab) { const id = await lab.getAttribute('data-id'); await lab.click(); await page.waitForTimeout(200); ok('clicking a row selects its node', await page.evaluate((i) => OTT.S.sel === i, id)); }
+  await page.evaluate(() => OTT.setView('map')); await page.waitForTimeout(300);
+
   // new edition: finished and slipped projects are offered for leaving behind
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await page.evaluate(() => OTT.dialogs.newEdition()); await page.waitForSelector('#neid');

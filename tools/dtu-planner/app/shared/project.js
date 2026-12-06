@@ -1,0 +1,90 @@
+/* DTU Planner — project schedule (pure functions, no DOM). Turns the subtree of a project into the rows and bars of a
+   Gantt chart; renderer/gantt.js only draws what this returns. Needs shared/model.js (OTTModel) and its derive() result. */
+(function (root) {
+  'use strict';
+  const M = (typeof module !== 'undefined' && module.exports) ? require('./model.js') : root.OTTModel;
+
+  /** The dates a node carries itself: { start, end } (point = only an end), or null. A nested project uses its project block. */
+  function ownDates(n) {
+    if (M.isProject(n)) {
+      const s = M.isDate(n.project.start) ? n.project.start : null, e = M.isDate(n.project.end) ? n.project.end : null;
+      return s || e ? { start: s || e, end: e || s, point: !s || !e } : null;
+    }
+    if (!n.deadline) return null;
+    if (n.end && n.end > n.deadline) return { start: n.deadline, end: n.end, point: false };
+    return { start: n.deadline, end: n.deadline, point: true };   // a deadline only: a diamond-sized bar at the date
+  }
+
+  /**
+   * Rows of the Gantt chart for project `id`, top to bottom (depth-first, children in map order).
+   * row: { id, parent, depth, title, kind: 'project'|'group'|'task', start, end, point, rolled, undated, done, progress,
+   *        slipped, late, markers: [{ date, type, ref, title, done, late, stepId }], hasChildren }
+   *  - own dates win; a subcategory without dates spans its descendants (`rolled`); nothing dated at all → `undated`
+   *  - `late`: the row ends after the project end; `slipped`: ended unfinished (done rows never are)
+   * Also returns { range: {start, end}, project: {...row of the project}, today }.
+   */
+  function schedule(ed, der, id, today) {
+    today = today || M.todayStr();
+    const N = ed.nodes, root = N[id];
+    if (!root || !M.isProject(root)) return null;
+    const pd = der.get(id) || {};
+    const rows = [];
+    const build = (nid, depth, parent) => {
+      const n = N[nid], d = der.get(nid) || {};
+      const own = ownDates(n);
+      const row = {
+        id: nid, parent, depth, title: n.title || '(untitled)',
+        kind: nid === id ? 'project' : M.isProject(n) ? 'project' : n.kind === 'group' ? 'group' : 'task',
+        start: own ? own.start : null, end: own ? own.end : null, point: own ? own.point : false,
+        rolled: false, undated: false, done: !!d.done, progress: d.progress == null ? null : d.progress,
+        slipped: false, late: false, markers: [], hasChildren: false,
+      };
+      for (const s of M.sortSteps(n.timeline || [])) {
+        if (s.type !== 'milestone' && s.type !== 'deliverable') continue;
+        row.markers.push({ date: s.date, type: s.type, ref: s.ref || '', title: M.stepTitle(s), done: !!s.done, late: !s.done && s.date < today, stepId: s.id });
+      }
+      rows.push(row);
+      for (const c of n.children) {
+        const cn = N[c];
+        if (!cn || cn.kind === 'person' || cn.kind === 'info') continue;
+        row.hasChildren = true;
+        build(c, depth + 1, nid);
+      }
+      return row;
+    };
+    const top = build(id, 0, null);
+    // dates of a subcategory without its own come from what is below it
+    const byParent = new Map();
+    for (const r of rows) { if (!byParent.has(r.parent)) byParent.set(r.parent, []); byParent.get(r.parent).push(r); }
+    const roll = (r) => {
+      const kids = byParent.get(r.id) || [];
+      let lo = null, hi = null;
+      for (const k of kids) {
+        roll(k);
+        for (const t of [k.start, k.end]) if (t) { if (!lo || t < lo) lo = t; if (!hi || t > hi) hi = t; }
+      }
+      if (!r.start && lo) { r.start = lo; r.end = hi; r.point = lo === hi; r.rolled = true; }
+      if (!r.start) r.undated = r.kind !== 'project';
+    };
+    roll(top);
+    const pEnd = M.projectEnd(root);
+    for (const r of rows) {
+      if (r !== top && pEnd && r.end && r.end > pEnd) r.late = true;
+      r.slipped = !!(r.end && r.end < today && !r.done && !r.undated && r.kind !== 'group');
+    }
+    top.slipped = !!pd.slipped;
+    // visible time range: the project plus anything outside it, with markers
+    let lo = top.start, hi = top.end;
+    for (const r of rows) {
+      for (const t of [r.start, r.end].concat(r.markers.map(m => m.date))) if (t) { if (!lo || t < lo) lo = t; if (!hi || t > hi) hi = t; }
+    }
+    return { rows, project: top, range: lo && hi ? { start: lo, end: hi } : null, today };
+  }
+
+  /** Position helpers for drawing: days from the range start, and a date from a day offset. */
+  const dayOf = (range, date) => M.daysUntil(date, range.start);
+  const dateAt = (range, day) => M.addDays(range.start, day);
+
+  const api = { schedule, ownDates, dayOf, dateAt };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OTTProject = api;
+})(typeof self !== 'undefined' ? self : this);

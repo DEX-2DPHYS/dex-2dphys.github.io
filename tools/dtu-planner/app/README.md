@@ -47,7 +47,7 @@ A new data folder starts with the categories Topic 1–4 + People; rename them v
   `dialogs.js`, `phone.js` (review of requests from the phone), `boot.js`, `styles.css`.
 
 ## Test mode
-Model checks without Electron: `node tools/test-model.js`, `node tools/test-ics.js` (calendar file), and with Playwright installed
+Model checks without Electron: `node tools/test-model.js`, `node tools/test-ics.js` (calendar file), `node tools/test-schedule.js` (Gantt rows), and with Playwright installed
 `node tools/test-projects-ui.js` (drives the real screens in headless Chromium).
 
 `electron.exe "<this folder>" --test --data <dir> --userdata <dir> --script <file.js> --out <log>`

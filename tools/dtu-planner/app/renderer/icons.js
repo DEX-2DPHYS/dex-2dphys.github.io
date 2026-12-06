@@ -28,6 +28,7 @@
     map: '<circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="4.5" cy="18" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="19.5" cy="18" r="1.8"/><path d="M9.8 10.6L6 7.2M9.8 13.4L6 16.8M14.2 10.6L18 7.2M14.2 13.4L18 16.8"/>',
     tree: '<rect x="2.5" y="10" width="6" height="4" rx="1.2"/><rect x="15.5" y="3.5" width="6" height="4" rx="1.2"/><rect x="15.5" y="10" width="6" height="4" rx="1.2"/><rect x="15.5" y="16.5" width="6" height="4" rx="1.2"/><path d="M8.5 12h3.5M12 5.5v13M12 5.5h3.5M12 12h3.5M12 18.5h3.5"/>',
     outline: '<path d="M4 5.5h2M9 5.5h11M7 12h2M12 12h8M7 18.5h2M12 18.5h8"/>',
+    gantt: '<path d="M3.5 5.5h8M7.5 12h10M12 18.5h8.5"/><path d="M3.5 3.5v17"/>',
     matrix: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/>',
     sticky: '<path d="M4.5 4.5h15v10l-5 5h-10z"/><path d="M19.5 14.5h-5v5M8 9h8M8 12.5h5"/>',
     warn: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
