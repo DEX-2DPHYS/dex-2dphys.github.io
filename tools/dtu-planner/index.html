@@ -465,6 +465,29 @@
       });
 
       document.getElementById("year").textContent = new Date().getFullYear();
+
+      // current version from the newest published dtu-planner-v<version> release
+      fetch("https://api.github.com/repos/DEX-2DPHYS/dex-2dphys.github.io/releases?per_page=50")
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (list) {
+          var rel = null;
+          for (var i = 0; i < list.length; i++) {
+            var x = list[i];
+            if (!x.draft && /^dtu-planner-v\d/.test(x.tag_name) &&
+                (!rel || new Date(x.published_at) > new Date(rel.published_at))) rel = x;
+          }
+          if (!rel) return;
+          var v = rel.tag_name.replace(/^dtu-planner-v/, "");
+          var d = new Date(rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+          var line = document.getElementById("versionLine");
+          var a = document.createElement("a");
+          a.href = rel.html_url;
+          a.textContent = "Version " + v;
+          line.textContent = "";
+          line.appendChild(a);
+          line.appendChild(document.createTextNode(" · " + d + " · Windows 10/11, 64-bit · installs for your user, no admin rights needed"));
+        })
+        .catch(function () {});
     })();
   </script>
 </body>
