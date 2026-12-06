@@ -265,4 +265,27 @@ test('reminder for a project that has not started names its start, not its end',
   { assert.ok(/starts/.test(it.title), it.title); assert.strictEqual(it.deadline, '2026-12-08'); assert.strictEqual(it.days, 3); }
 });
 
+test('a done or on-hold project is quiet inside; a planned one waits for its start', () => {
+  for (const status of ['done', 'on hold']) {
+    const { s, ed, der } = fixture({ start: '2026-01-01', end: '2026-11-01', status });
+    for (const id of ['t1', 't2', 't3']) { assert.strictEqual(der.get(id).overdue, false, status + ' ' + id); assert.ok(!der.get(id).urg, status + ' ' + id); }
+    assert.strictEqual(M.dueItems(ed, s, TODAY).filter(x => x.id !== 'p').length, 0, status);
+  }
+  const { der } = fixture({ start: '2026-11-01', end: '2027-11-01', status: 'planned' });
+  assert.ok(!der.get('p').now && !der.get('p').slipped, 'planned does not run');
+  const act = fixture({ start: '2026-01-01', end: '2026-11-01', status: 'active' });
+  assert.strictEqual(act.der.get('p').slipped, true);
+});
+
+test('new edition: a task picked by hand survives when its finished project is left behind', () => {
+  const { s, ed } = fixture({ start: '2026-01-01', end: '2026-06-01', status: 'done' });
+  const out = M.makeEdition(ed, { id: 'e2', title: 'E2', mode: 'branches', include: new Set(['t2']), exclude: new Set(['p']) }, s);
+  assert.ok(!out.nodes.p, 'project left behind');
+  assert.ok(out.nodes.t2 && out.nodes.t2.parent === 'cat-topic1', 'task moved up to the category');
+  assert.ok(out.nodes['cat-topic1'].children.includes('t2'));
+  assert.ok(!out.nodes.t1, 'unpicked task left behind');
+  const kept = M.makeEdition(ed, { id: 'e3', title: 'E3', mode: 'copy', exclude: new Set() }, s);
+  assert.ok(kept.nodes.p && kept.nodes.p.project, 'project copies with the edition');
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));

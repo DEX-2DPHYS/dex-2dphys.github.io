@@ -402,16 +402,20 @@
       const pEnd = projectEnd(n), ownDate = n.deadline || pEnd;   // a project's end counts as its date
       d.inProject = inh.project || null;                            // id of the nearest project above this node
       if (isProject(n)) { d.isProject = true; d.pEnd = pEnd; d.pStart = isDate(n.project.start) ? n.project.start : null; }
+      // a project that is done or on hold is quiet, and so is everything inside it: no urgency, nothing overdue, no reminders
+      const pst = isProject(n) ? n.project.status : null;
+      d.muted = !!inh.muted || pst === 'done' || pst === 'on hold';
+      d.keepSteps = pst === 'done' && !inh.muted;                    // a finished project still lists its open milestones
       d.inhDeadline = inh.deadline || null;                         // the date this node inherits (for hints)
       d.late = !!(ownDate && inh.deadline && ownDate > inh.deadline);
       out.set(id, d);
       // a project's own dates live in n.project (start/end), never in deadline: children inherit the project END,
       // or an earlier date from above / the node itself (inheriting a period's start would make every task of a
       // running project overdue)
-      const next = { crit: d.crit, urg: d.urgBase, deadline: earlier(pEnd, d.end && d.inProject ? d.end : d.deadline), lead: d.lead, project: d.isProject ? id : d.inProject };
+      const next = { crit: d.crit, urg: d.urgBase, deadline: earlier(pEnd, d.end && d.inProject ? d.end : d.deadline), lead: d.lead, project: d.isProject ? id : d.inProject, muted: d.muted };
       for (const c of n.children) down(c, next, depth + 1, d.cat);
     }
-    down('root', { crit: null, urg: null, deadline: null, lead: defLead, project: null }, 0, null);
+    down('root', { crit: null, urg: null, deadline: null, lead: defLead, project: null, muted: false }, 0, null);
 
     function up(id) {
       const n = N[id];
@@ -455,6 +459,7 @@
       if (span) {
         const sD = span.start ? daysUntil(span.start, tday) : 0, eD = daysUntil(span.end, tday), lead = d.lead != null ? d.lead : defLead;
         d.endDays = eD; d.startDays = sD; d.now = sD <= 0 && eD >= 0; d.ended = eD < 0; d.slipped = d.ended && !d.done;
+        if (d.isProject && n.project.status === 'planned' && sD <= 0) { d.now = false; d.slipped = false; }   // planned: has not begun, whatever the calendar says
         if (!d.done) ramp = d.slipped ? 3 : d.now ? (eD <= FINAL_DAYS ? 3 : eD <= lead ? 2 : 0) : (sD <= FINAL_DAYS ? 3 : sD <= lead ? 2 : 0);
         d.overdue = d.slipped;
       } else {
@@ -487,6 +492,7 @@
       }
       d.urg = Math.max(d.urgBase || 0, ramp) || null;
       d.ramped = ramp > (d.urgBase || 0);
+      if (d.muted) { d.urg = null; d.ramped = false; d.overdue = false; d.slipped = false; }
     }
     up('root');
     return out;
@@ -546,6 +552,7 @@
     const items = [];
     for (const [id, d] of der) {
       const n = ed.nodes[id];
+      if (d.muted && !d.keepSteps) continue;
       if (d.isProject) {   // the project's own end: when it nears or has slipped
         if (d.pEnd && !d.done && (d.slipped || (d.ramped && d.urg >= 2))) {
           const starting = !d.now && !d.ended && d.startDays > 0;   // not begun yet: the date that nears is the start
@@ -567,7 +574,7 @@
     // timeline steps: missed ones, and those due within a week
     for (const [id, d] of der) {
       const n = ed.nodes[id];
-      if (!n.timeline || !n.timeline.length || (d.done && !d.isProject) || n.kind === 'info') continue;   // a finished project still shows its open milestones
+      if (!n.timeline || !n.timeline.length || (d.muted && !d.keepSteps) || (d.done && !d.isProject) || n.kind === 'info') continue;   // a finished project still shows its open milestones
       for (const s of n.timeline) {
         if (s.done) continue;
         const days = daysUntil(s.date, today);
@@ -610,11 +617,31 @@
     const alive = (id) => { let n = src.nodes[id]; while (n) { if (!keep.has(n.id)) return false; n = src.nodes[n.parent]; } return true; };
     const nodes = {};
     for (const id of keep) if (alive(id)) nodes[id] = JSON.parse(JSON.stringify(src.nodes[id]));
+    // a task picked by hand that sat inside a project being left behind moves up to where the project was
+    const rescued = [];
+    if (o.mode === 'branches' && o.exclude) {
+      for (const id of keep) {
+        const n = src.nodes[id];
+        if (nodes[id] || n.kind || !o.include || !o.include.has(id) || !src.nodes[n.parent] || !src.nodes[n.parent].kind) continue;
+        let p = src.nodes[n.parent];
+        while (p && !(isProject(p) && o.exclude.has(p.id))) p = src.nodes[p.parent];
+        if (!p) continue;
+        let q = src.nodes[p.parent];
+        while (q && !nodes[q.id]) q = src.nodes[q.parent];
+        if (!q) continue;
+        nodes[id] = JSON.parse(JSON.stringify(n)); nodes[id].parent = q.id;
+        rescued.push(id);
+      }
+      // what hangs below a rescued task comes along (unless it was itself left out)
+      const below = (id) => { for (const c of src.nodes[id].children) if (keep.has(c) && !nodes[c]) { nodes[c] = JSON.parse(JSON.stringify(src.nodes[c])); below(c); } };
+      for (const id of rescued) below(id);
+    }
     for (const id of Object.keys(nodes)) {
       const n = nodes[id];
       n.children = n.children.filter(c => nodes[c]);
       n.relates = (n.relates || []).filter(r => nodes[r]);
     }
+    for (const id of rescued) { const q = nodes[nodes[id].parent]; if (q && !q.children.includes(id)) q.children.push(id); }
     // categories present in settings but not in src are added by syncCategories
     const out = Object.assign(ed, { nodes });
     syncCategories(out, settings);
