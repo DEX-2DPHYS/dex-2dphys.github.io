@@ -57,7 +57,7 @@ for (const type of C.TYPES.map(t => t.id)) for (const style of Object.keys(C.STY
       wellFormed(r.svg);
       assert.ok(!/NaN|undefined|Infinity/.test(r.svg), 'NaN/undefined in ' + (r.svg.match(/.{20}(NaN|undefined|Infinity).{20}/) || [''])[0]);
       assert.ok(r.svg.includes('NanoFrontier &lt;2026&gt; &amp; &quot;co&quot;') || type === 'milestones' && !frame, 'title escaped');
-      if (out && frame) fs.writeFileSync(path.join(out, `${type}-${style}.svg`), r.svg);
+      if (out && frame) fs.writeFileSync(path.join(out, `${type}-${style}.svg`), C.render(sch, { type, style, frame, deps: true, fitWidth: 1500, catColor: OPT.catColor, project: { funder: 'Novo Nordisk Fonden', grantNo: 'NNF26-1' } }).svg);   // as the export makes it
     }
   });
 }
