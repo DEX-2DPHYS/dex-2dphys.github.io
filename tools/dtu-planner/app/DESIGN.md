@@ -95,7 +95,7 @@ timeline step: { …, type: 'milestone' | 'deliverable', ref: 'D1.2' }      (kin
 - **Gantt view** (`renderer/gantt.js`, rows computed by the pure `shared/project.js` `schedule()`): one project at a time (picker),
   weeks/months/years zoom, today line, bars from each node's own dates (a subcategory without dates spans its tasks, hatched),
   a deadline alone is a diamond, milestones ◆ / deliverables ▣ on their row, late-ending rows dashed, slipped rows red,
-  tasks without any date listed underneath. Read-only for now (select by click; dragging bars to change dates is next).
+  tasks without any date listed underneath. Drag a bar to move its dates, pull either end to change one (days, undoable, Esc cancels); a hatched roll-up bar has no dates of its own, so it is not draggable. `P.drag()` in shared/project.js decides what a drag may do.
 - **Quiet projects:** status *done* and *on hold* mute everything inside (no urgency, nothing overdue, no reminders; a done
   project still lists its open milestones); *planned* does nothing until its start nears.
 - **New edition:** a task ticked by hand inside a project that is left behind moves up to where the project was.

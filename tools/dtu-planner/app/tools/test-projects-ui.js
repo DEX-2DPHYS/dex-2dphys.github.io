@@ -138,6 +138,24 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
   ok('zoom switches the scale', await page.evaluate(() => document.querySelector('#gantt [data-g="zoom"][data-k="year"]').classList.contains('on')));
   const lab = await page.$('#gantt .glab:nth-of-type(2)');
   if (lab) { const id = await lab.getAttribute('data-id'); await lab.click(); await page.waitForTimeout(200); ok('clicking a row selects its node', await page.evaluate((i) => OTT.S.sel === i, id)); }
+  // drag editing: move a bar, pull its right end, undo
+  await page.evaluate(() => { OTT.S.ui.ganttZoom = 'month'; OTT.render(); }); await page.waitForTimeout(200);
+  const tid = await page.evaluate(() => { const r = [...document.querySelectorAll('#gantt .gbar.edit.task')][0]; return r && r.dataset.id; });
+  const before = await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return { d: n.deadline, e: n.end }; }, tid);
+  const bb = await (await page.$('#gantt .gbar.edit.task[data-id="' + tid + '"]')).boundingBox();
+  await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down();
+  await page.mouse.move(bb.x + bb.width / 2 + 20, bb.y + bb.height / 2, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(300);
+  const moved = await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return { d: n.deadline, e: n.end }; }, tid);
+  const days = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+  ok('dragging a bar by 20 px at 4 px/day moves both dates 5 days', days(before.d, moved.d) === 5 && days(before.e, moved.e) === 5, JSON.stringify({ before, moved }));
+  const bb2 = await (await page.$('#gantt .gbar.edit.task[data-id="' + tid + '"]')).boundingBox();
+  await page.mouse.move(bb2.x + bb2.width - 2, bb2.y + bb2.height / 2); await page.mouse.down();
+  await page.mouse.move(bb2.x + bb2.width + 38, bb2.y + bb2.height / 2, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(300);
+  const stretched = await page.evaluate((i) => { const n = OTT.S.ed.nodes[i]; return { d: n.deadline, e: n.end }; }, tid);
+  ok('pulling the right end changes only the end', stretched.d === moved.d && days(moved.e, stretched.e) === 10, JSON.stringify({ moved, stretched }));
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.evaluate(() => OTT.undoCmd ? OTT.undoCmd() : OTT.undo()); await page.waitForTimeout(300);
+  ok('undo puts the end back', await page.evaluate((a) => OTT.S.ed.nodes[a.i].end === a.e, { i: tid, e: moved.e }));
   await page.evaluate(() => OTT.setView('map')); await page.waitForTimeout(300);
 
   // new edition: finished and slipped projects are offered for leaving behind

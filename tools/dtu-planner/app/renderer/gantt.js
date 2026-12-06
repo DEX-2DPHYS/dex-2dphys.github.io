@@ -45,10 +45,11 @@
     const x = P.dayOf(range, r.start) * ppd;
     const cls = ['gbar', r.kind, r.done ? 'done' : '', r.slipped ? 'slipped' : '', r.late ? 'late' : '', r.rolled ? 'rolled' : '', r.point ? 'point' : ''].filter(Boolean).join(' ');
     const tip = E(r.title + ' — ' + (r.point ? OTT.fmtDate(r.end) : OTT.fmtRange(r.start, r.end)) + (r.rolled ? ' (from its tasks)' : '') + (r.slipped ? ' — ended, not done' : '') + (r.late ? ' — ends after the project' : ''));
-    if (r.point) return `<div class="${cls}" data-id="${r.id}" style="left:${x - 6}px;--c:${color}" title="${tip}"><i></i></div>`;
+    if (r.point) return `<div class="${cls} edit" data-id="${r.id}" data-x="${x - 6}" style="left:${x - 6}px;--c:${color}" title="${tip}"><i></i></div>`;
     const w = Math.max(6, (P.dayOf(range, r.end) - P.dayOf(range, r.start) + 1) * ppd);
     const fill = r.progress != null ? `<span class="gfill" style="width:${Math.round(r.progress * 100)}%"></span>` : '';
-    return `<div class="${cls}" data-id="${r.id}" style="left:${x}px;width:${w}px;--c:${color}" title="${tip}">${fill}</div>`;
+    const grips = r.rolled ? '' : '<b class="gh l" data-grip="left"></b><b class="gh r" data-grip="right"></b>';   // a rolled-up bar has no dates of its own to drag
+    return `<div class="${cls} ${r.rolled ? '' : 'edit'}" data-id="${r.id}" data-x="${x}" style="left:${x}px;width:${w}px;--c:${color}" title="${tip}">${fill}${grips}</div>`;
   }
   function markerHtml(m, rid, range, ppd) {
     const x = P.dayOf(range, m.date) * ppd;
@@ -85,7 +86,60 @@
     sc.addEventListener('scroll', () => { scrollX = sc.scrollLeft; });
   }
 
+  // ---------- dragging a bar: move it, or pull one end; the dates change when the mouse is released ----------
+  let drag = null, justDragged = false;
+  function applyDates(id, res, label) {
+    const n = S.ed.nodes[id];
+    if (!n) return;
+    OTT.tx(label, (c) => {
+      const x = c.touch(id);
+      if (M.isProject(x)) {
+        const p = Object.assign({}, x.project);
+        if (p.start && p.end) { p.start = res.start; p.end = res.end; } else if (p.end) p.end = res.end; else p.start = res.start;
+        x.project = p;
+      } else if (x.end && x.end > x.deadline) { x.deadline = res.start; x.end = res.end; }
+      else x.deadline = res.end;
+    });
+  }
+  box.addEventListener('pointerdown', (e) => {
+    const bar = e.target.closest('.gbar.edit');
+    if (!bar || e.button !== 0) return;
+    const sc = $('.gscroll', box), z = zoom();
+    drag = { id: bar.dataset.id, bar, mode: e.target.dataset.grip || 'move', x0: e.clientX, ppd: z.ppd, left: parseFloat(bar.style.left), width: parseFloat(bar.style.width) || 0, delta: 0, moved: false };
+    bar.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x0;
+    if (!drag.moved && Math.abs(dx) < 4) return;
+    drag.moved = true;
+    const delta = Math.round(dx / drag.ppd), n = S.ed.nodes[drag.id];
+    const res = P.drag(n, drag.mode, delta);
+    drag.delta = res ? delta : drag.delta;
+    const d = drag.delta * drag.ppd, b = drag.bar;
+    if (drag.mode === 'move') b.style.left = (drag.left + d) + 'px';
+    else if (drag.mode === 'left') { b.style.left = (drag.left + d) + 'px'; b.style.width = Math.max(6, drag.width - d) + 'px'; }
+    else b.style.width = Math.max(6, drag.width + d) + 'px';
+    b.classList.add('dragging');
+    const r = P.drag(n, drag.mode, drag.delta);
+    b.title = r ? (r.start === r.end ? OTT.fmtDate(r.end) : OTT.fmtRange(r.start, r.end)) : '';
+  });
+  const endDrag = (e, cancel) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.moved) return;
+    justDragged = true; setTimeout(() => { justDragged = false; }, 0);
+    const res = !cancel && d.delta ? P.drag(S.ed.nodes[d.id], d.mode, d.delta) : null;
+    if (res) applyDates(d.id, res, d.mode === 'move' ? 'Move dates' : d.mode === 'left' ? 'Change start' : 'Change end');
+    else OTT.render();   // put the bar back
+  };
+  box.addEventListener('pointerup', (e) => endDrag(e, false));
+  box.addEventListener('pointercancel', (e) => endDrag(e, true));
+  document.addEventListener('keydown', (e) => { if (drag && e.key === 'Escape') { endDrag(e, true); } });
+
   box.addEventListener('click', (e) => {
+    if (justDragged) return;
     const g = e.target.closest('[data-g]');
     if (g) {
       const k = g.dataset.g;

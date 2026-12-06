@@ -69,4 +69,19 @@ test('not a project → null; a project with no dates and no children still work
   assert.strictEqual(s2.rows.length, 1); assert.strictEqual(s2.range, null);
 });
 
+test('dragging: move keeps the length, resize changes one end, bad results are refused', () => {
+  const t = { deadline: '2026-10-01', end: '2026-10-11' };
+  assert.deepStrictEqual(P.drag(t, 'move', 5), { start: '2026-10-06', end: '2026-10-16' });
+  assert.deepStrictEqual(P.drag(t, 'right', -3), { start: '2026-10-01', end: '2026-10-08' });
+  assert.deepStrictEqual(P.drag(t, 'left', 4), { start: '2026-10-05', end: '2026-10-11' });
+  assert.strictEqual(P.drag(t, 'right', -10), null, 'end must stay after the start');
+  assert.strictEqual(P.drag(t, 'left', 10), null);
+  assert.strictEqual(P.drag({ deadline: '2026-10-01' }, 'right', 2), null, 'a point cannot be stretched');
+  assert.deepStrictEqual(P.drag({ deadline: '2026-10-01' }, 'move', -1), { start: '2026-09-30', end: '2026-09-30' });
+  assert.strictEqual(P.drag({}, 'move', 1), null, 'no dates');
+  const p = M.newNode({ id: 'x', parent: 'root', kind: 'group', project: { start: '2026-10-01', end: '2026-10-01' } });
+  assert.strictEqual(P.drag(p, 'right', 0).end, '2026-10-01');
+  assert.strictEqual(P.drag(p, 'right', -1), null);
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));

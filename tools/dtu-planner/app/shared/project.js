@@ -81,10 +81,29 @@
     return { rows, project: top, range: lo && hi ? { start: lo, end: hi } : null, today };
   }
 
+  /**
+   * New dates after dragging a bar by `delta` days. mode: 'move' | 'left' | 'right'. Returns { start, end } (for a point
+   * only `end`, the date itself) or null when the drag is not allowed (no own dates, a one-date node resized, the end
+   * would not stay after the start of a task period).
+   */
+  function drag(n, mode, delta) {
+    const own = ownDates(n);
+    if (!own || !Number.isInteger(delta)) return null;
+    const task = !M.isProject(n);
+    if (own.point) return mode === 'move' ? { start: M.addDays(own.start, delta), end: M.addDays(own.end, delta) } : null;
+    let s = own.start, e = own.end;
+    if (mode === 'move') { s = M.addDays(s, delta); e = M.addDays(e, delta); }
+    else if (mode === 'left') s = M.addDays(s, delta);
+    else if (mode === 'right') e = M.addDays(e, delta);
+    else return null;
+    if (task ? e <= s : e < s) return null;   // a task period needs at least two days; a project may be one day
+    return { start: s, end: e };
+  }
+
   /** Position helpers for drawing: days from the range start, and a date from a day offset. */
   const dayOf = (range, date) => M.daysUntil(date, range.start);
   const dateAt = (range, day) => M.addDays(range.start, day);
 
-  const api = { schedule, ownDates, dayOf, dateAt };
+  const api = { schedule, ownDates, drag, dayOf, dateAt };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OTTProject = api;
 })(typeof self !== 'undefined' ? self : this);

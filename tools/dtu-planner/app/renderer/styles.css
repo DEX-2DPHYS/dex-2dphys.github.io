@@ -985,3 +985,7 @@ a.aname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .gund { padding: 8px 16px; font-size: 12.5px; border-top: 1px solid var(--line, #ddd); flex: 0 0 auto; }
 .gund a { display: inline-block; margin: 2px 8px 2px 0; padding: 1px 8px; border: 1px solid var(--line, #ccc); border-radius: 10px; cursor: pointer; }
 .gund a.sel { border-color: var(--accent); }
+.gbar.edit { cursor: grab; } .gbar.edit.dragging { cursor: grabbing; box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 4; }
+.gbar .gh { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; z-index: 2; }
+.gbar .gh.l { left: -1px; } .gbar .gh.r { right: -1px; }
+.gbar .gh:hover { background: color-mix(in srgb, var(--c) 60%, transparent); }
