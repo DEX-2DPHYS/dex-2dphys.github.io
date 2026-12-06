@@ -467,6 +467,7 @@
         if (d.isProject && n.project.status === 'planned' && sD <= 0) { d.now = false; d.slipped = false; }   // planned: has not begun, whatever the calendar says
         if (!d.done) ramp = d.slipped ? 3 : d.now ? (eD <= FINAL_DAYS ? 3 : eD <= lead ? 2 : 0) : (sD <= FINAL_DAYS ? 3 : sD <= lead ? 2 : 0);
         d.overdue = d.slipped;
+        d.spanRamp = ramp;   // urgency from the span's own dates (a missed milestone may raise d.urg further; that is its own reminder)
       } else {
         if (d.end) {
           d.endDays = daysUntil(d.end, tday);
@@ -559,7 +560,7 @@
       const n = ed.nodes[id];
       if (d.muted && !d.keepSteps) continue;
       if (d.isProject) {   // the project's own end: when it nears or has slipped
-        if (d.pEnd && !d.done && (d.slipped || (d.ramped && d.urg >= 2))) {
+        if (d.pEnd && !d.done && (d.slipped || d.spanRamp >= 2)) {
           const starting = !d.now && !d.ended && d.startDays > 0;   // not begun yet: the date that nears is the start
           items.push({ id, title: (n.title || '(untitled)') + (starting ? ' — project starts' : ' — project end'), path: pathTitles(ed, id), days: starting ? d.startDays : d.endDays, deadline: starting ? d.pStart : d.pEnd, urg: d.urg, crit: d.crit, overdue: !!d.slipped, cat: d.cat, project: true });
         }

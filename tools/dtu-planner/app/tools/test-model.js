@@ -288,4 +288,15 @@ test('new edition: a task picked by hand survives when its finished project is l
   assert.ok(kept.nodes.p && kept.nodes.p.project, 'project copies with the edition');
 });
 
+test('a missed milestone is its own reminder; it does not fake a "project end" months away', () => {
+  const { s, ed } = fixture({ start: '2026-01-01', end: '2027-06-30' });
+  ed.nodes.p.timeline = [{ id: 'm1', title: 'M1', date: '2026-11-30', type: 'milestone' }];
+  M.validate(ed);
+  const items = M.dueItems(ed, s, TODAY);
+  assert.ok(items.some(x => x.step === 'm1'), 'the milestone is listed');
+  assert.ok(!items.some(x => x.id === 'p' && !x.step), 'no project-end item: ' + JSON.stringify(items.filter(x => x.id === 'p').map(x => x.title)));
+  ed.nodes.p.project.end = '2026-12-10';   // now the end really is near
+  assert.ok(M.dueItems(ed, s, TODAY).some(x => x.id === 'p' && !x.step && /project end/.test(x.title)));
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));

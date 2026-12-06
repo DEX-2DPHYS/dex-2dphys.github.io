@@ -6,7 +6,8 @@
   'use strict';
   const M = (typeof module !== 'undefined' && module.exports) ? require('./model.js') : root.OTTModel;
   const P = (typeof module !== 'undefined' && module.exports) ? require('./project.js') : root.OTTProject;
-  const esc = M.escapeHtml;
+  // control characters (pasted from Office, for instance) are not allowed in XML: an SVG holding one cannot be loaded as an image
+  const esc = (s) => M.escapeHtml(String(s == null ? '' : s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, ' '));
   const FONT = 'Segoe UI, Helvetica, Arial, sans-serif';
 
   const TYPES = [

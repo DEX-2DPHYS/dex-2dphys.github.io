@@ -98,4 +98,13 @@ test('an on-screen chart never gets absurdly wide (week zoom over decades)', () 
   assert.ok(r.width < 33000, 'width ' + r.width);
 });
 
+test('control characters in titles (pasted from Office) never reach the SVG', () => {
+  const s2 = JSON.parse(JSON.stringify(sch));
+  s2.rows[1].title = 'Pasted\u000btitle\u0001 here'; s2.rows[1].markers[0].title = 'Bad\u0008 step';
+  for (const type of C.TYPES.map(t => t.id)) {
+    const r = C.render(s2, Object.assign({ type, frame: true }, OPT)).svg;
+    assert.ok(!/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(r), type + ' still holds a control character');
+  }
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));
