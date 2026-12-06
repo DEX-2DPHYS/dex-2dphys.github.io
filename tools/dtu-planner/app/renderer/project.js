@@ -95,6 +95,7 @@
     if (!root) return '';
     const cur = Array.isArray(n.after) ? n.after.filter(x => node(x)) : [];
     const mine = new Set(M.subtreeIds(S.ed, id));
+    for (let a = node(id).parent; a; a = node(a).parent) mine.add(a);   // nor for the group it sits in
     const own = n.deadline || (M.isProject(n) ? n.project.start : null);
     const chips = cur.map(a => {
       const p = node(a), pe = (S.der.get(a) || {}).pEnd || p.end || p.deadline, bad = own && pe && own <= pe;

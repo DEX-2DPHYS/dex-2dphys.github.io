@@ -466,6 +466,7 @@ function nextCategoryColor() {
 /** Point every 'related' link at oldId to newId instead (inside a tx). */
 function relinkRelations(c, oldId, newId) {
   for (const n of Object.values(S.ed.nodes)) if (n.relates && n.relates.includes(oldId)) { const x = c.touch(n.id); x.relates = x.relates.map(r => r === oldId ? newId : r); }
+  for (const n of Object.values(S.ed.nodes)) if (n.after && n.after.includes(oldId)) { const x = c.touch(n.id); x.after = x.after.map(r => r === oldId ? newId : r); }
 }
 C.canPromote = (id) => { const n = S.ed.nodes[id]; return !!n && (!n.kind || n.kind === 'group') && !M.inPeople(S.ed, id); };
 /** A task or subcategory becomes a new main category (settings + this edition). */
@@ -1235,6 +1236,7 @@ function pasteClip(clip, target, index, label) {
       n.children = n.children.map(x => map[x]).filter(Boolean);
       n.parent = clip.roots.includes(id) ? target : map[n.parent];
       n.relates = (n.relates || []).map(x => map[x] || x).filter(x => map[x] || S.ed.nodes[x] || Object.values(map).includes(x));
+      if (n.after) { n.after = n.after.map(x => map[x]).filter(Boolean); if (!n.after.length) delete n.after; }   // links to copied nodes follow the copies; the copy does not wait for the originals
       if (n.kind === 'category' || n.kind === 'root') n.kind = null;
       c.add(n);
     }

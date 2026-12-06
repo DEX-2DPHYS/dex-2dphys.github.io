@@ -183,6 +183,27 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
     await page.keyboard.press('Delete'); await page.waitForTimeout(300);
     ok('Delete removes the selected link', await page.evaluate((i) => !(OTT.S.ed.nodes[i].after || []).length, b));
   } else ok('two editable task bars exist', false, JSON.stringify(bars));
+  // plain clicks and keys on the chart
+  const one = await page.evaluate(() => { const r = document.querySelector('#gantt .gb[data-edit].task'); return r && r.dataset.id; });
+  if (one) {
+    await page.evaluate(() => OTT.cmd.select('root'));
+    await page.click('#gantt .gb[data-edit][data-id="' + one + '"] rect', { position: { x: 10, y: 5 }, force: true }); await page.waitForTimeout(200);
+    ok('a plain click on a bar selects its node', await page.evaluate((i) => OTT.S.sel === i, one));
+    const par = await page.evaluate((i) => OTT.S.ed.nodes[i].parent, one);
+    await page.keyboard.press('Alt+ArrowRight'); await page.waitForTimeout(200);
+    const after = await page.evaluate((i) => ({ p: OTT.S.ed.nodes[i].parent, d: OTT.S.ed.nodes[i].deadline }), one);
+    ok('Alt+→ nudges the dates and never re-indents', after.p === par, JSON.stringify({ par, after }));
+    const parent = par;
+    await page.evaluate(({ a, b }) => OTT.project.link(a, b, true), { a: one, b: parent });
+    ok('a task cannot be linked to the group it sits in', await page.evaluate((i) => !(OTT.S.ed.nodes[i].after || []).length, parent));
+  }
+  const und2 = await page.evaluate(() => { const r = document.querySelector('#gantt .grow[data-undated="1"]'); return r && r.dataset.id; });
+  if (und2) {
+    const nb = await page.evaluate((i) => (OTT.S.ed.nodes[i].timeline || []).length, und2);
+    const ub = await (await page.$('#gantt .grow[data-undated="1"]')).boundingBox();
+    await page.mouse.dblclick(ub.x + 250, ub.y + ub.height / 2); await page.waitForTimeout(300);
+    ok('double-click on an empty row adds a milestone there', await page.evaluate((a) => (OTT.S.ed.nodes[a.i].timeline || []).length === a.n + 1, { i: und2, n: nb }));
+  }
   // chart types and styles
   for (const t of ['swimlane', 'milestones', 'grid', 'list', 'gantt']) {
     await page.click('#gantt [data-g="type"][data-k="' + t + '"]'); await page.waitForTimeout(150);

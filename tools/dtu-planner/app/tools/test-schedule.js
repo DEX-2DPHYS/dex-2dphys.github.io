@@ -108,4 +108,13 @@ test('dependencies: listed with conflicts, cycles refused, links added and remov
   assert.ok(P.schedule(ed, M.derive(ed, M.defaultSettings(), TODAY), 'p', TODAY).deps.find(x => x.to === 'c').unknown, 'undated follower: unknown');
 });
 
+test('damaged dates are ignored, not drawn as NaN', () => {
+  const { ed } = fixture();
+  ed.nodes.a.deadline = 'garbage'; ed.nodes.b.deadline = '2026-13-45'; ed.nodes.wp1.timeline[0].date = 'nope';
+  const sch = P.schedule(ed, M.derive(ed, M.defaultSettings(), TODAY), 'p', TODAY);
+  assert.ok(row(sch, 'a').undated && row(sch, 'b').undated);
+  assert.ok(sch.rows.every(r => r.markers.every(m => M.isDate(m.date))));
+  assert.ok(!/NaN/.test(JSON.stringify(sch)));
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));

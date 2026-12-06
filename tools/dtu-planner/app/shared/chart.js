@@ -158,18 +158,20 @@
   }
   const markerG = (m, rid, cx, cy, r, st, o, extra) => {
     const tip = (m.ref ? m.ref + ' · ' : '') + m.title + ' — ' + fmt(m.date) + (m.done ? ' (done)' : m.late ? ' (missed)' : '');
-    return `<g class="gm ${m.type}${m.done ? ' done' : ''}${m.late ? ' late' : ''}" data-id="${esc(rid)}" data-step="${esc(m.stepId)}" data-date="${m.date}"${o.interactive ? ' data-edit="1"' : ''} opacity="${m.done ? 0.5 : 1}"><title>${esc(tip)}</title>${marker(m, cx, cy, r, st)}${extra || ''}</g>`;
+    return `<g class="gm ${m.type}${m.done ? ' done' : ''}${m.late ? ' late' : ''}" data-id="${esc(rid)}" data-step="${esc(m.stepId)}" data-date="${esc(m.date)}"${o.interactive ? ' data-edit="1"' : ''} opacity="${m.done ? 0.5 : 1}"><title>${esc(tip)}</title>${marker(m, cx, cy, r, st)}${extra || ''}</g>`;
   };
 
   /** Pixels per day: from the zoom, or squeezed to a given total width (o.fitWidth, used by the export). */
-  const scale = (o, LW, days) => o.fitWidth ? Math.max(0.3, (o.fitWidth - LW - 40) / days) : (ZOOMS[o.zoom] || ZOOMS.month).ppd;
+  const scale = (o, LW, days) => o.fitWidth ? Math.max(0.3, (o.fitWidth - LW - 40) / days) : Math.max(0.3, Math.min((ZOOMS[o.zoom] || ZOOMS.month).ppd, 30000 / days));   // on screen never wider than ~30 000 px
 
   // ---------- chart types ----------
   function gantt(sch, o, st) {
     const rowH = o.compact ? 22 : 28, lanes = laneIndex(sch);
     const range = snap(sch.range), rows = visible(sch.rows, o.collapsed), n = rows.length;
     const LW = Math.round(Math.min(360, Math.max(190, Math.max(...rows.map(r => 22 + r.depth * 14 + tw(r.title, 12.5, r.kind !== 'task'))) + 14)));
-    const days = P.dayOf(range, range.end) + 1, ppd = scale(o, LW, days), W = Math.ceil(LW + days * ppd + 40);
+    const days = P.dayOf(range, range.end) + 1, ppd = scale(o, LW, days);
+    const over = o.labels === 'none' ? 0 : Math.max(0, ...rows.filter(r => r.start && !r.undated).map(r => LW + (P.dayOf(range, r.end) + 1) * ppd + (o.interactive ? 16 : 6) + Math.min(220, tw(r.title, 11)) - (LW + days * ppd)));   // labels sit right of their bar
+    const W = Math.ceil(LW + days * ppd + Math.max(40, over + 12));
     const ax = timeAxis(range, ppd, LW, 0, st, o.zoom, W), y0 = ax.h, H = y0 + n * rowH;
     let s = ax.svg + rect(0, 0, LW, ax.h, st.head) + text(10, ax.h - 8, fit(sch.project.title, LW - 20, 12.5, true), 12.5, st.headFg, { bold: true });
     // row backgrounds, labels
@@ -210,7 +212,7 @@
 
   function swimlane(sch, o, st) {
     const range = snap(sch.range), lanes = laneIndex(sch), LW = 150;
-    const days = P.dayOf(range, range.end) + 1, ppd = scale(o, LW, days), W = Math.ceil(LW + days * ppd + 40), BH = 22, GAP = 4;
+    const days = P.dayOf(range, range.end) + 1, ppd = scale(o, LW, days), W = Math.ceil(LW + days * ppd + 200), BH = 22, GAP = 4;
     const ax = timeAxis(range, ppd, LW, 0, st, o.zoom, W);
     const byLane = new Map();
     for (const r of sch.rows) { const li = lanes.of(r); if (!byLane.has(li)) byLane.set(li, []); byLane.get(li).push(r); }
@@ -261,7 +263,7 @@
   }
 
   function milestones(sch, o, st) {
-    const range = snap(sch.range), W = 1200, PAD = 50, days = P.dayOf(range, range.end) + 1, ppd = (W - 2 * PAD) / days;
+    const range = snap(sch.range), W = 1200, PAD = 100, days = P.dayOf(range, range.end) + 1, ppd = (W - 2 * PAD) / days;
     const items = [];
     for (const r of sch.rows) for (const m of r.markers) items.push({ date: m.date, m, rid: r.id, row: r.title });
     if (sch.project.start) items.push({ date: sch.project.start, flag: 'Start', rid: sch.project.id });
@@ -390,7 +392,7 @@
   }
   function titleBlock(sch, o, st, W) {
     const p = o.project || {}, sub = [p.funder, p.grantNo ? 'Grant ' + p.grantNo : '', sch.project.start && sch.project.end ? fmt(sch.project.start, true) + ' – ' + fmt(sch.project.end, true) : ''].filter(Boolean).join('  ·  ');
-    const logo = p.logo ? `<image href="${esc(p.logo)}" x="${W - 74}" y="10" width="60" height="44" preserveAspectRatio="xMaxYMid meet"/>` : '';
+    const logo = p.logo && /^data:image\//.test(p.logo) ? `<image href="${esc(p.logo)}" x="${W - 74}" y="10" width="60" height="44" preserveAspectRatio="xMaxYMid meet"/>` : '';
     return { svg: text(14, 30, sch.project.title, 20, st.fg, { bold: true }) + (sub ? text(14, 50, sub, 12, st.muted) : '') + logo, h: 64 };
   }
 

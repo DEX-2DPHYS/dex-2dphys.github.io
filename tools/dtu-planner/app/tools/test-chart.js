@@ -85,4 +85,17 @@ test('milestone markers carry their step id for dragging; milestones chart lists
 test('no schedule dates → null (the view shows a hint instead)', () => {
   assert.strictEqual(C.render({ rows: [], range: null }, {}), null);
 });
+test('labels right of the last bar fit inside the picture (also in the export)', () => {
+  for (const type of ['gantt', 'swimlane', 'milestones']) for (const fit of [0, 1400]) {
+    const r = C.render(sch, Object.assign({ type, fitWidth: fit, frame: true }, OPT));
+    const xs = [...r.svg.matchAll(/<text x="([\d.]+)"(?![^>]*text-anchor)[^>]*>([^<]*)<\/text>/g)].map(m => +m[1] + String(m[2]).replace(/&[a-z#0-9]+;/g, '·').length * 11 * 0.54 * 0.9);
+    assert.ok(Math.max(...xs) <= r.width + 4, type + ' ' + fit + ': text reaches ' + Math.round(Math.max(...xs)) + ' of ' + r.width);
+  }
+});
+test('an on-screen chart never gets absurdly wide (week zoom over decades)', () => {
+  const s2 = JSON.parse(JSON.stringify(sch)); s2.range = { start: '2000-01-01', end: '2040-12-31' };
+  const r = C.render(s2, Object.assign({ type: 'gantt', zoom: 'week' }, OPT));
+  assert.ok(r.width < 33000, 'width ' + r.width);
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));

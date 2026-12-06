@@ -10,8 +10,8 @@
       const s = M.isDate(n.project.start) ? n.project.start : null, e = M.isDate(n.project.end) ? n.project.end : null;
       return s || e ? { start: s || e, end: e || s, point: !s || !e } : null;
     }
-    if (!n.deadline) return null;
-    if (n.end && n.end > n.deadline) return { start: n.deadline, end: n.end, point: false };
+    if (!M.isDate(n.deadline)) return null;
+    if (M.isDate(n.end) && n.end > n.deadline) return { start: n.deadline, end: n.end, point: false };
     return { start: n.deadline, end: n.deadline, point: true };   // a deadline only: a diamond-sized bar at the date
   }
 
@@ -40,7 +40,7 @@
         slipped: false, late: false, markers: [], hasChildren: false, cat: d.cat || null, after: Array.isArray(n.after) ? n.after.filter(x => N[x]) : [],
       };
       for (const s of M.sortSteps(n.timeline || [])) {
-        if (s.type !== 'milestone' && s.type !== 'deliverable') continue;
+        if ((s.type !== 'milestone' && s.type !== 'deliverable') || !M.isDate(s.date)) continue;
         row.markers.push({ date: s.date, type: s.type, ref: s.ref || '', title: M.stepTitle(s), done: !!s.done, late: !s.done && s.date < today, stepId: s.id });
       }
       rows.push(row);

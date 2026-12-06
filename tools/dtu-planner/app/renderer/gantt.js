@@ -36,7 +36,7 @@
 
   // ---------- drawing ----------
   function toolbar(pid, sch, type) {
-    const o = projects().map(n => `<option value="${n.id}" ${n.id === pid ? 'selected' : ''}>${E(OTT.title(n))}</option>`).join('');
+    const o = projects().map(n => `<option value="${E(n.id)}" ${n.id === pid ? 'selected' : ''}>${E(OTT.title(n))}</option>`).join('');
     const chips = (list, cur, key) => list.map(x => `<button class="chip ${x.id === cur ? 'on' : ''}" data-g="${key}" data-k="${x.id}" title="${E(x.hint || '')}">${E(x.name)}</button>`).join('');
     const styles = Object.keys(CH.STYLES).map(k => `<option value="${k}" ${k === ui('Style', 'dtu') ? 'selected' : ''}>${E(CH.STYLES[k].name)}</option>`).join('');
     const zooms = (type === 'gantt' || type === 'swimlane') ? `<span class="gsep"></span>` + Object.keys(CH.ZOOMS).map(k => `<button class="chip ${ui('Zoom', 'month') === k ? 'on' : ''}" data-g="zoom" data-k="${k}">${CH.ZOOMS[k].name}</button>`).join('') : '';
@@ -50,6 +50,7 @@
       <button class="gbtn" data-g="today" title="Scroll to today">Today</button><button class="gbtn pri" data-g="export" title="Save as PNG, SVG or PDF, or copy">Export…</button></div>`;
   }
   function render() {
+    drag = null; clearGhost();   // a redraw (for instance after a sync) ends a drag in progress
     const prev = $('.gscroll', box);
     if (prev) { scrollX = prev.scrollLeft; scrollY = prev.scrollTop; }
     const pid = current();
@@ -85,6 +86,7 @@
   function link(from, to, on) {
     const n = S.ed.nodes[to];
     if (!n || !S.ed.nodes[from]) return;
+    if (on && (M.isAncestor(S.ed, from, to) || M.isAncestor(S.ed, to, from))) return OTT.toast('A task cannot wait for something it contains, or for the group it sits in.', 'warn');
     if (on && P.wouldCycle(S.ed, from, to)) return OTT.toast('That would make the tasks wait for each other in a circle.', 'warn');
     const after = P.withLink(n, from, on);
     if (!after) return;
@@ -122,17 +124,17 @@
       box.setPointerCapture(e.pointerId); e.preventDefault(); return;
     }
     const mk = e.target.closest('.gm[data-edit]');
-    if (mk) { drag = { kind: 'marker', id: mk.dataset.id, step: mk.dataset.step, date: mk.dataset.date, x0: e.clientX, ppd: g.ppd, delta: 0, el: mk, moved: false }; box.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+    if (mk) { drag = { kind: 'marker', id: mk.dataset.id, step: mk.dataset.step, date: mk.dataset.date, x0: e.clientX, ppd: g.ppd, delta: 0, el: mk, moved: false }; e.preventDefault(); return; }
     const bar = e.target.closest('.gb[data-edit]');
     if (bar) {
       drag = { kind: 'bar', id: bar.dataset.id, mode: e.target.dataset.grip || 'move', x0: e.clientX, ppd: g.ppd, bx: +bar.dataset.x, bw: +bar.dataset.w, by: +bar.dataset.y, bh: +bar.dataset.h, delta: 0, moved: false, el: bar };
-      box.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      e.preventDefault(); return;
     }
     const row = e.target.closest('.grow[data-undated="1"]');
     if (row) {
       const rr = row.getBoundingClientRect();
       drag = { kind: 'draw', id: row.dataset.id, d0: dayAtX(e.clientX), d1: dayAtX(e.clientX), y: +row.getAttribute('y'), h: +row.getAttribute('height'), moved: false, x0: e.clientX };
-      box.setPointerCapture(e.pointerId); e.preventDefault();
+      e.preventDefault();
     }
   });
   box.addEventListener('pointermove', (e) => {
@@ -141,13 +143,14 @@
     if (drag.kind === 'link') {
       const r = svgEl().getBoundingClientRect(), ln = svgEl().querySelector('.glink');
       if (ln) { ln.setAttribute('x2', e.clientX - r.left); ln.setAttribute('y2', e.clientY - r.top); }
-      const t = document.elementFromPoint(e.clientX, e.clientY), tr = t && t.closest && t.closest('.gb[data-id], .gl[data-id], .grow[data-id], .gcell[data-id]');
+      const t = document.elementFromPoint(e.clientX, e.clientY), tr = t && t.closest && t.closest('.gb[data-id], .gm[data-id], .gl[data-id], .grow[data-id], .gcell[data-id]');
       document.querySelectorAll('#gantt .gtarget').forEach(x => x.classList.remove('gtarget'));
       if (tr && tr.dataset.id !== drag.id) tr.classList.add('gtarget');
       return;
     }
     const dx = e.clientX - drag.x0;
     if (!drag.moved && Math.abs(dx) < 4) return;
+    if (!drag.moved) { try { box.setPointerCapture(e.pointerId); } catch (_) { /* pointer already gone */ } }   // capture only once it is a drag, so a plain click still reaches the bar
     drag.moved = true;
     if (drag.kind === 'bar') {
       const delta = Math.round(dx / drag.ppd), res = P.drag(S.ed.nodes[drag.id], drag.mode, delta);
@@ -167,12 +170,13 @@
       tip(OTT.fmtRange(P.dateAt(g.range, a), P.dateAt(g.range, b)), e.clientX, e.clientY);
     }
   });
+  document.addEventListener('keydown', (e) => { if (drag && e.key === 'Escape') { e.stopPropagation(); endDrag(e, true); } }, true);
   const endDrag = (e, cancel) => {
     if (!drag) return;
     const d = drag; drag = null;
     document.querySelectorAll('#gantt .gtarget').forEach(x => x.classList.remove('gtarget'));
     if (d.kind === 'link') {
-      const t = document.elementFromPoint(e.clientX, e.clientY), tr = t && t.closest && t.closest('.gb[data-id], .gl[data-id], .grow[data-id], .gcell[data-id]');
+      const t = document.elementFromPoint(e.clientX, e.clientY), tr = t && t.closest && t.closest('.gb[data-id], .gm[data-id], .gl[data-id], .grow[data-id], .gcell[data-id]');
       clearGhost();
       if (!cancel && tr && tr.dataset.id !== d.id) link(d.id, tr.dataset.id, true); else OTT.render();
       return;
@@ -200,7 +204,7 @@
     const g = e.target.closest('[data-g]');
     if (g && g.tagName !== 'SELECT' && g.tagName !== 'INPUT') {
       const k = g.dataset.g, v = g.dataset.k;
-      if (k === 'type') { setUi('Type', v); scrollX = null; }
+      if (k === 'type') { setUi('Type', v); scrollX = null; scrollY = 0; selDep = null; }
       else if (k === 'zoom') { setUi('Zoom', v); scrollX = null; }
       else if (k === 'today') scrollX = null;
       else if (k === 'unlink') { if (selDep) { const s = selDep; selDep = null; link(s.from, s.to, false); } return; }
@@ -233,9 +237,12 @@
   });
   box.addEventListener('keydown', (e) => {
     if ((e.key === 'Delete' || e.key === 'Backspace') && selDep && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); e.stopPropagation(); const s = selDep; selDep = null; link(s.from, s.to, false); return; }
-    if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.sel) {
-      const n = S.ed.nodes[S.sel], k = (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 7 : 1), res = n && !n.kind || (n && M.isProject(n)) ? P.drag(n, 'move', k) : null;
-      if (res) { e.preventDefault(); e.stopPropagation(); applyDates(S.sel, res, 'Move dates'); }
+    if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {   // here Alt+arrows move dates; never let them fall through to indent / outdent
+      e.preventDefault(); e.stopPropagation();
+      const n = S.ed.nodes[S.sel], k = (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 7 : 1);
+      const inShown = n && last && last.sch.rows.some(r => r.id === S.sel && !r.rolled);
+      const res = inShown && (!n.kind || M.isProject(n)) ? P.drag(n, 'move', k) : null;
+      if (res) applyDates(S.sel, res, 'Move dates');
     }
   }, true);
 
