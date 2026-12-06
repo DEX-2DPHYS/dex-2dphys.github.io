@@ -466,7 +466,8 @@ function nextCategoryColor() {
 /** Point every 'related' link at oldId to newId instead (inside a tx). */
 function relinkRelations(c, oldId, newId) {
   for (const n of Object.values(S.ed.nodes)) if (n.relates && n.relates.includes(oldId)) { const x = c.touch(n.id); x.relates = x.relates.map(r => r === oldId ? newId : r); }
-  for (const n of Object.values(S.ed.nodes)) if (n.after && n.after.includes(oldId)) { const x = c.touch(n.id); x.after = x.after.map(r => r === oldId ? newId : r); }
+  // a link to a node that became a main category is dropped: tasks do not wait for categories
+  for (const n of Object.values(S.ed.nodes)) if (n.after && n.after.includes(oldId)) { const x = c.touch(n.id); const isCat = S.ed.nodes[newId] && S.ed.nodes[newId].kind === 'category'; x.after = isCat ? x.after.filter(r => r !== oldId) : x.after.map(r => r === oldId ? newId : r); if (!x.after.length) delete x.after; }
 }
 C.canPromote = (id) => { const n = S.ed.nodes[id]; return !!n && (!n.kind || n.kind === 'group') && !M.inPeople(S.ed, id); };
 /** A task or subcategory becomes a new main category (settings + this edition). */

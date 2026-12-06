@@ -56,7 +56,11 @@
     id = id || S.sel;
     const n = node(id);
     if (!n || !M.isProject(n)) return;
-    tx('Not a project', (c) => { delete c.touch(id).project; });
+    tx('Not a project', (c) => {
+      const x = c.touch(id);
+      delete x.project;
+      if (x.timeline) x.timeline = x.timeline.map(s => { if (!s.type && !s.ref) return s; const t = Object.assign({}, s); delete t.type; delete t.ref; return t; });   // milestones become plain steps again (undo brings them back)
+    });
     OTT.toast('“' + OTT.title(node(id)) + '” is an ordinary subcategory again (Ctrl+Z brings the project back).', 'info', 5000);
   };
 
@@ -179,5 +183,5 @@
     return false;
   }
 
-  OTT.project = { section, afterSection, act, setDate, setField, whyNot, STATUS };
+  OTT.project = Object.assign(OTT.project || {}, { section, afterSection, act, setDate, setField, whyNot, STATUS });
 })();

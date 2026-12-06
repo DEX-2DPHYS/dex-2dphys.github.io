@@ -53,7 +53,7 @@ kbd { font: 11px var(--font); padding: 1px 5px; border: 1px solid var(--line); b
 .seg button .ic { width: 16px; height: 16px; }
 .seg button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .seg button:hover:not(.on) { color: var(--text); }
-.search { display: flex; align-items: center; gap: 6px; background: var(--chip); border-radius: 9px; padding: 0 10px; height: 32px; width: 240px; color: var(--faint); }
+.search { display: flex; align-items: center; gap: 6px; background: var(--chip); border-radius: 9px; padding: 0 10px; height: 32px; width: 240px; flex: 0 1 240px; min-width: 130px; color: var(--faint); }   /* gives way first when the bar is full */
 .search input { border: 0; background: none; box-shadow: none; padding: 0; flex: 1; min-width: 0; }
 .search .ic { width: 15px; height: 15px; }
 #searchCount { font-size: 11px; white-space: nowrap; }
@@ -977,3 +977,6 @@ a.aname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .achip .mini { width: 18px; height: 18px; padding: 0; }
 .gbtn { font: inherit; font-size: 12.5px; padding: 4px 12px; border: 1px solid var(--line, #ccc); border-radius: 8px; background: var(--card, #fff); color: inherit; cursor: pointer; }
 .gbtn:hover { border-color: var(--accent); } .gbtn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* narrow windows: the view buttons show their icons only (the name is in the tooltip), so nothing slides under the window buttons */
+@media (max-width: 1450px) { #views button span { display: none; } #views button { padding: 4px 8px; } }

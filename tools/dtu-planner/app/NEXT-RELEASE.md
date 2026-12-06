@@ -59,7 +59,8 @@ The source already is on DEX `main` (`tools/dtu-planner/app`), and `package.json
 - New edition: finished projects are offered for leaving behind; tasks you tick by hand inside one move up.
 - **Charts** view (top bar "Gantt", Ctrl+7) for one project: Gantt, swimlanes, milestone timeline, month grid, task list; five styles (DTU, Ocean, Pastel, Black & white, Dark). Edit by dragging bars, drawing dates across an empty row, dragging milestones, Alt+←/→. **Links** between tasks (finish → start, red when the dates conflict; drag from a bar's dot, or "After" in the details). Export as PNG, SVG, PDF page or to the clipboard.
 - Under the hood: view registry (`OTT.registerView`), `shared/project.js` (rows, drag, links; pure), `shared/chart.js` (SVG; pure), new node field `after`, step fields `type`/`ref`; tests `node tools/test-model.js`, `test-ics.js`, `test-schedule.js`, `test-chart.js`, `test-projects-ui.js` (needs Playwright).
-- **Install on every PC before using projects** (older builds drop `after`, `type`, `ref`).
+- Top bar: on windows narrower than about 1450 px the view buttons show only their icons (names in the tooltip), and the search box narrows first, so the 7th button (Gantt) never pushes Theme/Help under the window buttons.
+- **Install on every PC before using projects** (older builds drop `after`, `type`, `ref`). Going back to 0.4.0 after the Gantt view was open shows an empty window once (0.4.0 does not know that view): click Map.
 - Known: calendar project strips shift sideways between months and crowd the day events when there are many projects; they cannot be clicked. A project dragged or pasted under a task or into People stays a project. "Make main category" only warns afterwards. Ordinary periods outside projects still hand their start date to subtasks. Ctrl+digit view shortcuts do not work on AZERTY keyboards.
 
 ### 0.4.0 — 2026-12-01

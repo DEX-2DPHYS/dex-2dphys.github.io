@@ -226,6 +226,21 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
   ok('export PDF hands a landscape page to the printer', ex.pdfs.length === 1 && /landscape/.test(ex.pdfs[0].html) && ex.pdfs[0].len > 3000, JSON.stringify(ex.pdfs));
   await page.evaluate(() => OTT.setView('map')); await page.waitForTimeout(300);
 
+  // top bar fits next to the Windows window buttons (150 px kept free) on common laptop widths
+  for (const w of [1536, 1440, 1366]) {
+    await page.setViewportSize({ width: w, height: 860 }); await page.waitForTimeout(150);
+    const edge = await page.evaluate(() => Math.max(...[...document.querySelectorAll('#titlebar button, #titlebar input')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect().right)));
+    ok('top bar fits at ' + w + ' px (last button ends at ' + Math.round(edge) + ')', edge <= w - 150 + 1);
+  }
+  await page.setViewportSize({ width: 1500, height: 900 });
+  // Gantt with the selection off the chart: editing keys do nothing invisible
+  await page.evaluate(() => { OTT.cmd.select('tk'); OTT.setView('gantt'); }); await page.waitForTimeout(300);
+  const nBefore = await page.evaluate(() => Object.keys(OTT.S.ed.nodes).length);
+  await page.focus('#gantt'); for (const k of ['Delete', 'Enter', 'Tab']) { await page.keyboard.press(k); await page.waitForTimeout(80); }
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  ok('in the chart, Delete / Enter / Tab on an item not shown change nothing', await page.evaluate((n) => Object.keys(OTT.S.ed.nodes).length === n && !!OTT.S.ed.nodes.tk, nBefore));
+  await page.evaluate(() => OTT.setView('map')); await page.waitForTimeout(200);
+
   // new edition: finished and slipped projects are offered for leaving behind
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await page.evaluate(() => OTT.dialogs.newEdition()); await page.waitForSelector('#neid');

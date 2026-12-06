@@ -170,7 +170,8 @@
       tip(OTT.fmtRange(P.dateAt(g.range, a), P.dateAt(g.range, b)), e.clientX, e.clientY);
     }
   });
-  document.addEventListener('keydown', (e) => { if (drag && e.key === 'Escape') { e.stopPropagation(); endDrag(e, true); } }, true);
+  document.addEventListener('keydown', (e) => { if (drag && S.view === 'gantt' && e.key === 'Escape') { e.stopPropagation(); endDrag(e, true); } }, true);
+  document.addEventListener('pointerup', (e) => { if (drag && !box.contains(e.target)) endDrag(e, true); });   // released outside the chart before it became a drag
   const endDrag = (e, cancel) => {
     if (!drag) return;
     const d = drag; drag = null;
@@ -236,6 +237,9 @@
     else if (k === 'monthno') { setUi('MonthNo', t.checked ? 'project' : 'calendar'); render(); }
   });
   box.addEventListener('keydown', (e) => {
+    if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    const shown = last && last.sch.rows.some(r => r.id === S.sel);
+    if (!shown && !selDep && ['Delete', 'Backspace', 'Enter', 'Tab', 'Insert', 'F2', ' '].includes(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); return; }   // the selected item is not on this chart: do not delete or add things the user cannot see
     if ((e.key === 'Delete' || e.key === 'Backspace') && selDep && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); e.stopPropagation(); const s = selDep; selDep = null; link(s.from, s.to, false); return; }
     if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {   // here Alt+arrows move dates; never let them fall through to indent / outdent
       e.preventDefault(); e.stopPropagation();
