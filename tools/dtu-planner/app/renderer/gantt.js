@@ -144,11 +144,20 @@
     const base = seen ? top : sibs.length;
     return Array.from({ length: count }, (_, j) => mk(base + j + 1));
   }
+  /** Where a new block goes in a project's children: right after its last block (else at the end of what is there before loose tasks). */
+  const afterBlocks = (par) => { let i = -1; par.children.forEach((c, j) => { if (isGroup(c)) i = j; }); return i >= 0 ? i + 1 : 0; };
+  /** Calendar months later (or earlier): 31 Jan + 1 month = 28/29 Feb, in local dates. */
+  function addMonths(iso, k) {
+    const [y, m, d] = iso.split('-').map(Number), t = y * 12 + (m - 1) + k, ty = Math.floor(t / 12), tm = t % 12;
+    const last = new Date(ty, tm + 1, 0).getDate();
+    return ty + '-' + String(tm + 1).padStart(2, '0') + '-' + String(Math.min(d, last)).padStart(2, '0');
+  }
   const inProject = (id, pid) => !!id && !!S.ed.nodes[id] && (id === pid || M.isAncestor(S.ed, pid, id));
   const clampTo = (iso, lo, hi) => (lo && iso < lo ? lo : hi && iso > hi ? hi : iso);
 
   /** after: a block to add it after; null: after all blocks; left out: after the selected block. */
   function addBlock(afterId) {
+    if (!settle()) return;   // an open card is saved first (or stays when something in it is wrong)
     const pid = current(); if (!pid) return;
     const def = blockDef(pid), list = blocksOf(pid);
     const nums = list.map(b => +((/(\d+)/.exec(S.ed.nodes[b].title || '') || [])[1] || 0));
@@ -158,8 +167,7 @@
       const par = c.touch(pid);
       const n = M.newNode({ parent: pid, kind: 'group', title: def.title(k) });
       c.add(n);
-      let i = after ? par.children.indexOf(after) + 1 : 0;
-      if (!after) while (i < par.children.length && S.ed.nodes[par.children[i]] && S.ed.nodes[par.children[i]].kind === 'group') i++;   // after the other blocks, before loose tasks
+      const i = after ? par.children.indexOf(after) + 1 : afterBlocks(par);
       par.children.splice(i, 0, n.id);
       par.collapsed = false;
       newId = n.id;
@@ -171,6 +179,7 @@
   /** A new task: in the selected block (after the selected task), else in the last block, else in the project itself.
    *  It gets 30 days from the end of the task before it (or the block / project start), kept inside the project. */
   function addTask(into) {
+    if (!settle()) return;   // an open card is saved first (or stays when something in it is wrong)
     const pid = current(); if (!pid) return;
     const sel = into || S.sel, list = blocksOf(pid);
     let parent, after = null;
@@ -217,6 +226,7 @@
   }
   /** Add a milestone or deliverable to a row (by default at its end, or today inside the project) and open it. */
   function addMarker(type, rowId, date) {
+    if (!settle()) return;   // an open card is saved first (or stays when something in it is wrong)
     const pid = current(); if (!pid) return;
     const id = inProject(rowId, pid) ? rowId : pid;
     const r = last && last.sch.rows.find(x => x.id === id), p = S.ed.nodes[pid].project || {};
@@ -250,6 +260,7 @@
   /** Add `count` tasks at the end of a block: they share what is left of its period (after its last task, up to its own
    *  end or the project end), or get 30 days each when nothing is left. */
   function addTasks(bid, count) {
+    if (!settle()) return;   // an open card is saved first (or stays when something in it is wrong)
     const pid = current(), b = S.ed.nodes[bid];
     if (!pid || !b || !(count >= 1)) return;
     count = Math.min(50, Math.floor(count));
@@ -259,7 +270,7 @@
     if (!from) from = own && !own.point ? own.start : own ? clampTo(M.todayStr(), pp.s, own.end) : pp.s || M.todayStr();   // under a deadline-only task: from today up to that deadline
     const to = (own && own.end > from ? own.end : null) || (pp.e && pp.e > from ? pp.e : null);
     const parts = count === 1 ? [{ start: from, end: to && to < M.addDays(from, 29) ? to : M.addDays(from, 29) }]   // one at a time: 30 days (inside what is left)
-      : to && P.dayOf({ start: from }, to) + 1 >= count * 7 ? split(from, to, count) : Array.from({ length: count }, (_, i) => ({ start: M.addDays(from, 30 * i), end: M.addDays(from, 30 * i + 29) }));
+      : to && P.dayOf({ start: from }, to) + 1 >= count * 7 ? split(from, to, count) : Array.from({ length: count }, (_, i) => ({ start: M.addDays(from, 30 * i), end: M.addDays(from, 30 * i + 29) })).map(d => (pp.e && d.end > pp.e ? { start: d.start > pp.e ? pp.e : d.start, end: pp.e } : d));   // never past the project end
     const titles = taskTitles(bid, pid, count), ids = [];
     OTT.tx(count === 1 ? 'Add task' : 'Add ' + count + ' tasks', (c) => {
       c.touch(bid).collapsed = false;
@@ -286,9 +297,10 @@
   }
   /** Set up a project in one go: how many blocks, how many tasks in each, how they lie in time. One undo step. */
   function setupDialog() {
+    if (!settle()) return;   // an open card is saved first (or stays when something in it is wrong)
     const pid = current(); if (!pid) return;
     const pp = projPeriod(pid), have = blocksOf(pid).length;
-    const per = pp.s && pp.e ? `<p class="hint">Project period: ${E(OTT.fmtRange(pp.s, pp.e))}.</p>` : `<div class="irow"><label>Length</label><input type="number" id="gsm" min="1" max="120" value="24" style="width:80px"> months from ${E(OTT.fmtDate(pp.s || pp.e && M.addDays(pp.e, -730) || M.todayStr()))} <span class="hint">(becomes the project ${pp.s ? 'end' : 'period'})</span></div>`;
+    const per = pp.s && pp.e ? `<p class="hint">Project period: ${E(OTT.fmtRange(pp.s, pp.e))}.</p>` : `<div class="irow"><label>Length</label><input type="number" id="gsm" min="1" max="120" value="24" style="width:80px"> months <span id="gsper"></span></div>`;
     const dlg = OTT.dialogs.open(`<header><h2>Set up “${E(OTT.title(S.ed.nodes[pid]))}”</h2><p>Blocks and the tasks in them in one go — rename them afterwards${have ? '. They come after the ' + have + ' already there' : ''}.</p><button class="dx" data-close>${ICON('x')}</button></header>
       <div class="dbody">
         <div class="irow"><label>Called</label><select id="gsk">${Object.keys(BLOCKS).map(k => `<option value="${k}" ${k === blockKey(pid) ? 'selected' : ''}>${BLOCKS[k].name}s</option>`).join('')}</select></div>
@@ -300,6 +312,8 @@
         <div class="irow"><label>At the end</label><label class="ctg"><input type="checkbox" id="gsd"> a deliverable</label><label class="ctg"><input type="checkbox" id="gsms"> a milestone</label></div>
         ${per}
       </div><footer><button data-close>Cancel</button><button class="primary" id="gsok">Create</button></footer>`, 'small');
+    const per2 = () => { const el = $('#gsper', dlg), k = Math.floor(+$('#gsm', dlg).value); if (!el) return; if (!(k >= 1 && k <= 120)) { el.textContent = ''; return; } const f = pp.s || (pp.e ? M.addDays(addMonths(pp.e, -k), 1) : M.todayStr()), t = pp.e || M.addDays(addMonths(f, k), -1); el.textContent = '(' + OTT.fmtRange(f, t) + ', becomes the project ' + (pp.s ? 'end' : pp.e ? 'start' : 'period') + ')'; };
+    if ($('#gsm', dlg)) { $('#gsm', dlg).addEventListener('input', per2); per2(); }
     $('#gsok', dlg).onclick = () => {
       const n = Math.floor(+$('#gsn', dlg).value), t = Math.floor(+$('#gst', dlg).value), months = $('#gsm', dlg) ? Math.floor(+$('#gsm', dlg).value) : 0;
       if (!(n >= 1 && n <= 30) || !(t >= 0 && t <= 30)) return OTT.toast('Between 1 and 30 blocks, and 0 to 30 tasks in each.', 'warn');
@@ -314,8 +328,8 @@
     let from = pp.s, to = pp.e;
     if (!from || !to) {
       from = from || (to ? null : M.todayStr());
-      if (!from) { const d = new Date(to + 'T12:00:00'); d.setMonth(d.getMonth() - o.months); from = M.addDays(d.toISOString().slice(0, 10), 1); }
-      if (!to) { const d = new Date(from + 'T12:00:00'); d.setMonth(d.getMonth() + o.months); to = M.addDays(d.toISOString().slice(0, 10), -1); }
+      if (!from) from = M.addDays(addMonths(to, -o.months), 1);
+      if (!to) to = M.addDays(addMonths(from, o.months), -1);
     }
     const def = BLOCKS[o.key] || BLOCKS.wp, list = blocksOf(pid);
     const nums = list.map(b => +((/(\d+)/.exec(S.ed.nodes[b].title || '') || [])[1] || 0));
@@ -328,7 +342,7 @@
       if (!p.end) p.end = to;
       if (o.key === 'wp') delete p.blocks; else p.blocks = o.key;
       x.project = p; x.collapsed = false;
-      let at = 0; while (at < x.children.length && S.ed.nodes[x.children[at]] && S.ed.nodes[x.children[at]].kind === 'group') at++;   // after the blocks there are, before loose tasks
+      let at = afterBlocks(x);
       for (let i = 0; i < o.n; i++) {
         const k = k0 + i + 1, span = spans[i], dated = o.layout !== 'none';
         const b = M.newNode({ parent: pid, kind: 'group', title: def.title(k) });
@@ -517,14 +531,22 @@
     }
     closeCard(!!o.defer || !!o.quiet);
     if (!commit) return true;
+    if (o.later) { setTimeout(commit, 0); return true; }
     if (!o.defer) { commit(); return true; }
-    let done = false;
-    const run = () => { if (done) return; done = true; document.removeEventListener('pointerup', later, true); setTimeout(commit, 0); };   // after the click event of this press
-    const later = () => run();
-    document.addEventListener('pointerup', later, true);
-    setTimeout(run, 2000);   // the pointer never came up here
+    pending = commit;   // written by the click this press makes (before its action), or just after the release
+    const later = () => { document.removeEventListener('pointerup', later, true); document.removeEventListener('pointercancel', later, true); setTimeout(flush, 0); };
+    document.addEventListener('pointerup', later, true); document.addEventListener('pointercancel', later, true);
     return true;
   }
+  let pending = null;
+  /** Write a card edit that waits for its click; never in the middle of a drag (then once the drag is over). */
+  function flush() {
+    if (!pending) return;
+    if (drag) return setTimeout(flush, 200);
+    const f = pending; pending = null; f();
+  }
+  /** Before an action: write what waits, save an open card. False when the open card has something wrong in it. */
+  function settle() { flush(); return !card || saveCard(); }
   function removeFromCard() {
     if (!card) return;
     const c = card;
@@ -545,6 +567,7 @@
   // a click outside the card saves it (as leaving a field does in the details)
   document.addEventListener('pointerdown', (e) => {
     if (!card || card.el.contains(e.target)) return;
+    if (e.detail > 1 && e.target.closest('#gantt .gadd')) return;   // the second press of a double-click on "+ Add task": keep the new card
     if (S.view !== 'gantt' || !card.el.isConnected) return closeCard(true);
     if (!saveCard({ defer: true })) { e.preventDefault(); e.stopPropagation(); }   // a wrong date: the card stays (only in this view)
   }, true);
@@ -673,6 +696,7 @@
 
   // ---------- clicks ----------
   box.addEventListener('click', (e) => {
+    flush();   // a card closed by this click is written before what the click does
     if (card && card.el.contains(e.target)) return cardClick(e);
     if (justDragged) return;
     const g = e.target.closest('[data-g]');
@@ -822,6 +846,6 @@
   }
   const scrollTo = () => {};
   /** Called when another view shows: an open card is saved when it can be, else dropped. */
-  const hideCard = () => { if (card && !saveCard({ quiet: true })) closeCard(true); };
+  const hideCard = () => { if (card && !saveCard({ quiet: true, later: true })) closeCard(true); };   // called while the app renders: write afterwards
   OTT.views.gantt = { render, navigate, scrollTo, exportSvg, doExport, hideCard };
 })();

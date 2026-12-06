@@ -317,6 +317,9 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
   ok('Tab inside the card moves between its fields and stays in it', await page.evaluate(() => !!document.activeElement.closest('#gantt .gedit')));
   await page.keyboard.press('Escape');
   await page.evaluate(() => OTT.undo()); await page.waitForTimeout(250);
+  await page.click('#gantt .gadd[data-add="block"] text'); await page.waitForTimeout(300);
+  ok('“+ Add theme” at the bottom puts the new block right after the last block', await page.evaluate(() => { const ch = OTT.S.ed.nodes.proj.children, i = ch.indexOf(OTT.S.sel), K = (c) => OTT.S.ed.nodes[c].kind; return i > 0 && K(ch[i - 1]) === 'group' && ch.slice(i + 1).every(c => K(c) !== 'group'); }));
+  await page.keyboard.press('Escape'); await page.evaluate(() => OTT.undo()); await page.waitForTimeout(250);
   // a project of plain tasks: "+ Add task" at the end of the project adds one directly in it
   const pk0 = await page.evaluate(() => OTT.S.ed.nodes.proj.children.length);
   await page.click('#gantt .gadd[data-add="task"][data-parent="proj"] text'); await page.waitForTimeout(300);
