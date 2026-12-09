@@ -24,7 +24,7 @@ export const TRACK_UNITS = new Set(['equation', 'figure', 'table_figure', 'page_
 /* Containers a paragraph is never merged out of (its "scope"). */
 const SCOPES = new Set(['doc', 'supplement', 'abstract', 'table_cell', 'table_header', 'caption', 'footnote', 'figure', 'table_figure']);
 /* Leaf items whose content is an attribute: changing it is a change of content (tracked), other attributes are not. */
-const CONTENT_ATTRS = { math_inline: ['latex'], equation: ['latex'], citation: ['items', 'mode'], xref: ['target'] };
+const CONTENT_ATTRS = { math_inline: ['latex'], equation: ['latex'], citation: ['items', 'mode'], xref: ['target'], coderef: ['num', 'href', 'tip'] };
 
 const COLORS = ['#1f4e79', '#990000', '#2f6b3a', '#7a4a00', '#5b2a86', '#0f6e72', '#7a1f5c'];
 /** A stable colour per author (the same palette as the comment badges). */
@@ -47,6 +47,7 @@ function label(node) {
   switch (node.type.name) {
     case 'math_inline': return '⟨' + (node.attrs.latex || 'equation').slice(0, 30) + '⟩';
     case 'xref': return '⟨reference⟩';
+    case 'coderef': return '⟨code ' + (node.attrs.num || '') + '⟩';
     case 'citation': return '⟨citation⟩';
     case 'footnote': return '⟨footnote⟩';
     case 'hard_break': return '↵';

@@ -4,7 +4,7 @@ import { TableMap } from 'prosemirror-tables';
 import { latexToTypst } from './mathconv.js';
 import { FONTS, styleOf, levelSize } from './style.js';
 import { computeNumbers, numberOnly, refText, OUTLINE_TITLE, firstSentence, nextContext } from './numbering.js';
-import { highlightHex, safeHref } from './schema.js';
+import { highlightHex, safeHref, safeCodeHref } from './schema.js';
 import { hasSupplement, splitParts } from './parts.js';
 import { finalWithMapping } from './track.js';
 import { formatAuthors } from './authors.js';
@@ -80,6 +80,12 @@ export function inlineToTypst(node, ctx) {
       case 'text': piece = escText(child.text); break;
       case 'math_inline': piece = mathInline(child.attrs.latex, ctx); break;
       case 'xref': piece = xref(child.attrs.target, ctx, prevText); break;
+      case 'coderef': {                         // red superscript number, linked to the code document
+        const num = escText(String(child.attrs.num));
+        piece = '#super[#text(fill: rgb("#C00000"))[' + num + ']]';
+        if (safeCodeHref(child.attrs.href)) piece = '#link("' + child.attrs.href.trim().replace(/[\\"]/g, (c) => '\\' + c) + '")[' + piece + ']';
+        break;
+      }
       case 'citation': piece = segmentsToTypst(htmlSegments(ctx.cites.citeHtml(child))); break;
       case 'footnote': piece = '#footnote[' + inlineToTypst(child, ctx) + ']'; break;
       case 'hard_break': piece = '#linebreak()'; break;

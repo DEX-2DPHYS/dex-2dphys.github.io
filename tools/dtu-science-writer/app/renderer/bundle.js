@@ -35,9 +35,9 @@
     mod
   ));
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/jszip/dist/jszip.min.js
+  // AppData/Local/dtu-science-writer-build/node_modules/jszip/dist/jszip.min.js
   var require_jszip_min = __commonJS({
-    "../../../../AppData/Local/dtu-science-writer-build/node_modules/jszip/dist/jszip.min.js"(exports, module) {
+    "AppData/Local/dtu-science-writer-build/node_modules/jszip/dist/jszip.min.js"(exports, module) {
       !(function(e) {
         if ("object" == typeof exports && "undefined" != typeof module) module.exports = e();
         else if ("function" == typeof define && define.amd) define([], e);
@@ -2403,9 +2403,9 @@
     }
   });
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/citeproc/citeproc_commonjs.js
+  // AppData/Local/dtu-science-writer-build/node_modules/citeproc/citeproc_commonjs.js
   var require_citeproc_commonjs = __commonJS({
-    "../../../../AppData/Local/dtu-science-writer-build/node_modules/citeproc/citeproc_commonjs.js"(exports, module) {
+    "AppData/Local/dtu-science-writer-build/node_modules/citeproc/citeproc_commonjs.js"(exports, module) {
       "use strict";
       var CSL2 = {
         PROCESSOR_VERSION: "1.4.61",
@@ -21367,10 +21367,10 @@
     }
   });
 
-  // src/core/fileformat.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/fileformat.js
   var import_jszip = __toESM(require_jszip_min());
 
-  // src/core/media.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/media.js
   var store = /* @__PURE__ */ new Map();
   var MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", svg: "image/svg+xml", webp: "image/webp" };
   var mimeOf = (name) => MIME[(name.split(".").pop() || "").toLowerCase()] || "application/octet-stream";
@@ -21413,7 +21413,7 @@
     });
   }
 
-  // src/core/fileformat.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/fileformat.js
   var FORMAT = "dtu-science-writer";
   var FORMAT_VERSION = 1;
   var EXT = "dtusw";
@@ -21463,7 +21463,7 @@
     return { json, manifest };
   }
 
-  // src/renderer/context.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/context.js
   var api = window.dsw;
   var $ = (s) => document.querySelector(s);
   var app = {
@@ -21524,7 +21524,7 @@
     }, kind === "error" ? 7e3 : 3500);
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/orderedmap/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/orderedmap/dist/index.js
   function OrderedMap(content) {
     this.content = content;
   }
@@ -21643,7 +21643,7 @@
   };
   var dist_default = OrderedMap;
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-model/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-model/dist/index.js
   function findDiffStart(a, b, pos) {
     for (let i2 = 0; ; i2++) {
       if (i2 == a.childCount || i2 == b.childCount)
@@ -24863,7 +24863,7 @@
     return { dom, contentDOM };
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-transform/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-transform/dist/index.js
   var lower16 = 65535;
   var factor16 = Math.pow(2, 16);
   function makeRecover(index, offset2) {
@@ -26770,7 +26770,7 @@
     }
   };
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-state/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-state/dist/index.js
   var classesById = /* @__PURE__ */ Object.create(null);
   var Selection = class {
     /**
@@ -27696,7 +27696,7 @@
     }
   };
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-view/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-view/dist/index.js
   var domIndex = function(node) {
     for (var index = 0; ; index++) {
       node = node.previousSibling;
@@ -33175,7 +33175,7 @@
       throw new RangeError("Plugins passed directly to the view must not have a state component");
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/w3c-keyname/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/w3c-keyname/index.js
   var base = {
     8: "Backspace",
     9: "Tab",
@@ -33281,7 +33281,7 @@
     return name;
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-keymap/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-keymap/dist/index.js
   var mac3 = typeof navigator != "undefined" && /Mac|iP(hone|[oa]d)/.test(navigator.platform);
   var windows2 = typeof navigator != "undefined" && /Win/.test(navigator.platform);
   function normalizeKeyName(name) {
@@ -33360,7 +33360,7 @@
     };
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/rope-sequence/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/rope-sequence/dist/index.js
   var GOOD_LEAF_SIZE = 200;
   var RopeSequence = function RopeSequence2() {
   };
@@ -33543,7 +33543,7 @@
   })(RopeSequence);
   var dist_default2 = RopeSequence;
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-history/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-history/dist/index.js
   var max_empty_items = 500;
   var Branch = class _Branch {
     constructor(items, eventCount) {
@@ -33911,7 +33911,7 @@
   var undoNoScroll = buildCommand(false, false);
   var redoNoScroll = buildCommand(true, false);
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-commands/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-commands/dist/index.js
   var deleteSelection = (state2, dispatch) => {
     if (state2.selection.empty)
       return false;
@@ -34416,7 +34416,7 @@
   var mac4 = typeof navigator != "undefined" ? /Mac|iP(hone|[oa]d)/.test(navigator.platform) : typeof os != "undefined" && os.platform ? os.platform() == "darwin" : false;
   var baseKeymap = mac4 ? macBaseKeymap : pcBaseKeymap;
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-dropcursor/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-dropcursor/dist/index.js
   function dropCursor(options = {}) {
     return new Plugin({
       view(editorView) {
@@ -34563,7 +34563,7 @@
     }
   };
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-gapcursor/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-gapcursor/dist/index.js
   var GapCursor = class _GapCursor extends Selection {
     /**
     Create a gap cursor.
@@ -34777,7 +34777,7 @@
     return DecorationSet.create(state2.doc, [Decoration.widget(state2.selection.head, node, { key: "gapcursor" })]);
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-schema-list/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-schema-list/dist/index.js
   function wrapInList(listType, attrs = null) {
     return function(state2, dispatch) {
       let { $from, $to } = state2.selection;
@@ -34951,10 +34951,10 @@
     };
   }
 
-  // src/core/track.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/track.js
   var TRACK_UNITS = /* @__PURE__ */ new Set(["equation", "figure", "table_figure", "page_break", "outline", "bibliography"]);
   var SCOPES = /* @__PURE__ */ new Set(["doc", "supplement", "abstract", "table_cell", "table_header", "caption", "footnote", "figure", "table_figure"]);
-  var CONTENT_ATTRS = { math_inline: ["latex"], equation: ["latex"], citation: ["items", "mode"], xref: ["target"] };
+  var CONTENT_ATTRS = { math_inline: ["latex"], equation: ["latex"], citation: ["items", "mode"], xref: ["target"], coderef: ["num", "href", "tip"] };
   var COLORS = ["#1f4e79", "#990000", "#2f6b3a", "#7a4a00", "#5b2a86", "#0f6e72", "#7a1f5c"];
   function colorFor(name) {
     let h3 = 0;
@@ -34975,6 +34975,8 @@
         return "\u27E8" + (node.attrs.latex || "equation").slice(0, 30) + "\u27E9";
       case "xref":
         return "\u27E8reference\u27E9";
+      case "coderef":
+        return "\u27E8code " + (node.attrs.num || "") + "\u27E9";
       case "citation":
         return "\u27E8citation\u27E9";
       case "footnote":
@@ -35338,7 +35340,7 @@
     return ntr;
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-tables/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-tables/dist/index.js
   var readFromCache;
   var addToCache;
   if (typeof WeakMap != "undefined") {
@@ -37448,7 +37450,7 @@
     });
   }
 
-  // src/core/schema.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/schema.js
   var idAttr = { default: null };
   var trackAttr = { default: null };
   var trackDom = (tag, cls) => (m) => [tag, { class: "tc " + cls, "data-tc": m.attrs.id, "data-author": m.attrs.author, title: (cls === "tc-ins" ? "Inserted by " : "Deleted by ") + (m.attrs.author || "unknown"), style: "--tc:" + colorFor(m.attrs.author) }, 0];
@@ -37655,6 +37657,17 @@
       parseDOM: [{ tag: "span.xref", getAttrs: (d) => ({ target: d.getAttribute("data-target") || "" }) }],
       toDOM: (n) => ["span", { class: "xref", "data-target": n.attrs.target }]
     },
+    /* Code reference (2026-12-08): a red superscript number pointing to a section of a companion code document (HTML).
+       num: the number shown; href: 'file.html#anchor' (relative) or https; tip: what the section contains (tooltip / ScreenTip). */
+    coderef: {
+      group: "inline",
+      inline: true,
+      atom: true,
+      selectable: true,
+      attrs: { num: { default: "" }, href: { default: "" }, tip: { default: "" } },
+      parseDOM: [{ tag: "span.coderef", getAttrs: (d) => ({ num: d.getAttribute("data-num") || "", href: d.getAttribute("data-href") || "", tip: d.getAttribute("title") || "" }) }],
+      toDOM: (n) => ["span", { class: "coderef", "data-num": n.attrs.num, "data-href": n.attrs.href, title: n.attrs.tip }, String(n.attrs.num)]
+    },
     /* Citation of one or more library items: items [{ id, locator }], mode 'normal' | 'suppress-author'.
        Its text comes from citeproc (references.js), drawn by a node view. */
     citation: {
@@ -37760,6 +37773,9 @@
     black: "000000",
     white: "FFFFFF"
   };
+  function safeCodeHref(h3) {
+    return typeof h3 === "string" && h3.length < 500 && (/^[\w .()-]+\.html(#[\w.:-]+)?$/.test(h3.trim()) || /^https:\/\//i.test(h3.trim()));
+  }
   function safeHref(h3) {
     return typeof h3 === "string" && h3.length < 2e3 && /^(https?:\/\/|mailto:|doi:)/i.test(h3.trim());
   }
@@ -37768,7 +37784,7 @@
   }
   var LABELLED = /* @__PURE__ */ new Set(["heading", "figure", "equation", "table_figure"]);
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/prosemirror-inputrules/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/prosemirror-inputrules/dist/index.js
   var InputRule = class {
     /**
     Create an input rule. The rule applies when the user typed
@@ -37931,7 +37947,7 @@
     }, options);
   }
 
-  // src/core/style.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/style.js
   var FONTS = {
     times: { label: "Times New Roman", body: "Times New Roman", css: "'Times New Roman', Times, serif", math: "STIX Two Math", mathLabel: "STIX Two Math", word: "Times New Roman" },
     arial: { label: "Arial", body: "Arial", css: "Arial, Helvetica, sans-serif", math: "Fira Math", mathLabel: "Fira Math", word: "Arial" }
@@ -38063,7 +38079,7 @@
     return formatCounter(counters[l - 1], fmt);
   }
 
-  // src/core/numbering.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/numbering.js
   var NBSP = "\xA0";
   var FORMS = {
     figure: (n, label4) => (label4 || "Fig.") + NBSP + n,
@@ -38253,7 +38269,7 @@
     return fixes;
   }
 
-  // src/renderer/editor/plugins.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/plugins.js
   var idPlugin = new Plugin({
     appendTransaction(trs, _old, state2) {
       if (!trs.some((t40) => t40.docChanged)) return null;
@@ -38363,7 +38379,7 @@
     return inputRules({ rules });
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/mathlive/mathlive.min.mjs
+  // AppData/Local/dtu-science-writer-build/node_modules/mathlive/mathlive.min.mjs
   var mf = Object.defineProperty;
   var hf = Object.defineProperties;
   var pf = Object.getOwnPropertyDescriptors;
@@ -54449,7 +54465,7 @@ data-command='["setEnvironment","pmatrix"]'>
     return (e = globalThis[t40 = /* @__PURE__ */ Symbol.for("io.cortexjs.mathlive")]) != null || (globalThis[t40] = {}), globalThis[/* @__PURE__ */ Symbol.for("io.cortexjs.mathlive")];
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/tex2typst/dist/index.js
+  // AppData/Local/dtu-science-writer-build/node_modules/tex2typst/dist/index.js
   function isalpha(char) {
     return "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".includes(char);
   }
@@ -57992,7 +58008,7 @@ data-command='["setEnvironment","pmatrix"]'>
     return writer.finalize();
   }
 
-  // ../../../../AppData/Local/dtu-science-writer-build/node_modules/temml/dist/temml.mjs
+  // AppData/Local/dtu-science-writer-build/node_modules/temml/dist/temml.mjs
   var ParseError = class _ParseError {
     constructor(message, token) {
       let error = " " + message;
@@ -70679,7 +70695,7 @@ data-command='["setEnvironment","pmatrix"]'>
     __defineMacro: defineMacro
   };
 
-  // src/core/omml.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/omml.js
   var ENT = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'", nbsp: "\xA0" };
   var decode = (s) => s.replace(/&(#x[0-9a-fA-F]+|#\d+|\w+);/g, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1] === "x" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m);
   function parseXml(src) {
@@ -70883,7 +70899,7 @@ data-command='["setEnvironment","pmatrix"]'>
     return "<m:oMath>" + conv(math2) + "</m:oMath>";
   }
 
-  // src/core/typst-symfix.json
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/typst-symfix.json
   var typst_symfix_default = {
     alef: "\u2135",
     "dot.circle": "\u2299",
@@ -70891,7 +70907,7 @@ data-command='["setEnvironment","pmatrix"]'>
     "times.circle": "\u2297"
   };
 
-  // src/core/mathconv.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/mathconv.js
   var LATEX_ALIASES = { dots: "\\ldots", dotsc: "\\ldots", dotso: "\\ldots", dotsb: "\\cdots", dotsm: "\\cdots", dotsi: "\\cdots" };
   var ALIAS_RE = new RegExp("\\\\(" + Object.keys(LATEX_ALIASES).sort((a, b) => b.length - a.length).join("|") + ")(?![a-zA-Z])", "g");
   var expandAliases = (tex) => String(tex || "").replace(ALIAS_RE, (_, k) => LATEX_ALIASES[k]);
@@ -70920,7 +70936,7 @@ data-command='["setEnvironment","pmatrix"]'>
     return mathmlToOmml(latexToMathML(t40, display));
   }
 
-  // src/renderer/editor/mathview.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/mathview.js
   Mt.fontsDirectory = "./mathlive/fonts";
   Mt.soundsDirectory = null;
   var mathState = { open: null };
@@ -71199,7 +71215,7 @@ data-command='["setEnvironment","pmatrix"]'>
     };
   }
 
-  // src/renderer/ui/ctxbar.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/ctxbar.js
   function ctxHost() {
     return document.querySelector("#ctxbar");
   }
@@ -71211,7 +71227,7 @@ data-command='["setEnvironment","pmatrix"]'>
     if (hint) hint.style.display = anyShown ? "none" : "";
   }
 
-  // src/core/annotations.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/annotations.js
   var PEN_COLORS = ["#d0021b", "#1f5fbf", "#2e8540", "#111111"];
   var MARKER_COLORS = ["#ffe14d", "#7cf27c", "#ff9de2", "#8fd3ff"];
   var TEXT_SIZE = 0.022;
@@ -71267,7 +71283,7 @@ data-command='["setEnvironment","pmatrix"]'>
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H4 + '" preserveAspectRatio="none" class="ann-svg">' + parts.join("") + "</svg>";
   }
 
-  // src/core/comments.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/comments.js
   var NODE_ANCHORS = /* @__PURE__ */ new Set(["equation", "figure"]);
   var newCommentId = () => "c-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   var threadsOf = (doc4) => doc4.attrs && doc4.attrs.comments || {};
@@ -71301,7 +71317,7 @@ data-command='["setEnvironment","pmatrix"]'>
     return next;
   }
 
-  // src/renderer/editor/figures.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/figures.js
   async function insertFigure(view, fileName2, bytes, attrs = {}) {
     const src = addImage(fileName2, bytes);
     const { w: w2, h: h3 } = await imageSize(src);
@@ -71576,7 +71592,7 @@ data-command='["setEnvironment","pmatrix"]'>
     });
   }
 
-  // src/renderer/editor/tables.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/tables.js
   function tableFigureAt(state2) {
     const $f2 = state2.selection.$from;
     for (let d = $f2.depth; d > 0; d--) if ($f2.node(d).type.name === "table_figure") return { pos: $f2.before(d), node: $f2.node(d), depth: d };
@@ -71861,7 +71877,7 @@ data-command='["setEnvironment","pmatrix"]'>
     ];
   }
 
-  // src/renderer/editor/comments.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/comments.js
   var commentsKey = new PluginKey("comments");
   var setCommentUi = (view, patch) => view.dispatch(view.state.tr.setMeta(commentsKey, patch));
   var commentUi = (state2) => commentsKey.getState(state2);
@@ -71957,7 +71973,7 @@ data-command='["setEnvironment","pmatrix"]'>
     view.dispatch(tr2);
   }
 
-  // src/core/authors.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/authors.js
   var AFFIL_KEYS = ["dept", "inst", "street", "postcode", "city", "country"];
   var AFFIL_LABELS = { dept: "Department / group", inst: "Institution", street: "Street", postcode: "Postcode", city: "City", country: "Country" };
   var SYMBOLS = ["\u2020", "\u2021", "\xA7", "\xB6", "\u2016", "\u2020\u2020", "\u2021\u2021", "\xA7\xA7"];
@@ -72006,7 +72022,7 @@ data-command='["setEnvironment","pmatrix"]'>
     return { type: "authors", attrs: { list: list3, affils: [] } };
   }
 
-  // src/renderer/editor/authorsview.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/authorsview.js
   var esc3 = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   var AuthorsView = class {
     constructor(node, view) {
@@ -72057,10 +72073,10 @@ data-command='["setEnvironment","pmatrix"]'>
     return pos === null ? null : { pos, node };
   }
 
-  // src/core/references.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/references.js
   var import_citeproc = __toESM(require_citeproc_commonjs());
 
-  // src/core/csl/american-physics-society.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/american-physics-society.csl
   var american_physics_society_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">
   <info>
@@ -72282,7 +72298,7 @@ data-command='["setEnvironment","pmatrix"]'>
 </style>
 `;
 
-  // src/core/csl/nature.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/nature.csl
   var nature_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-GB">
   <info>
@@ -72474,7 +72490,7 @@ data-command='["setEnvironment","pmatrix"]'>
 </style>
 `;
 
-  // src/core/csl/american-chemical-society.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/american-chemical-society.csl
   var american_chemical_society_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" page-range-format="expanded" default-locale="en-US">
   <info>
@@ -72780,7 +72796,7 @@ data-command='["setEnvironment","pmatrix"]'>
 </style>
 `;
 
-  // src/core/csl/ieee.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/ieee.csl
   var ieee_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only">
   <info>
@@ -73302,13 +73318,13 @@ data-command='["setEnvironment","pmatrix"]'>
 </style>
 `;
 
-  // src/core/csl/apa.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/apa.csl
   var apa_default = '<?xml version="1.0" encoding="utf-8"?>\n<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" demote-non-dropping-particle="never" initialize-with=". " names-delimiter=", " page-range-format="expanded" version="1.0">\n  <!-- This file was generated by the Style Variant Builder <https://github.com/citation-style-language/style-variant-builder>. To contribute changes, modify the template and regenerate variants. -->\n  <info>\n    <title>APA Style 7th edition</title>\n    <title-short>Publication Manual of the American Psychological Association, with Bluebook</title-short>\n    <id>http://www.zotero.org/styles/apa</id>\n    <link href="http://www.zotero.org/styles/apa" rel="self"/>\n    <link href="http://www.zotero.org/styles/apa-6th-edition" rel="template"/>\n    <link href="https://apastyle.apa.org/style-grammar-guidelines/references" rel="documentation"/>\n    <link href="https://zotero.org/groups/2205533/collections/MR2N872S" rel="documentation"/>\n    <author>\n      <name>Brenton M. Wiernik</name>\n      <email>zotero@wiernik.org</email>\n      <uri>https://orcid.org/0000-0001-9560-6336</uri>\n    </author>\n    <author>\n      <name>Andrew Dunning</name>\n      <uri>https://orcid.org/0000-0003-0464-5036</uri>\n    </author>\n    <contributor>\n      <name>Jay Pfaffman</name>\n      <email>jay@literatecomputing.com</email>\n    </contributor>\n    <category citation-format="author-date"/>\n    <category field="anthropology"/>\n    <category field="communications"/>\n    <category field="generic-base"/>\n    <category field="law"/>\n    <category field="medicine"/>\n    <category field="psychology"/>\n    <category field="social_science"/>\n    <category field="sociology"/>\n    <summary>Author-date system of the Publication Manual of the American Psychological Association (2020)</summary>\n    <updated>2026-02-07T00:00:00+00:00</updated>\n    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>\n  </info>\n  <locale xml:lang="en">\n    <terms>\n      <term name="ad"> C.E.</term>\n      <term name="bc"> B.C.E.</term>\n      <term form="short" name="circa">ca.</term>\n      <term name="guest">\n        <single>guest expert</single>\n        <multiple>guest experts</multiple>\n      </term>\n      <term form="short" name="illustrator">illus.</term>\n      <term form="short" name="interviewer">\n        <single>interviewer</single>\n        <multiple>interviewers</multiple>\n      </term>\n      <term form="short" name="legislation">Pub. L.</term>\n      <term name="manuscript">unpublished manuscript</term>\n      <term form="verb" name="performer">recorded by</term>\n      <term name="post">online post</term>\n      <term name="review-of">review of the</term>\n      <term form="short" name="review-of">review of</term>\n      <term name="software">computer software</term>\n      <term name="dataset">data set</term>\n      <term form="short" name="supplement">\n        <single>suppl.</single>\n        <multiple>suppls.</multiple>\n      </term>\n    </terms>\n  </locale>\n  <locale xml:lang="da">\n    <terms>\n      <term name="et-al">et al.</term>\n    </terms>\n  </locale>\n  <locale xml:lang="de">\n    <terms>\n      <term name="et-al">et al.</term>\n    </terms>\n  </locale>\n  <locale xml:lang="es">\n    <terms>\n      <term name="from">de</term>\n    </terms>\n  </locale>\n  <locale xml:lang="fr">\n    <terms>\n      <term form="short" name="editor">\n        <single>\xE9d.</single>\n        <multiple>\xE9ds.</multiple>\n      </term>\n    </terms>\n  </locale>\n  <locale xml:lang="nb">\n    <terms>\n      <term name="et-al">et al.</term>\n    </terms>\n  </locale>\n  <locale xml:lang="nl">\n    <terms>\n      <term name="et-al">et al.</term>\n    </terms>\n  </locale>\n  <locale xml:lang="nn">\n    <terms>\n      <term name="et-al">et al.</term>\n    </terms>\n  </locale>\n  <locale xml:lang="pl">\n    <terms>\n      <term name="et-al">i in.</term>\n    </terms>\n  </locale>\n  <locale xml:lang="ro">\n    <terms>\n      <term name="et-al">et al.</term>\n    </terms>\n  </locale>\n  <!-- Contents:\n\n       APA uses four main reference elements:\n\n        1. Author (APA 9.7-12)\n        2. Date (APA 9.13-17)\n        3. Title and descriptions (APA 9.18-22)\n            3.1. Title (APA 9.18)\n            3.2. Identifier (in parentheses) (APA 9.19)\n            3.3. Description [in square brackets] (APA 9.21-22)\n        4. Source (APA 9.23-37)\n            4.1. Serial sources (APA 9.25-27)\n            4.2. Monographic sources (APA 9.28)\n            4.3. Publisher sources (APA 9.29)\n            4.4. Database and archive sources (APA 9.30)\n            4.5. Works with specific locations (APA 9.31)\n            4.6. Social media and website sources (APA 9.32-33)\n            4.7. DOI or URL (APA 9.34-36)\n\n       A note on the source may follow the main reference elements:\n\n        5. Publication history (APA 9.39-41)\n\n       APA also provides parallel rules for legal references following The Bluebook: A Uniform System of Citation (chap. 11):\n\n        6. Legal references\n  -->\n  <!-- APA categorizes all sources as serial (APA 9.25-27) or monographic (APA 9.28).\n\n       Serial\n       : article-journal article-magazine article-newspaper periodical post-weblog review review-book\n\n       Serial or Monographic\n       : interview paper-conference\n\n         Monographic with any of `collection-editor compiler editor editorial-director`.\n         A serial `paper-conference` is unpublished if it lacks any of `issue page supplement-number volume`.\n\n       Monographic\n       : article book broadcast chapter classic collection dataset document entry entry-dictionary entry-encyclopedia event figure graphic manuscript map motion_picture musical_score pamphlet patent performance personal_communication post report software song speech standard thesis webpage\n\n       Legal\n       : bill hearing legal_case legislation regulation treaty\n  -->\n  <!-- Equivalencies:\n\n       `classic` == `book`\n       `document` == `report` (but give full date)\n       `standard` == `report`\n       `performance` == `speech`\n       `event` == `speech`\n  -->\n  <!-- Role equivalencies:\n\n       `compiler` == `editor`\n       `organizer`, `curator` == `chair`\n       `script-writer` == `director`\n       `producer` == `director` (but don\'t print both)\n       `guest`, `host` == `director`\n       `series-creator`, `executive-producer` == `editor`\n  -->\n  <!-- Reviews are detected if an item has type `review` or `review-book` or if it has any of the variables `reviewed-title`, `reviewed-author`, or `reviewed-genre`. For the latter case, reviews are commonly stored as types `article-journal`, `article-magazine`, `article-newspaper`, `post-weblog`, or `webpage`. -->\n  <!-- Indigeneous knowledge: Assume the item is stored as `document` or `speech` and that Nation/Community, treaty territory, where the Elder lives, and topic are all stored in `title`. Cf. <https://libguides.norquest.ca/c.php?g=314831&p=5188823>. If the item is stored as `interview`, assume that Nation/Community, treaty territory, and topic are stored in `title`. \'Oral teaching\' or similar is stored in `archive`, and where the Elder lives is stored in `archive-place`. -->\n  <!-- Variable labels -->\n  <macro name="label-chapter-number">\n    <group delimiter=" ">\n      <choose>\n        <if is-numeric="chapter-number" type="song">\n          <text text-case="capitalize-first" value="track"/>\n        </if>\n        <else-if is-numeric="chapter-number">\n          <label text-case="capitalize-first" variable="chapter-number"/>\n        </else-if>\n      </choose>\n      <text variable="chapter-number"/>\n    </group>\n  </macro>\n  <macro name="label-edition">\n    <group delimiter=" ">\n      <choose>\n        <if is-numeric="edition">\n          <number form="ordinal" variable="edition"/>\n          <label form="short" variable="edition"/>\n        </if>\n        <else>\n          <text variable="edition"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <macro name="label-issue">\n    <group delimiter=" ">\n      <label text-case="capitalize-first" variable="issue"/>\n      <text variable="issue"/>\n    </group>\n  </macro>\n  <macro name="label-locator">\n    <!-- Abbreviate page and paragraph; leave other locator labels in long form (APA 8.13) -->\n    <group delimiter=" ">\n      <choose>\n        <if locator="page">\n          <label form="short" variable="locator"/>\n        </if>\n        <else-if match="any" type="bill hearing legal_case legislation regulation treaty">\n          <!-- Bluebook-style labels for legal types -->\n          <choose>\n            <if locator="chapter paragraph section" match="any">\n              <label form="symbol" variable="locator"/>\n            </if>\n            <else>\n              <label text-case="capitalize-first" variable="locator"/>\n            </else>\n          </choose>\n        </else-if>\n        <else-if locator="paragraph">\n          <label form="short" variable="locator"/>\n        </else-if>\n        <else-if is-numeric="locator">\n          <label text-case="capitalize-first" variable="locator"/>\n        </else-if>\n        <!-- a non-numeric canonical reference is identified by its formatting and does not need a label, similar to a timestamp -->\n        <else-if locator="chapter line verse" match="any"/>\n        <else>\n          <label text-case="capitalize-first" variable="locator"/>\n        </else>\n      </choose>\n      <text variable="locator"/>\n    </group>\n  </macro>\n  <macro name="label-number">\n    <group delimiter=" ">\n      <choose>\n        <if type="standard"/>\n        <else-if is-numeric="number" match="any" type="legislation patent regulation">\n          <label form="short" text-case="capitalize-first" variable="number"/>\n        </else-if>\n      </choose>\n      <text text-case="capitalize-first" variable="number"/>\n    </group>\n  </macro>\n  <macro name="label-number-capitalized">\n    <!-- alias for cross-compatibility of Bluebook macros -->\n    <text macro="label-number"/>\n  </macro>\n  <macro name="label-number-article">\n    <!-- APA example 6: Journal article with article number or eLocator -->\n    <group delimiter=" ">\n      <text term="article-locator" text-case="capitalize-first"/>\n      <text variable="number"/>\n    </group>\n  </macro>\n  <macro name="label-number-of-volumes">\n    <group delimiter=" ">\n      <choose>\n        <if is-numeric="number-of-volumes">\n          <label form="short" text-case="capitalize-first" variable="number-of-volumes"/>\n          <group>\n            <text prefix="1" term="page-range-delimiter"/>\n            <number variable="number-of-volumes"/>\n          </group>\n        </if>\n        <else>\n          <text variable="number-of-volumes"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <macro name="label-page">\n    <group delimiter=" ">\n      <label form="short" variable="page"/>\n      <text variable="page"/>\n    </group>\n  </macro>\n  <macro name="label-part-number">\n    <group delimiter=" ">\n      <choose>\n        <if is-numeric="part-number">\n          <!-- TODO: Replace with `part-number` label when CSL provides one -->\n          <text form="short" term="part" text-case="capitalize-first"/>\n        </if>\n      </choose>\n      <text text-case="capitalize-first" variable="part-number"/>\n    </group>\n  </macro>\n  <macro name="label-section-symbol">\n    <group delimiter=" ">\n      <label form="symbol" variable="section"/>\n      <text variable="section"/>\n    </group>\n  </macro>\n  <macro name="label-supplement-number">\n    <group delimiter=" ">\n      <choose>\n        <if is-numeric="supplement-number">\n          <!-- TODO: Replace with `supplement-number` label when CSL provides one -->\n          <text form="short" term="supplement" text-case="capitalize-first"/>\n        </if>\n      </choose>\n      <text text-case="capitalize-first" variable="supplement-number"/>\n    </group>\n  </macro>\n  <macro name="label-version">\n    <group delimiter=" ">\n      <label text-case="capitalize-first" variable="version"/>\n      <text variable="version"/>\n    </group>\n  </macro>\n  <macro name="label-volume">\n    <group delimiter=" ">\n      <choose>\n        <if is-numeric="volume">\n          <label form="short" text-case="capitalize-first" variable="volume"/>\n        </if>\n      </choose>\n      <text text-case="capitalize-first" variable="volume"/>\n    </group>\n  </macro>\n  <!-- 1. Author (APA 9.7-12) -->\n  <macro name="author">\n    <!-- Substitutes for missing authors: order prioritizes primary creators (e.g., composer, author) over secondary roles (e.g., editor, curator), with title as the final fallback. -->\n    <names variable="composer">\n      <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n      <label form="short" prefix=" (" suffix=")" text-case="title"/>\n      <substitute>\n        <names variable="author"/>\n        <!-- `narrator` only cited in `identifier-contributors` -->\n        <names variable="illustrator"/>\n        <choose>\n          <if type="broadcast">\n            <names variable="script-writer director">\n              <!-- Actors/performers and producers [not executive] not cited in APA style. -->\n              <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n              <label prefix=" (" suffix=")" text-case="title"/>\n            </names>\n          </if>\n        </choose>\n        <names variable="director">\n          <!-- For non-broadcast items, APA only cites directors and not writers. -->\n          <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n          <label prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <names variable="guest host">\n          <!-- TODO: Collapse variables when that becomes available. -->\n          <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n          <label prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <names variable="producer">\n          <!-- Producers not cited if there is a writer/director, but use if they are the principal creator. -->\n          <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n          <label prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <choose>\n          <if match="any" type="entry-dictionary entry-encyclopedia">\n            <text variable="publisher"/>\n          </if>\n        </choose>\n        <choose>\n          <if match="none" variable="container-title"/>\n          <else-if match="any" type="book classic entry entry-dictionary entry-encyclopedia">\n            <!-- Items with a monographic `container-title` substitute their title and identifier, but leave description after `container-title`. This mimics the `source-monographic` macro. -->\n            <text macro="author-title-substitute"/>\n          </else-if>\n        </choose>\n        <names variable="executive-producer">\n          <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n          <label prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <names variable="series-creator">\n          <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n          <label prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <names variable="editor-translator"/>\n        <!-- `translator` is not cited as a primary creator (only as Ed. & Trans.). -->\n        <names variable="editor"/>\n        <names variable="editorial-director"/>\n        <names variable="compiler">\n          <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n          <label prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <choose>\n          <if match="any" type="event performance speech">\n            <names variable="chair">\n              <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n              <label prefix=" (" suffix=")" text-case="title"/>\n            </names>\n            <names variable="organizer">\n              <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n              <label prefix=" (" suffix=")" text-case="title"/>\n            </names>\n          </if>\n        </choose>\n        <names variable="curator">\n          <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n          <label prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <names variable="collection-editor"/>\n        <choose>\n          <if match="any" type="software webpage">\n            <!-- `software` (APA 10.10) and `webpage` (APA 10.16) can be cited under "name of group": likely in `publisher` if no `author` -->\n            <text variable="publisher"/>\n          </if>\n          <else-if type="standard">\n            <text variable="authority"/>\n          </else-if>\n        </choose>\n        <text macro="author-title-substitute"/>\n      </substitute>\n    </names>\n  </macro>\n  <macro name="author-and-contributors">\n    <group delimiter=" ">\n      <text macro="author"/>\n      <choose>\n        <!-- add nonprimary authors equivalent to those appearing "on a book cover"; do not modify the in-text citation (APA 9.8) -->\n        <if match="none" variable="author compiler composer editor editor-translator illustrator"/>\n        <else-if match="any" type="book musical_score pamphlet report standard">\n          <names prefix="(" suffix=")" variable="contributor">\n            <label form="verb" suffix=" "/>\n            <name and="symbol" delimiter-precedes-last="always" name-as-sort-order="all"/>\n          </names>\n        </else-if>\n      </choose>\n    </group>\n  </macro>\n  <macro name="author-short">\n    <choose>\n      <if match="any" type="bill hearing legal_case legislation regulation treaty">\n        <text macro="title-and-descriptions-short"/>\n      </if>\n      <else-if match="any" type="interview personal_communication">\n        <choose>\n          <!-- These variables indicate that the letter is retrievable by the reader. If not, use the APA in-text-only personal communication format. -->\n          <if match="any" variable="archive archive-place container-title DOI number publisher references URL">\n            <names variable="author">\n              <name and="symbol" form="short"/>\n              <substitute>\n                <text macro="title-and-descriptions-short"/>\n              </substitute>\n            </names>\n          </if>\n          <else>\n            <group delimiter=", ">\n              <names variable="author">\n                <name and="symbol"/>\n                <substitute>\n                  <text macro="title-and-descriptions-short"/>\n                </substitute>\n              </names>\n              <text term="personal-communication"/>\n            </group>\n          </else>\n        </choose>\n      </else-if>\n      <else>\n        <names variable="composer">\n          <name and="symbol" form="short"/>\n          <substitute>\n            <names variable="author"/>\n            <names variable="illustrator"/>\n            <choose>\n              <if type="broadcast">\n                <!-- TODO: Collapse variables when that becomes available. -->\n                <!-- Ideally combine as `script-writer director` -->\n                <names variable="script-writer"/>\n              </if>\n            </choose>\n            <names variable="director"/>\n            <!-- TODO: Collapse variables when that becomes available. -->\n            <names variable="guest host"/>\n            <names variable="producer"/>\n            <choose>\n              <if match="any" type="entry-dictionary entry-encyclopedia">\n                <text variable="publisher"/>\n              </if>\n            </choose>\n            <choose>\n              <if match="none" variable="container-title"/>\n              <else-if match="any" type="book classic entry entry-dictionary entry-encyclopedia">\n                <text macro="title-and-descriptions-short"/>\n              </else-if>\n            </choose>\n            <names variable="executive-producer"/>\n            <names variable="series-creator"/>\n            <names variable="editor"/>\n            <names variable="editorial-director"/>\n            <names variable="compiler"/>\n            <choose>\n              <if match="any" type="event performance speech">\n                <names variable="chair"/>\n                <names variable="organizer"/>\n              </if>\n            </choose>\n            <names variable="curator"/>\n            <names variable="collection-editor"/>\n            <choose>\n              <if match="any" type="software webpage">\n                <!-- `software` (APA 10.10) and `webpage` (APA 10.16) can be cited under "name of group": likely in `publisher` if no `author` -->\n                <text form="short" variable="publisher"/>\n              </if>\n              <else-if type="standard">\n                <text form="short" variable="authority"/>\n              </else-if>\n            </choose>\n            <text macro="title-and-descriptions-short"/>\n          </substitute>\n        </names>\n      </else>\n    </choose>\n  </macro>\n  <macro name="author-sort">\n    <choose>\n      <if match="any" type="bill hearing legal_case legislation regulation treaty">\n        <text macro="legal-title"/>\n      </if>\n      <else>\n        <text macro="author"/>\n      </else>\n    </choose>\n  </macro>\n  <!-- Author elements -->\n  <macro name="author-title-substitute">\n    <choose>\n      <if match="any" type="review review-book" variable="reviewed-author reviewed-genre reviewed-title">\n        <!-- `title` is only the review title if there is a separate `reviewed-genre` or `reviewed-title`; otherwise, it is the title of the reviewed work, printed in the description -->\n        <choose>\n          <if variable="reviewed-genre title">\n            <text macro="title"/>\n          </if>\n          <else-if variable="reviewed-title title">\n            <text macro="title"/>\n          </else-if>\n          <else>\n            <text macro="title-and-descriptions"/>\n          </else>\n        </choose>\n      </if>\n      <else-if variable="title">\n        <!-- If an item has a `title`, substitute missing author with title and identifier, but leave description after the date (in the title position). -->\n        <group delimiter=" ">\n          <text macro="title"/>\n          <text macro="identifier"/>\n        </group>\n      </else-if>\n      <else>\n        <!-- If an item has no `title`, substitute with descriptions. -->\n        <text macro="title-and-descriptions"/>\n      </else>\n    </choose>\n  </macro>\n  <!-- 2. Date (APA 9.13-17) -->\n  <macro name="date">\n    <!-- Full dates included for ephemeral sources (e.g. broadcasts, interviews) to provide maximum specificity, while books use year only. -->\n    <group delimiter="-" prefix="(" suffix=")">\n      <choose>\n        <if variable="issued">\n          <group delimiter=", ">\n            <group>\n              <text macro="date-issued-year"/>\n              <text variable="year-suffix"/>\n            </group>\n            <choose>\n              <if match="any" type="article-magazine article-newspaper broadcast collection document event motion_picture pamphlet performance personal_communication post post-weblog song speech webpage">\n                <!-- Many video and audio examples in manual give full dates. Err on the side of too much information. -->\n                <text macro="date-issued-month-day"/>\n              </if>\n              <!-- Only show the month and day for an unpublished `interview` or `paper-conference` -->\n              <else-if match="any" variable="collection-editor compiler editor editorial-director issue page supplement-number volume"/>\n              <else-if match="any" type="interview paper-conference">\n                <text macro="date-issued-month-day"/>\n              </else-if>\n              <!-- Only year: article article-journal book chapter classic entry entry-dictionary entry-encyclopedia dataset figure graphic manuscript map musical_score paper-conference[published] patent periodical report review review-book software standard thesis -->\n            </choose>\n          </group>\n        </if>\n        <else-if variable="status">\n          <!-- Print the status variable rather than use generic CSL terms (`in press`, etc.) -->\n          <text text-case="lowercase" variable="status"/>\n          <text variable="year-suffix"/>\n        </else-if>\n        <else>\n          <text form="short" term="no date"/>\n          <text variable="year-suffix"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <macro name="date-short">\n    <group delimiter="-">\n      <choose>\n        <if variable="issued">\n          <group delimiter="/">\n            <text macro="date-original-year"/>\n            <group>\n              <choose>\n                <if match="any" variable="archive archive-place container-title DOI number publisher references URL">\n                  <text macro="date-issued-year"/>\n                </if>\n                <else-if match="any" type="interview personal_communication">\n                  <!-- use the in-text-only format for inaccessible personal communications -->\n                  <text macro="date-issued-full"/>\n                </else-if>\n                <else>\n                  <text macro="date-issued-year"/>\n                </else>\n              </choose>\n              <text variable="year-suffix"/>\n            </group>\n          </group>\n        </if>\n        <else-if variable="status">\n          <!-- Print the status variable rather than use generic CSL terms (`in press`, etc.) -->\n          <text text-case="lowercase" variable="status"/>\n          <text variable="year-suffix"/>\n        </else-if>\n        <else>\n          <text form="short" term="no date"/>\n          <text variable="year-suffix"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <macro name="date-sort">\n    <!-- Sort items by issue date as printed -->\n    <choose>\n      <if match="any" type="article article-journal book chapter entry entry-dictionary entry-encyclopedia dataset figure graphic manuscript map musical_score patent report review review-book thesis">\n        <date date-parts="year" form="numeric" variable="issued"/>\n      </if>\n      <else-if type="paper-conference">\n        <!-- Determine whether published and serial or monographic -->\n        <choose>\n          <if match="any" variable="collection-editor compiler editor editorial-director issue page supplement-number volume">\n            <date date-parts="year" form="numeric" variable="issued"/>\n          </if>\n          <else>\n            <text macro="date-issued-leading-zeros"/>\n          </else>\n        </choose>\n      </else-if>\n      <else>\n        <text macro="date-issued-leading-zeros"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="date-sort-group">\n    <!-- Sorts items with and without dates:\n\n          1. `no date` items (= 0)\n          2. items with dates (= 1)\n          3. items with `status` (forthcoming, in press, etc.) (= 2) -->\n    <choose>\n      <if variable="issued">\n        <text value="1"/>\n      </if>\n      <else-if variable="status">\n        <text value="2"/>\n      </else-if>\n      <else>\n        <text value="0"/>\n      </else>\n    </choose>\n  </macro>\n  <!-- Date elements -->\n  <macro name="date-event-full">\n    <group delimiter=" ">\n      <choose>\n        <if is-uncertain-date="event-date">\n          <text form="short" term="circa"/>\n        </if>\n      </choose>\n      <date form="text" variable="event-date"/>\n    </group>\n  </macro>\n  <macro name="date-issued-full">\n    <group delimiter=" ">\n      <choose>\n        <if is-uncertain-date="issued">\n          <text form="short" term="circa"/>\n        </if>\n      </choose>\n      <date form="text" variable="issued"/>\n    </group>\n  </macro>\n  <macro name="date-issued-leading-zeros">\n    <date delimiter="-" variable="issued">\n      <date-part name="year"/>\n      <date-part form="numeric-leading-zeros" name="month"/>\n      <date-part form="numeric-leading-zeros" name="day"/>\n    </date>\n  </macro>\n  <macro name="date-issued-month-day">\n    <date variable="issued">\n      <date-part name="month"/>\n      <date-part name="day" prefix=" "/>\n    </date>\n  </macro>\n  <macro name="date-issued-year">\n    <group delimiter=" ">\n      <choose>\n        <if is-uncertain-date="issued">\n          <text form="short" term="circa"/>\n        </if>\n      </choose>\n      <date date-parts="year" form="numeric" variable="issued"/>\n    </group>\n  </macro>\n  <macro name="date-original-year">\n    <group delimiter=" ">\n      <choose>\n        <if is-uncertain-date="original-date">\n          <text form="short" term="circa"/>\n        </if>\n      </choose>\n      <date date-parts="year" form="numeric" variable="original-date"/>\n    </group>\n  </macro>\n  <!-- 3. Title and descriptions (APA 9.18-22) -->\n  <macro name="title-and-descriptions">\n    <group delimiter=" ">\n      <choose>\n        <if variable="title">\n          <text macro="title"/>\n          <text macro="identifier"/>\n          <text macro="description"/>\n        </if>\n        <else-if match="any" type="bill report">\n          <!-- Bills, resolutions, and congressional reports substitute bill number if no title. -->\n          <!-- Congressional reports are indistinguishable from other reports -->\n          <text macro="identifier-number"/>\n          <text macro="description"/>\n          <text macro="identifier"/>\n        </else-if>\n        <else>\n          <text macro="description"/>\n          <text macro="identifier"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <macro name="title-and-descriptions-short">\n    <choose>\n      <if variable="title">\n        <text macro="title-short"/>\n      </if>\n      <else-if match="any" type="bill report">\n        <!-- Bills, resolutions, and congressional reports substitute bill number if no title. -->\n        <text macro="legal-identifier-bill-report"/>\n      </else-if>\n      <else>\n        <text macro="description-short"/>\n      </else>\n    </choose>\n  </macro>\n  <!-- 3.1. Title (APA 9.18) -->\n  <macro name="title">\n    <choose>\n      <if match="any" type="post webpage">\n        <!-- part number/title always at the analytic level -->\n        <text font-style="italic" macro="title-and-part-filter-review"/>\n      </if>\n      <!-- Other types are italicized based on presence of `container-title`. Assume that `review` and `review-book` are published either in a serial or on a webpage (APA example 69) -->\n      <else-if match="any" type="article-journal article-magazine article-newspaper periodical post-weblog review review-book">\n        <text macro="title-serial"/>\n      </else-if>\n      <else-if match="any" variable="collection-editor compiler editor editorial-director">\n        <text macro="title-monographic"/>\n      </else-if>\n      <else-if match="any" type="interview paper-conference">\n        <text macro="title-serial"/>\n      </else-if>\n      <else>\n        <text macro="title-monographic"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="title-short">\n    <choose>\n      <if match="any" type="review review-book" variable="reviewed-author reviewed-genre reviewed-title">\n        <!-- `title` is only the review title if there is a separate `reviewed-genre` or `reviewed-title`; otherwise, it is the title of the reviewed work, printed in the description -->\n        <choose>\n          <if variable="reviewed-genre title">\n            <!-- Quotes, title case -->\n            <text form="short" quotes="true" text-case="title" variable="title"/>\n          </if>\n          <else-if variable="reviewed-title title">\n            <!-- Quotes, title case -->\n            <text form="short" quotes="true" text-case="title" variable="title"/>\n          </else-if>\n          <else>\n            <text macro="description-short"/>\n          </else>\n        </choose>\n      </if>\n      <else-if match="any" type="bill legislation regulation report treaty">\n        <!-- No italics or quotes, title case -->\n        <text form="short" text-case="title" variable="title"/>\n      </else-if>\n      <else-if match="any" type="legal_case post">\n        <!-- Italicized, sentence case -->\n        <text font-style="italic" form="short" variable="title"/>\n      </else-if>\n      <else-if match="any" type="hearing webpage">\n        <!-- Italicized, title case (regardless of `container-title`) -->\n        <text font-style="italic" form="short" text-case="title" variable="title"/>\n      </else-if>\n      <!-- Other types are formatted based on presence of `container-title`, as in title macro -->\n      <else-if variable="container-title">\n        <!-- Quotes, title case -->\n        <text form="short" quotes="true" text-case="title" variable="title"/>\n      </else-if>\n      <else>\n        <!-- Italicized, title case (default) -->\n        <text font-style="italic" form="short" text-case="title" variable="title"/>\n      </else>\n    </choose>\n  </macro>\n  <!-- Title elements -->\n  <macro name="title-and-part-filter-review">\n    <choose>\n      <if match="any" type="review review-book" variable="reviewed-author reviewed-genre reviewed-title">\n        <!-- If a review has no `reviewed-genre` or `reviewed-title`, assume that `title` contains the title of the reviewed work; the description provides it. -->\n        <choose>\n          <if variable="reviewed-genre title">\n            <text macro="title-and-part-title"/>\n          </if>\n          <else-if variable="reviewed-title title">\n            <text macro="title-and-part-title"/>\n          </else-if>\n        </choose>\n      </if>\n      <else>\n        <text macro="title-and-part-title"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="title-and-part-title">\n    <group delimiter=": ">\n      <text variable="title"/>\n      <text macro="title-part"/>\n    </group>\n  </macro>\n  <macro name="title-and-volume-title">\n    <group delimiter=": ">\n      <text variable="title"/>\n      <text macro="title-volume"/>\n    </group>\n  </macro>\n  <macro name="title-monographic">\n    <!-- For monographic items, assume `part-number` and `part-title` refer to the book/volume. -->\n    <choose>\n      <if variable="container-title">\n        <text variable="title"/>\n      </if>\n      <else>\n        <!-- For monographic items without `container-title` and with `volume-title`, append `volume-title` to `title` (APA example 30) -->\n        <text font-style="italic" macro="title-and-volume-title"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="title-part">\n    <choose>\n      <if variable="part-title">\n        <group delimiter=". ">\n          <text macro="label-part-number"/>\n          <text text-case="capitalize-first" variable="part-title"/>\n        </group>\n      </if>\n      <else-if is-numeric="part-number"/>\n      <else>\n        <text macro="label-part-number"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="title-serial">\n    <!-- For serials, assume that `part-number` and `part-title` refer to the article and append to `title` -->\n    <choose>\n      <if variable="container-title">\n        <text macro="title-and-part-filter-review"/>\n      </if>\n      <else>\n        <!-- for serial items without `container-title`, don\'t append `volume-title` to `title` -->\n        <text font-style="italic" macro="title-and-part-filter-review"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="title-volume">\n    <group delimiter=", ">\n      <choose>\n        <!-- Assume that `part-number` and `part-title` of monographic items refer to the source book/volume -->\n        <if variable="volume-title">\n          <group delimiter=": ">\n            <group delimiter=". ">\n              <text macro="label-volume"/>\n              <text variable="volume-title"/>\n            </group>\n            <text macro="title-part"/>\n          </group>\n        </if>\n        <else-if variable="part-title">\n          <text macro="label-volume"/>\n          <text macro="title-part"/>\n        </else-if>\n        <!-- if there is no `part-title` or `volume title`, `part-number` and `volume` appear in `identifier` if numeric -->\n        <else-if is-numeric="part-number volume"/>\n        <else-if is-numeric="part-number" variable="volume">\n          <text macro="label-volume"/>\n        </else-if>\n        <else-if is-numeric="volume" variable="part-number">\n          <text macro="label-part-number"/>\n        </else-if>\n        <else-if is-numeric="part-number"/>\n        <else-if is-numeric="volume"/>\n        <else>\n          <text macro="label-volume"/>\n          <text macro="label-part-number"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <!-- 3.2. Identifier (in parentheses) (APA 9.19) -->\n  <macro name="identifier">\n    <!-- (Secondary contributors; Database location; Genre no. 123; Report Series 123, Version, Edition, Volume, Page) -->\n    <group delimiter="; " prefix="(" suffix=")">\n      <choose>\n        <if type="patent">\n          <text macro="identifier-patent"/>\n        </if>\n        <else-if match="any" type="post webpage">\n          <!-- print `container-title` on `post` or `webpage` in the same way as `publisher` -->\n          <text macro="identifier-contributors"/>\n          <text macro="identifier-number"/>\n          <text macro="identifier-monographic"/>\n        </else-if>\n        <else-if type="report" variable="container-title">\n          <!-- If the report is a chapter in a larger report, then most identifying information is printed in the source. -->\n          <text macro="identifier-contributors"/>\n        </else-if>\n        <else-if type="report" variable="title">\n          <text macro="identifier-contributors"/>\n          <text macro="identifier-number"/>\n          <text macro="identifier-monographic"/>\n        </else-if>\n        <else-if type="report">\n          <!-- If there is no `title`, then `genre` and `number` are already printed as the title. -->\n          <text macro="identifier-contributors"/>\n          <text macro="identifier-monographic"/>\n        </else-if>\n        <else-if variable="container-title">\n          <choose>\n            <if match="none" variable="genre title">\n              <text macro="label-chapter-number"/>\n            </if>\n          </choose>\n          <text macro="identifier-contributors"/>\n          <choose>\n            <if match="any" type="broadcast graphic map motion_picture">\n              <!-- For some audiovisual media, `number` information comes after title, not `container-title` (APA example 94); but an album track number is `chapter-number` -->\n              <text macro="identifier-number"/>\n            </if>\n          </choose>\n          <text macro="identifier-serial"/>\n        </else-if>\n        <else>\n          <text macro="identifier-contributors"/>\n          <text macro="identifier-number"/>\n          <text macro="identifier-monographic"/>\n          <text macro="identifier-serial"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <!-- Identifier elements -->\n  <macro name="identifier-contributors">\n    <choose>\n      <if match="any" type="article-journal article-magazine article-newspaper periodical post-weblog review review-book">\n        <text macro="identifier-contributors-serial"/>\n      </if>\n      <else-if match="any" variable="collection-editor compiler editor editorial-director">\n        <text macro="identifier-contributors-monographic"/>\n      </else-if>\n      <else-if match="any" type="interview paper-conference">\n        <text macro="identifier-contributors-serial"/>\n      </else-if>\n      <else>\n        <text macro="identifier-contributors-monographic"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="identifier-contributors-monographic">\n    <group delimiter="; ">\n      <choose>\n        <if variable="title">\n          <names variable="interviewer">\n            <name and="symbol"/>\n            <label form="short" prefix=", " text-case="title"/>\n          </names>\n        </if>\n      </choose>\n      <choose>\n        <if match="any" type="post webpage">\n          <!-- print `container-title` on `post` or `webpage` in the same way as `publisher` -->\n          <names variable="container-author">\n            <label form="verb-short" suffix=" " text-case="title"/>\n            <name and="symbol"/>\n          </names>\n          <names delimiter="; " variable="editor translator">\n            <name and="symbol"/>\n            <label form="short" prefix=", " text-case="title"/>\n          </names>\n          <names delimiter="; " variable="illustrator narrator">\n            <name and="symbol"/>\n            <label form="short" prefix=", " text-case="title"/>\n          </names>\n          <names delimiter="; " variable="compiler chair organizer curator series-creator executive-producer">\n            <name and="symbol"/>\n            <label prefix=", " text-case="title"/>\n          </names>\n        </if>\n        <else>\n          <names delimiter="; " variable="illustrator narrator">\n            <name and="symbol"/>\n            <label form="short" prefix=", " text-case="title"/>\n          </names>\n          <choose>\n            <if variable="container-title editor-translator"/>\n            <else-if variable="container-title">\n              <!-- TODO: Check logic once processors start to automatically populate `editor-translator` -->\n              <names delimiter="; " variable="translator">\n                <name and="symbol"/>\n                <label form="short" prefix=", " text-case="title"/>\n              </names>\n            </else-if>\n            <else>\n              <names variable="container-author">\n                <label form="verb-short" suffix=" " text-case="title"/>\n                <name and="symbol"/>\n              </names>\n              <names delimiter="; " variable="editor translator">\n                <name and="symbol"/>\n                <label form="short" prefix=", " text-case="title"/>\n              </names>\n              <names delimiter="; " variable="compiler chair organizer curator series-creator executive-producer">\n                <name and="symbol"/>\n                <label prefix=", " text-case="title"/>\n              </names>\n            </else>\n          </choose>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <macro name="identifier-contributors-serial">\n    <group delimiter="; ">\n      <choose>\n        <if variable="title">\n          <names delimiter="; " variable="interviewer">\n            <name and="symbol"/>\n            <label form="short" prefix=", " text-case="title"/>\n          </names>\n        </if>\n      </choose>\n      <names delimiter="; " variable="translator narrator">\n        <name and="symbol"/>\n        <label form="short" prefix=", " text-case="title"/>\n      </names>\n    </group>\n  </macro>\n  <macro name="identifier-locators">\n    <choose>\n      <if variable="page">\n        <text macro="label-page"/>\n      </if>\n      <else-if variable="chapter-number genre">\n        <text macro="label-chapter-number"/>\n      </else-if>\n      <else-if variable="chapter-number title">\n        <text macro="label-chapter-number"/>\n      </else-if>\n      <!-- `chapter-number` appears earlier in `identifier` if there is no `title` or `genre` -->\n    </choose>\n  </macro>\n  <macro name="identifier-monographic">\n    <choose>\n      <!-- omit serial types -->\n      <if match="any" type="article-journal article-magazine article-newspaper broadcast event patent performance periodical post post-weblog review review-book speech webpage"/>\n      <else-if match="any" variable="collection-editor compiler editor editorial-director">\n        <!-- monographic types -->\n        <text macro="identifier-monographic-item"/>\n      </else-if>\n      <!-- omit serial types -->\n      <else-if match="any" type="interview paper-conference"/>\n      <else>\n        <!-- monographic types -->\n        <text macro="identifier-monographic-item"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="identifier-monographic-item">\n    <group delimiter=", ">\n      <text macro="label-version"/>\n      <text macro="label-edition"/>\n      <text macro="identifier-series"/>\n      <text macro="label-supplement-number"/>\n      <text macro="identifier-number-volume"/>\n      <text macro="identifier-number-part"/>\n      <text macro="label-issue"/>\n      <text macro="identifier-locators"/>\n    </group>\n  </macro>\n  <macro name="identifier-number">\n    <group delimiter=" ">\n      <choose>\n        <if type="thesis" variable="genre">\n          <!-- `genre` provided with thesis description (APA example 65) -->\n          <text text-case="capitalize-first" value="publication"/>\n        </if>\n        <else-if variable="number">\n          <text text-case="title" variable="genre"/>\n        </else-if>\n      </choose>\n      <text macro="label-number"/>\n    </group>\n  </macro>\n  <macro name="identifier-number-part">\n    <choose>\n      <!-- Part number printed with part title -->\n      <if variable="part-title"/>\n      <!-- Non-numeric part numbers printed as part of the title -->\n      <else-if is-numeric="part-number">\n        <text macro="label-part-number"/>\n      </else-if>\n    </choose>\n  </macro>\n  <macro name="identifier-number-volume">\n    <choose>\n      <!-- Volume number printed with volume/part title -->\n      <if variable="volume volume-title"/>\n      <else-if variable="part-title volume"/>\n      <!-- Non-numeric volumes printed as part of the book title -->\n      <else-if is-numeric="volume">\n        <text macro="label-volume"/>\n      </else-if>\n      <else>\n        <text macro="label-number-of-volumes"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="identifier-patent">\n    <!-- `authority`: U.S. ; `genre`: patent ; `number`: 123,445 -->\n    <group delimiter=" ">\n      <text form="short" variable="authority"/>\n      <choose>\n        <if variable="genre">\n          <text text-case="capitalize-first" variable="genre"/>\n        </if>\n        <else>\n          <text term="patent" text-case="capitalize-first"/>\n        </else>\n      </choose>\n      <text macro="label-number"/>\n    </group>\n  </macro>\n  <macro name="identifier-serial">\n    <choose>\n      <if match="any" type="article-journal article-magazine article-newspaper periodical post-weblog review review-book">\n        <!-- serial types -->\n        <text macro="identifier-number-part"/>\n      </if>\n      <!-- omit monographic types -->\n      <else-if match="any" variable="collection-editor compiler editor editorial-director"/>\n      <else-if match="any" type="interview paper-conference">\n        <!-- serial types -->\n        <text macro="identifier-number-part"/>\n      </else-if>\n    </choose>\n  </macro>\n  <macro name="identifier-series">\n    <!-- Series given only for report-like types (APA example 52) -->\n    <choose>\n      <if match="any" type="document report standard">\n        <group delimiter=" ">\n          <text text-case="title" variable="collection-title"/>\n          <text variable="collection-number"/>\n        </group>\n      </if>\n    </choose>\n  </macro>\n  <!-- 3.3. Description [in square brackets] (APA 9.21) -->\n  <macro name="description">\n    <group prefix="[" suffix="]">\n      <choose>\n        <if match="any" type="interview" variable="interviewer">\n          <text macro="description-interview"/>\n        </if>\n        <else-if match="any" type="review review-book" variable="reviewed-author reviewed-genre reviewed-title">\n          <text macro="description-review"/>\n        </else-if>\n        <else-if type="personal_communication">\n          <text macro="description-letter"/>\n        </else-if>\n        <else-if type="song" variable="composer">\n          <text macro="description-song"/>\n        </else-if>\n        <else-if type="thesis">\n          <text macro="description-thesis"/>\n        </else-if>\n        <else-if match="any" type="article-journal article-magazine article-newspaper periodical post-weblog review review-book">\n          <text macro="description-serial"/>\n        </else-if>\n        <else-if match="none" variable="container-title">\n          <!-- Other description -->\n          <text macro="description-format"/>\n        </else-if>\n        <!-- For unpublished conference presentations/performances/events, chapters in reports/standards/generic documents, software, place description within the source element -->\n        <else-if match="any" type="document report software standard"/>\n        <else-if match="any" type="event paper-conference performance speech">\n          <choose>\n            <if match="any" variable="collection-editor compiler editor editorial-director issue page supplement-number volume">\n              <text macro="description-format"/>\n            </if>\n          </choose>\n        </else-if>\n        <else>\n          <text macro="description-format"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <macro name="description-short">\n    <group prefix="[" suffix="]">\n      <choose>\n        <if match="any" type="interview" variable="interviewer">\n          <text macro="description-interview-short"/>\n        </if>\n        <else-if match="any" type="review review-book" variable="reviewed-author reviewed-genre reviewed-title">\n          <text macro="description-review-short"/>\n        </else-if>\n        <else-if type="personal_communication">\n          <text macro="description-letter-short"/>\n        </else-if>\n        <else-if match="any" type="article-journal article-magazine article-newspaper periodical post-weblog review review-book">\n          <!-- serial types -->\n          <text macro="description-serial-short"/>\n        </else-if>\n        <else-if match="any" variable="collection-editor compiler editor editorial-director">\n          <!-- monographic types -->\n          <text macro="description-format-short"/>\n        </else-if>\n        <else-if match="any" type="interview paper-conference">\n          <!-- serial types -->\n          <text macro="description-serial-short"/>\n        </else-if>\n        <else>\n          <!-- monographic types -->\n          <text macro="description-format-short"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <!-- Description elements -->\n  <macro name="description-format">\n    <choose>\n      <if match="any" variable="genre medium">\n        <group delimiter="; ">\n          <choose>\n            <if match="none" variable="number">\n              <text text-case="capitalize-first" variable="genre"/>\n            </if>\n          </choose>\n          <text text-case="capitalize-first" variable="medium"/>\n        </group>\n      </if>\n      <else>\n        <text macro="description-format-term-generic"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="description-format-short">\n    <choose>\n      <if variable="genre">\n        <text form="short" text-case="capitalize-first" variable="genre"/>\n      </if>\n      <else-if variable="medium">\n        <text form="short" text-case="capitalize-first" variable="medium"/>\n      </else-if>\n      <else>\n        <text macro="description-format-term-generic"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="description-format-term-generic">\n    <!-- Generic labels for specific types -->\n    <choose>\n      <if type="broadcast">\n        <text term="broadcast" text-case="capitalize-first"/>\n      </if>\n      <else-if type="collection">\n        <text term="collection" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="dataset">\n        <text term="dataset" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="figure">\n        <text term="figure" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="graphic">\n        <text term="graphic" text-case="capitalize-first"/>\n      </else-if>\n      <else-if match="any" type="interview personal_communication">\n        <choose>\n          <if match="none" variable="archive archive-place container-title DOI number publisher references URL">\n            <text term="personal-communication" text-case="capitalize-first"/>\n          </if>\n          <else-if type="interview">\n            <text term="interview" text-case="capitalize-first"/>\n          </else-if>\n          <else-if type="personal_communication">\n            <text term="letter" text-case="capitalize-first"/>\n          </else-if>\n        </choose>\n      </else-if>\n      <else-if type="manuscript">\n        <choose>\n          <if match="none" variable="archive archive-place container-title DOI number publisher references URL">\n            <text term="manuscript" text-case="capitalize-first"/>\n          </if>\n        </choose>\n      </else-if>\n      <else-if type="map">\n        <text term="map" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="motion_picture">\n        <text term="motion_picture" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="periodical" variable="container-title supplement-number">\n        <text term="supplement" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="periodical" variable="container-title title">\n        <text term="special-issue" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="song">\n        <text term="song" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="software">\n        <text term="software" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="post">\n        <text term="post" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="review">\n        <text term="review" text-case="capitalize-first"/>\n      </else-if>\n      <else-if type="review-book">\n        <text term="review-book" text-case="capitalize-first"/>\n      </else-if>\n    </choose>\n  </macro>\n  <macro name="description-interview">\n    <group delimiter="; ">\n      <choose>\n        <if variable="interviewer title">\n          <!-- Avoid repeating \'interview\' -->\n          <choose>\n            <if match="none" variable="number">\n              <text text-case="capitalize-first" variable="genre"/>\n            </if>\n          </choose>\n          <text text-case="capitalize-first" variable="medium"/>\n        </if>\n        <else-if variable="title">\n          <text macro="description-format"/>\n        </else-if>\n        <else-if variable="genre">\n          <group delimiter=" ">\n            <text text-case="capitalize-first" variable="genre"/>\n            <choose>\n              <if variable="interviewer">\n                <text form="verb" term="container-author"/>\n                <names variable="interviewer">\n                  <name and="symbol"/>\n                </names>\n              </if>\n            </choose>\n          </group>\n        </else-if>\n        <else-if variable="interviewer">\n          <names variable="interviewer">\n            <label form="verb" suffix=" " text-case="capitalize-first"/>\n            <name and="symbol"/>\n          </names>\n          <text text-case="capitalize-first" variable="medium"/>\n        </else-if>\n        <else>\n          <text macro="description-format"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <macro name="description-interview-short">\n    <names variable="interviewer">\n      <label form="verb" suffix=" " text-case="capitalize-first"/>\n      <name and="symbol" form="short"/>\n      <substitute>\n        <text macro="description-format-short"/>\n      </substitute>\n    </names>\n  </macro>\n  <macro name="description-letter">\n    <choose>\n      <if variable="recipient">\n        <group delimiter="; ">\n          <group delimiter=" ">\n            <text macro="description-format"/>\n            <names variable="recipient">\n              <label form="verb" suffix=" "/>\n              <name and="symbol" initialize="false"/>\n            </names>\n          </group>\n          <text macro="description-medium"/>\n        </group>\n      </if>\n      <else>\n        <text macro="description-format"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="description-letter-short">\n    <choose>\n      <if variable="recipient">\n        <group delimiter=" ">\n          <text macro="description-format-short"/>\n          <names variable="recipient">\n            <label form="verb" suffix=" "/>\n            <name and="symbol" form="short"/>\n          </names>\n        </group>\n      </if>\n      <else>\n        <text macro="description-format-short"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="description-medium">\n    <choose>\n      <if variable="number"/>\n      <else-if variable="genre">\n        <text text-case="capitalize-first" variable="medium"/>\n      </else-if>\n    </choose>\n  </macro>\n  <macro name="description-review">\n    <group delimiter="; ">\n      <group delimiter=", ">\n        <group delimiter=" ">\n          <choose>\n            <if variable="reviewed-genre">\n              <text term="review-of" text-case="capitalize-first"/>\n              <text variable="reviewed-genre"/>\n            </if>\n            <else-if variable="number">\n              <!-- Genre printed with `number` -->\n              <text form="short" term="review-of" text-case="capitalize-first"/>\n            </else-if>\n            <!-- If no `reviewed-genre`, assume that `genre` or `medium` is entered as \'Review of the book\' or similar -->\n            <else-if variable="genre">\n              <text text-case="capitalize-first" variable="genre"/>\n            </else-if>\n            <else-if variable="medium">\n              <text text-case="capitalize-first" variable="medium"/>\n            </else-if>\n            <else-if type="review-book">\n              <text term="review-of" text-case="capitalize-first"/>\n              <text term="book" text-case="lowercase"/>\n            </else-if>\n            <else>\n              <text form="short" term="review-of" text-case="capitalize-first"/>\n            </else>\n          </choose>\n          <text macro="description-review-title"/>\n        </group>\n        <names variable="reviewed-author">\n          <label form="verb-short" suffix=" "/>\n          <name and="symbol"/>\n        </names>\n      </group>\n      <text macro="description-medium"/>\n    </group>\n  </macro>\n  <macro name="description-review-short">\n    <group delimiter=" ">\n      <text form="short" term="review-of" text-case="capitalize-first"/>\n      <text macro="description-review-title-short"/>\n    </group>\n  </macro>\n  <macro name="description-review-title">\n    <choose>\n      <if match="any" variable="reviewed-genre reviewed-title">\n        <!-- Not possible to distinguish TV series episode from other reviewed works without a reviewed source title (APA example 69) -->\n        <!-- TODO: Adapt for `reviewed-container-title` or similar if it becomes available -->\n        <text font-style="italic" variable="reviewed-title"/>\n      </if>\n      <else>\n        <!-- Assume `title` is the title of the reviewed work -->\n        <text font-style="italic" variable="title"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="description-review-title-short">\n    <choose>\n      <if match="any" variable="reviewed-genre reviewed-title">\n        <!-- Not possible to distinguish TV series episode from other reviewed works without a reviewed source title (APA example 69) -->\n        <!-- TODO: Adapt for `reviewed-container-title` or similar if it becomes available -->\n        <text font-style="italic" form="short" text-case="title" variable="reviewed-title"/>\n      </if>\n      <else>\n        <!-- Assume `title` is the title of the reviewed work -->\n        <text font-style="italic" form="short" text-case="title" variable="title"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="description-serial">\n    <group delimiter="; ">\n      <text macro="description-format"/>\n      <choose>\n        <if match="none" variable="title">\n          <text variable="section"/>\n        </if>\n      </choose>\n    </group>\n  </macro>\n  <macro name="description-serial-short">\n    <choose>\n      <if variable="title"/>\n      <else-if variable="section">\n        <text form="short" text-case="capitalize-first" variable="section"/>\n      </else-if>\n      <else>\n        <text macro="description-format-short"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="description-song">\n    <!-- Performer of classical music works -->\n    <group delimiter="; ">\n      <group delimiter=" ">\n        <!-- Based on `description-format` macro -->\n        <choose>\n          <if match="any" variable="genre medium">\n            <choose>\n              <if match="none" variable="number">\n                <text text-case="capitalize-first" variable="genre"/>\n              </if>\n            </choose>\n            <text text-case="capitalize-first" variable="medium"/>\n            <text form="verb" term="performer"/>\n          </if>\n          <else>\n            <text form="verb" term="performer" text-case="capitalize-first"/>\n          </else>\n        </choose>\n        <names variable="author">\n          <name and="symbol"/>\n          <substitute>\n            <names variable="performer"/>\n          </substitute>\n        </names>\n      </group>\n      <text macro="description-medium"/>\n    </group>\n  </macro>\n  <macro name="description-thesis">\n    <group delimiter="; ">\n      <group delimiter=", ">\n        <text text-case="capitalize-first" variable="genre"/>\n        <choose>\n          <if match="any" variable="archive DOI URL">\n            <!-- Include the university in description if thesis is published -->\n            <text variable="publisher"/>\n          </if>\n        </choose>\n      </group>\n      <text text-case="capitalize-first" variable="medium"/>\n    </group>\n  </macro>\n  <!-- 4. Source (APA 9.23-37) -->\n  <macro name="source">\n    <group delimiter=". ">\n      <choose>\n        <if match="any" type="post webpage"/>\n        <else-if match="any" type="article-journal article-magazine article-newspaper periodical post-weblog review review-book">\n          <text macro="source-serial"/>\n        </else-if>\n        <else-if match="any" variable="collection-editor compiler editor editorial-director">\n          <text macro="source-monographic"/>\n        </else-if>\n        <else-if match="any" type="interview paper-conference">\n          <text macro="source-serial"/>\n        </else-if>\n        <else>\n          <text macro="source-monographic"/>\n        </else>\n      </choose>\n      <text macro="source-publisher"/>\n      <text macro="source-archive"/>\n      <text macro="source-location"/>\n      <text macro="source-website"/>\n    </group>\n  </macro>\n  <!-- 4.1. Serial sources (APA 9.25-27) -->\n  <macro name="source-serial">\n    <group delimiter=". ">\n      <group delimiter=", ">\n        <group delimiter=", " font-style="italic">\n          <text text-case="title" variable="container-title"/>\n          <!-- `collection-title` is for any serial with multiple series (e.g. \'second series\') -->\n          <text text-case="title" variable="collection-title"/>\n        </group>\n        <group>\n          <text font-style="italic" variable="volume"/>\n          <group delimiter=", " prefix="(" suffix=")">\n            <text variable="issue"/>\n            <text macro="label-supplement-number"/>\n          </group>\n        </group>\n        <choose>\n          <if variable="number">\n            <text macro="label-number-article"/>\n          </if>\n          <else>\n            <text variable="page"/>\n          </else>\n        </choose>\n      </group>\n      <choose>\n        <if match="any" variable="collection-title issue number page supplement-number volume"/>\n        <else-if variable="issued status">\n          <!-- Print the status variable rather than use generic CSL terms (`in press`, etc.) -->\n          <text text-case="capitalize-first" variable="status"/>\n        </else-if>\n      </choose>\n    </group>\n  </macro>\n  <!-- 4.2. Monographic sources (APA 9.28) -->\n  <macro name="source-monographic">\n    <!-- Monographic sources repeat main reference elements -->\n    <choose>\n      <if variable="container-title">\n        <group delimiter=" ">\n          <choose>\n            <if type="song">\n              <text term="on" text-case="capitalize-first"/>\n            </if>\n            <else>\n              <text term="in" text-case="capitalize-first"/>\n            </else>\n          </choose>\n          <group delimiter=", ">\n            <text macro="source-monographic-author"/>\n            <text macro="source-monographic-title"/>\n          </group>\n          <text macro="source-monographic-identifier"/>\n          <text macro="source-monographic-description"/>\n        </group>\n      </if>\n    </choose>\n  </macro>\n  <!-- Monographic source author -->\n  <macro name="source-monographic-author">\n    <names variable="container-author">\n      <name and="symbol"/>\n      <label prefix=" (" suffix=")" text-case="title"/>\n      <substitute>\n        <names variable="executive-producer"/>\n        <names variable="series-creator"/>\n        <names variable="editor-translator">\n          <name and="symbol"/>\n          <label form="short" prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <!-- TODO: Translator omitted on the assumption that editor-translators are uncommon for chapter citations. If needed, direct entry or automatic population of `editor-translator` can produce combined labels. -->\n        <names delimiter="; " variable="editor">\n          <name and="symbol"/>\n          <label form="short" prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <names variable="editorial-director">\n          <name and="symbol"/>\n          <label form="short" prefix=" (" suffix=")" text-case="title"/>\n        </names>\n        <names variable="compiler"/>\n        <choose>\n          <if match="any" type="event performance speech">\n            <names variable="chair"/>\n            <names variable="organizer"/>\n          </if>\n        </choose>\n        <names variable="curator"/>\n        <names variable="collection-editor">\n          <name and="symbol"/>\n          <label form="short" prefix=" (" suffix=")" text-case="title"/>\n        </names>\n      </substitute>\n    </names>\n  </macro>\n  <!-- Monographic source title -->\n  <macro name="source-monographic-title">\n    <group delimiter=": " font-style="italic">\n      <text variable="container-title"/>\n      <text macro="title-volume"/>\n    </group>\n  </macro>\n  <!-- Monographic source identifier -->\n  <macro name="source-monographic-identifier">\n    <choose>\n      <if variable="container-title">\n        <group delimiter="; " prefix="(" suffix=")">\n          <choose>\n            <if match="none" type="broadcast graphic map motion_picture">\n              <!-- For some audiovisual media, number information comes after `title`, not `container-title` (APA example 94); but an album track number is `chapter-number` -->\n              <text macro="identifier-number"/>\n            </if>\n          </choose>\n          <text macro="identifier-monographic"/>\n        </group>\n      </if>\n    </choose>\n  </macro>\n  <!-- Monographic source description -->\n  <macro name="source-monographic-description">\n    <group prefix="[" suffix="]">\n      <choose>\n        <if match="any" type="document report software standard">\n          <!-- place description after `container-title` -->\n          <text macro="description-format"/>\n        </if>\n        <else-if match="any" variable="collection-editor compiler editor editorial-director issue page supplement-number volume"/>\n        <else-if match="any" type="event paper-conference performance speech">\n          <!-- unpublished conference presentations should describe the session -->\n          <text macro="description-format"/>\n        </else-if>\n      </choose>\n    </group>\n  </macro>\n  <!-- 4.3. Publisher sources (APA 9.29) -->\n  <macro name="source-publisher">\n    <choose>\n      <if type="thesis">\n        <choose>\n          <if match="none" variable="archive DOI URL">\n            <!-- Provide university in `publisher` if unpublished -->\n            <text variable="publisher"/>\n          </if>\n        </choose>\n      </if>\n      <!-- omit serial types -->\n      <else-if match="any" type="article-journal article-magazine article-newspaper periodical post-weblog review review-book"/>\n      <else-if match="any" variable="collection-editor compiler editor editorial-director">\n        <!-- monographic types -->\n        <text variable="publisher"/>\n      </else-if>\n      <else-if type="interview">\n        <!-- give publisher for a broadcast `interview` handled as a serial type -->\n        <text variable="publisher"/>\n      </else-if>\n      <!-- omit serial `paper-conference` -->\n      <else-if type="paper-conference"/>\n      <else>\n        <text variable="publisher"/>\n      </else>\n    </choose>\n  </macro>\n  <!-- 4.4. Database and archive sources (APA 9.30) -->\n  <macro name="source-archive">\n    <group delimiter=", ">\n      <choose>\n        <if variable="archive_collection">\n          <!-- With collection: `archive_collection` (`archive_location`), `archive`, `archive-place` -->\n          <group delimiter=" ">\n            <text variable="archive_collection"/>\n            <text prefix="(" suffix=")" variable="archive_location"/>\n          </group>\n          <text variable="archive"/>\n          <text variable="archive-place"/>\n        </if>\n        <else>\n          <!-- No collection: `archive` (`archive_location`), `archive-place` -->\n          <group delimiter=" ">\n            <text variable="archive"/>\n            <text prefix="(" suffix=")" variable="archive_location"/>\n          </group>\n          <text variable="archive-place"/>\n        </else>\n      </choose>\n      <!-- a database identifier/number is stored in `number` and appears in `identifier-number` -->\n    </group>\n  </macro>\n  <!-- 4.5. Works with specific locations (APA 9.31) -->\n  <macro name="source-location">\n    <choose>\n      <if match="any" variable="event event-title">\n        <!-- TODO: To prevent Zotero from printing `event-place`, due to its double-mapping of `publisher-place` and `event-place`. Remove this when that is changed. -->\n        <choose>\n          <if type="paper-conference">\n            <choose>\n              <if match="none" variable="collection-editor compiler editor editorial-director issue page supplement-number volume">\n                <!-- Don\'t print event info for conference papers published in a proceedings -->\n                <text macro="source-location-title-place-date"/>\n              </if>\n            </choose>\n          </if>\n          <else>\n            <!-- For other item types, print event info even if published (e.g. collection catalogs, performance programs). These items aren\'t given explicit examples in the APA manual, so err on the side of providing too much information. -->\n            <text macro="source-location-title-place-date"/>\n          </else>\n        </choose>\n      </if>\n    </choose>\n  </macro>\n  <macro name="source-location-title-place-date">\n    <group delimiter=", ">\n      <choose>\n        <!-- TODO: We expect `event-title` to be used, but processors and applications may not be updated yet. This macro ensures that either `event` or `event-title` can be accepted. Remove if processor logic and application adoption can handle this. -->\n        <if variable="event-title">\n          <text text-case="capitalize-first" variable="event-title"/>\n        </if>\n        <else>\n          <text text-case="capitalize-first" variable="event"/>\n        </else>\n      </choose>\n      <text variable="event-place"/>\n      <text macro="date-event-full"/>\n    </group>\n  </macro>\n  <!-- 4.6. Social media and website sources (APA 9.32-33) -->\n  <macro name="source-website">\n    <choose>\n      <if match="any" type="post webpage">\n        <text text-case="title" variable="container-title"/>\n      </if>\n    </choose>\n  </macro>\n  <!-- 4.7. DOI or URL (APA 9.34-36) -->\n  <macro name="source-DOI-URL">\n    <choose>\n      <if variable="DOI">\n        <text prefix="https://doi.org/" variable="DOI"/>\n      </if>\n      <else-if variable="URL">\n        <group delimiter=" ">\n          <choose>\n            <if match="none" variable="issued status">\n              <text term="retrieved" text-case="capitalize-first"/>\n              <group delimiter=", ">\n                <date form="text" variable="accessed"/>\n                <text term="from"/>\n              </group>\n            </if>\n          </choose>\n          <text variable="URL"/>\n        </group>\n      </else-if>\n    </choose>\n  </macro>\n  <!-- 5. Publication history (APA 9.39-41) -->\n  <macro name="publication-history">\n    <!-- Notes on source element: original publication, reprint info, retraction info -->\n    <group delimiter="; " prefix="(" suffix=")">\n      <choose>\n        <if type="patent">\n          <text variable="references"/>\n        </if>\n        <else>\n          <!-- Print `status` here for "retracted" etc. if it\'s not printed elsewhere. -->\n          <choose>\n            <if match="none" variable="issued"/>\n            <else-if match="any" variable="collection-title issue number page supplement-number volume">\n              <text text-case="capitalize-first" variable="status"/>\n            </else-if>\n          </choose>\n          <choose>\n            <if variable="references">\n              <!-- Provide the option for more elaborate description of publication history, such as full "reprinted" references (APA examples 11, 43, 44) -->\n              <text variable="references"/>\n            </if>\n            <else>\n              <!-- Format publication history using CSL variables -->\n              <group delimiter=" ">\n                <text term="original-work-published" text-case="capitalize-first"/>\n                <group delimiter=", ">\n                  <group delimiter=" ">\n                    <text value="as"/>\n                    <text font-style="italic" variable="original-title"/>\n                  </group>\n                  <text macro="date-original-year"/>\n                  <text variable="original-publisher"/>\n                </group>\n              </group>\n            </else>\n          </choose>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <!-- 6. Legal references: Bluebook style (shared with Chicago) -->\n  <!-- Where APA or Chicago diverge from Bluebook, the official manual is followed -->\n  <macro name="legal-reference">\n    <!-- Type usage:\n\n         `bill`\n         : bills, resolutions, federal reports\n\n         `legal_case`\n         : all legal and court cases\n\n         `hearing`\n         : hearings and testimony\n\n         `legislation`\n         : statutes, constitutional items, and charters\n\n         `regulation`\n         : codified regulations, uncodified regulations, executive orders\n\n         `treaty`\n         : treaties\n    -->\n    <group delimiter=", ">\n      <choose>\n        <if type="treaty">\n          <text macro="legal-title"/>\n          <names variable="author">\n            <!-- Treaty parties should be included at least for bilateral treaties (Bluebook 21.4.2) -->\n            <name delimiter="-" et-al-min="100" et-al-use-first="99" form="short" initialize="false"/>\n          </names>\n          <text macro="legal-date"/>\n          <!-- treaty source/report in addition to URL (Bluebook 21.4.5) -->\n          <text macro="legal-source"/>\n        </if>\n        <else>\n          <group delimiter=" ">\n            <group delimiter=", ">\n              <text macro="legal-title"/>\n              <text macro="legal-source"/>\n            </group>\n            <text macro="legal-date"/>\n            <text macro="legal-identifier"/>\n          </group>\n        </else>\n      </choose>\n      <group delimiter=" ">\n        <!-- locator for use in notes -->\n        <choose>\n          <if locator="page" variable="page">\n            <text term="at"/>\n          </if>\n        </choose>\n        <text macro="label-locator"/>\n      </group>\n    </group>\n  </macro>\n  <!-- 6.1. Legal date -->\n  <macro name="legal-date">\n    <choose>\n      <if type="treaty">\n        <text macro="date-issued-full"/>\n      </if>\n      <else-if type="legal_case">\n        <text macro="legal-date-case"/>\n      </else-if>\n      <else-if match="any" type="bill hearing legislation regulation">\n        <group delimiter=" " prefix="(" suffix=")">\n          <group delimiter=" ">\n            <text macro="date-original-year"/>\n            <text form="symbol" term="and"/>\n          </group>\n          <choose>\n            <if variable="issued">\n              <text macro="date-issued-year"/>\n            </if>\n            <else>\n              <!-- Show proposal date for uncodified regulations. Assume date is entered literally ala "proposed May 23, 2016". -->\n              <!-- TODO: Add `proposed` date here if that becomes available -->\n              <date form="text" variable="submitted"/>\n            </else>\n          </choose>\n        </group>\n      </else-if>\n    </choose>\n  </macro>\n  <macro name="legal-date-case">\n    <group delimiter=" " prefix="(" suffix=")">\n      <text variable="authority"/>\n      <choose>\n        <if variable="container-title">\n          <!-- Print only year for cases published in reporters-->\n          <text macro="date-issued-year"/>\n        </if>\n        <else>\n          <text macro="date-issued-full"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <!-- 6.2.1. Legal title -->\n  <macro name="legal-title">\n    <choose>\n      <if match="any" type="bill legal_case legislation regulation treaty">\n        <text text-case="title" variable="title"/>\n      </if>\n      <else-if type="hearing">\n        <!-- use standard format (Bluebook 13.3) -->\n        <group delimiter=": " font-style="italic">\n          <text text-case="capitalize-first" variable="title"/>\n          <group delimiter=" ">\n            <text term="hearing" text-case="capitalize-first"/>\n            <group delimiter=" ">\n              <text term="on"/>\n              <text variable="number"/>\n            </group>\n            <group delimiter=" ">\n              <text value="before the"/>\n              <text variable="section"/>\n            </group>\n          </group>\n        </group>\n      </else-if>\n    </choose>\n  </macro>\n  <!-- 6.2.2. Legal identifier -->\n  <macro name="legal-identifier">\n    <group delimiter=" " prefix="(" suffix=")">\n      <choose>\n        <if type="hearing">\n          <!-- Use the \'verb\' form of the hearing term to hold \'testimony of\' -->\n          <text form="verb" term="hearing"/>\n          <names variable="author">\n            <name and="symbol" initialize="false"/>\n          </names>\n        </if>\n        <else-if match="any" type="bill legislation regulation">\n          <!-- For uncodified regulations, assume future code section is in `status`. -->\n          <text variable="status"/>\n        </else-if>\n      </choose>\n    </group>\n  </macro>\n  <macro name="legal-identifier-bill-report">\n    <group delimiter=" ">\n      <text variable="genre"/>\n      <choose>\n        <if match="any" variable="authority chapter-number container-title">\n          <text variable="number"/>\n        </if>\n        <else>\n          <!-- If there is no legislative body, session number, or code/record title, assume the item is a congressional report and include \'No.\' label. -->\n          <text macro="label-number-capitalized"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <!-- 6.3. Legal source -->\n  <macro name="legal-source">\n    <!-- Expect legal item `container-title` to be stored in short form -->\n    <choose>\n      <if type="bill">\n        <text macro="legal-source-bill"/>\n      </if>\n      <else-if type="hearing">\n        <text macro="legal-source-hearing"/>\n      </else-if>\n      <else-if type="legal_case">\n        <text macro="legal-source-case"/>\n      </else-if>\n      <else-if type="legislation">\n        <text macro="legal-source-legislation"/>\n      </else-if>\n      <else-if type="regulation">\n        <text macro="legal-source-regulation"/>\n      </else-if>\n      <else-if type="treaty">\n        <text macro="legal-source-treaty"/>\n      </else-if>\n    </choose>\n  </macro>\n  <!-- Legal source types -->\n  <macro name="legal-source-bill">\n    <group delimiter=", ">\n      <text macro="legal-identifier-bill-report"/>\n      <group delimiter=" ">\n        <text variable="authority"/>\n        <!-- `chapter-number` is a session number -->\n        <text variable="chapter-number"/>\n      </group>\n      <group delimiter=" ">\n        <text variable="volume"/>\n        <text variable="container-title"/>\n        <text variable="page-first"/>\n      </group>\n    </group>\n  </macro>\n  <macro name="legal-source-case">\n    <group delimiter=" ">\n      <choose>\n        <if variable="container-title">\n          <text variable="volume"/>\n          <text variable="container-title"/>\n          <text macro="label-section-symbol"/>\n          <choose>\n            <if match="any" variable="page page-first">\n              <text variable="page-first"/>\n            </if>\n            <else>\n              <text value="___"/>\n            </else>\n          </choose>\n        </if>\n        <else>\n          <text macro="label-number-capitalized"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <macro name="legal-source-hearing">\n    <group delimiter=" ">\n      <text variable="authority"/>\n      <!-- `chapter-number` is a session number -->\n      <text variable="chapter-number"/>\n    </group>\n  </macro>\n  <macro name="legal-source-legislation">\n    <choose>\n      <if variable="number">\n        <!-- `number` is a public law number -->\n        <group delimiter=", ">\n          <group delimiter=" ">\n            <choose>\n              <if variable="genre">\n                <text text-case="capitalize-first" variable="genre"/>\n              </if>\n              <else>\n                <text form="short" term="legislation" text-case="capitalize-first"/>\n              </else>\n            </choose>\n            <text macro="label-number-capitalized"/>\n          </group>\n          <group delimiter=" ">\n            <text variable="volume"/>\n            <text variable="container-title"/>\n            <text variable="page-first"/>\n          </group>\n        </group>\n      </if>\n      <else>\n        <group delimiter=" ">\n          <text variable="volume"/>\n          <text variable="container-title"/>\n          <choose>\n            <if variable="section">\n              <text macro="label-section-symbol"/>\n            </if>\n            <else>\n              <text variable="page-first"/>\n            </else>\n          </choose>\n        </group>\n      </else>\n    </choose>\n  </macro>\n  <macro name="legal-source-regulation">\n    <group delimiter=", ">\n      <group delimiter=" ">\n        <text variable="genre"/>\n        <text macro="label-number-capitalized"/>\n      </group>\n      <group delimiter=" ">\n        <text variable="volume"/>\n        <text variable="container-title"/>\n        <choose>\n          <if variable="section">\n            <text macro="label-section-symbol"/>\n          </if>\n          <else>\n            <text variable="page-first"/>\n          </else>\n        </choose>\n      </group>\n    </group>\n  </macro>\n  <macro name="legal-source-treaty">\n    <group delimiter=" ">\n      <number variable="volume"/>\n      <text variable="container-title"/>\n      <choose>\n        <if match="any" variable="page page-first">\n          <text variable="page-first"/>\n        </if>\n        <else>\n          <text macro="label-number-capitalized"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <!-- Citation -->\n  <citation collapse="year" disambiguate-add-givenname="true" disambiguate-add-names="true" disambiguate-add-year-suffix="true" et-al-min="3" et-al-use-first="1" givenname-disambiguation-rule="primary-name-with-initials">\n    <sort>\n      <key macro="author-sort" names-min="3" names-use-first="1"/>\n      <key macro="date-sort-group"/>\n      <key macro="date-sort"/>\n      <key variable="status"/>\n    </sort>\n    <layout delimiter="; " prefix="(" suffix=")">\n      <group delimiter=", ">\n        <text macro="author-short"/>\n        <text macro="date-short"/>\n        <text macro="label-locator"/>\n      </group>\n    </layout>\n  </citation>\n  <!-- Bibliography -->\n  <macro name="bibliography">\n    <group delimiter=" ">\n      <choose>\n        <if match="any" type="bill hearing legal_case legislation regulation treaty">\n          <!-- Legal items have different orders and delimiters -->\n          <text macro="legal-reference" suffix="."/>\n          <text macro="source-DOI-URL"/>\n          <text variable="references"/>\n        </if>\n        <else>\n          <group delimiter=". " suffix=".">\n            <text macro="author-and-contributors"/>\n            <text macro="date"/>\n            <text macro="title-and-descriptions"/>\n            <text macro="source"/>\n          </group>\n          <text macro="source-DOI-URL"/>\n          <text macro="publication-history"/>\n        </else>\n      </choose>\n    </group>\n  </macro>\n  <bibliography entry-spacing="0" et-al-min="21" et-al-use-first="19" et-al-use-last="true" hanging-indent="true" line-spacing="2">\n    <sort>\n      <key macro="author-sort"/>\n      <key macro="date-sort-group"/>\n      <key macro="date-sort"/>\n      <key variable="status"/>\n      <key macro="title"/>\n      <key variable="volume"/>\n      <key variable="part-number"/>\n      <key variable="event-date"/>\n      <key variable="original-date"/>\n      <key macro="source-archive"/>\n    </sort>\n    <layout>\n      <choose>\n        <if match="any" variable="archive archive-place container-title DOI number publisher references URL">\n          <text macro="bibliography"/>\n        </if>\n        <!-- an inaccessible `interview` or `personal_communication` is cited in-text only (APA 8.9) -->\n        <else-if match="any" type="interview personal_communication"/>\n        <else>\n          <text macro="bibliography"/>\n        </else>\n      </choose>\n    </layout>\n  </bibliography>\n</style>\n';
 
-  // src/core/csl/elsevier-vancouver.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/elsevier-vancouver.csl
   var elsevier_vancouver_default = '<?xml version="1.0" encoding="utf-8"?>\n<style xmlns="http://purl.org/net/xbiblio/csl" page-range-format="minimal" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">\n  <info>\n    <title>Elsevier - NLM/Vancouver (citation-sequence)</title>\n    <title-short>Elsevier - Vancouver</title-short>\n    <id>http://www.zotero.org/styles/elsevier-vancouver</id>\n    <link href="http://www.zotero.org/styles/elsevier-vancouver" rel="self"/>\n    <link href="http://www.elsevier.com/journals/energy/0360-5442/guide-for-authors#68000" rel="documentation"/>\n    <author>\n      <name>Richard Karnesky</name>\n      <email>karnesky+zotero@gmail.com</email>\n      <uri>http://arc.nucapt.northwestern.edu/Richard_Karnesky</uri>\n    </author>\n    <category citation-format="numeric"/>\n    <summary>A style for some Elsevier journals, resembles Vancouver style</summary>\n    <updated>2019-10-15T22:06:38+00:00</updated>\n    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>\n  </info>\n  <macro name="author">\n    <names variable="author">\n      <name initialize-with="" delimiter=", " delimiter-precedes-last="always" name-as-sort-order="all" sort-separator=" "/>\n      <label form="long" prefix=", "/>\n      <substitute>\n        <names variable="editor"/>\n        <names variable="translator"/>\n      </substitute>\n    </names>\n  </macro>\n  <macro name="editor">\n    <names variable="editor">\n      <name initialize-with="" delimiter=", " delimiter-precedes-last="always" name-as-sort-order="all" sort-separator=" "/>\n      <label form="long" prefix=", " suffix="."/>\n    </names>\n  </macro>\n  <macro name="year-date">\n    <choose>\n      <if variable="issued">\n        <date variable="issued">\n          <date-part name="year"/>\n        </date>\n      </if>\n      <else>\n        <text term="no date" form="short"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="publisher">\n    <text variable="publisher-place" suffix=": " text-case="title"/>\n    <text variable="publisher" suffix="; "/>\n    <text macro="year-date"/>\n  </macro>\n  <macro name="edition">\n    <choose>\n      <if is-numeric="edition">\n        <group delimiter=" ">\n          <number variable="edition" form="ordinal"/>\n          <text term="edition" form="short"/>\n        </group>\n      </if>\n      <else>\n        <text variable="edition"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="access">\n    <choose>\n      <if variable="DOI">\n        <text variable="DOI" prefix="https://doi.org/"/>\n      </if>\n      <else-if type="webpage post-weblog" match="any">\n        <choose>\n          <if variable="URL">\n            <text variable="URL"/>\n            <group prefix=" (" suffix=")" delimiter=" ">\n              <text term="accessed"/>\n              <date variable="accessed" form="text"/>\n            </group>\n          </if>\n        </choose>\n      </else-if>\n    </choose>\n  </macro>\n  <citation collapse="citation-number">\n    <sort>\n      <key variable="citation-number"/>\n    </sort>\n    <layout prefix="[" suffix="]" delimiter=",">\n      <text variable="citation-number"/>\n    </layout>\n  </citation>\n  <bibliography entry-spacing="0" second-field-align="flush" et-al-min="7" et-al-use-first="6">\n    <layout suffix=".">\n      <text variable="citation-number" prefix="[" suffix="]"/>\n      <text macro="author" suffix=". "/>\n      <choose>\n        <if type="bill book graphic legal_case legislation motion_picture report song" match="any">\n          <group delimiter=". ">\n            <text variable="title"/>\n            <text variable="volume" prefix="vol. "/>\n            <text macro="edition"/>\n            <text macro="publisher"/>\n          </group>\n        </if>\n        <else-if type="chapter paper-conference" match="any">\n          <group delimiter=", ">\n            <group delimiter=". ">\n              <text variable="title"/>\n              <group>\n                <text term="in" text-case="sentence" suffix=": "/>\n                <text macro="editor"/>\n              </group>\n              <group delimiter=", ">\n                <text variable="container-title" form="short"/>\n                <text variable="volume" prefix="vol. "/>\n              </group>\n              <text macro="edition"/>\n            </group>\n            <text macro="publisher"/>\n            <group delimiter=" ">\n              <label variable="page" form="short" plural="never"/>\n              <text variable="page"/>\n            </group>\n          </group>\n        </else-if>\n        <else-if type="patent">\n          <group delimiter=", ">\n            <group delimiter=". ">\n              <text variable="title"/>\n              <text variable="number"/>\n            </group>\n            <text macro="year-date"/>\n          </group>\n        </else-if>\n        <else-if type="thesis">\n          <group delimiter=". ">\n            <text variable="title"/>\n            <text variable="genre"/>\n            <group delimiter=", ">\n              <text variable="publisher"/>\n              <text macro="year-date"/>\n            </group>\n          </group>\n        </else-if>\n        <else>\n          <group delimiter=":">\n            <group delimiter=" ">\n              <group delimiter=". ">\n                <text variable="title"/>\n                <text variable="container-title" form="short" text-case="title" strip-periods="true"/>\n              </group>\n              <group delimiter=";">\n                <text macro="year-date"/>\n                <text variable="volume"/>\n              </group>\n            </group>\n            <text variable="page" form="short"/>\n          </group>\n        </else>\n      </choose>\n      <text macro="access" prefix=". "/>\n    </layout>\n  </bibliography>\n</style>\n';
 
-  // src/core/csl/harvard-cite-them-right.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/harvard-cite-them-right.csl
   var harvard_cite_them_right_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only">
   <info>
@@ -73627,7 +73643,7 @@ data-command='["setEnvironment","pmatrix"]'>
 </style>
 `;
 
-  // src/core/csl/american-institute-of-physics.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/american-institute-of-physics.csl
   var american_institute_of_physics_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">
   <info>
@@ -73794,10 +73810,10 @@ data-command='["setEnvironment","pmatrix"]'>
 </style>
 `;
 
-  // src/core/csl/science.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/science.csl
   var science_default = '<?xml version="1.0" encoding="utf-8"?>\n<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">\n  <info>\n    <title>Science</title>\n    <id>http://www.zotero.org/styles/science</id>\n    <link href="http://www.zotero.org/styles/science" rel="self"/>\n    <link href="https://www.science.org/content/page/instructions-preparing-initial-manuscript#science-citation-style" rel="documentation"/>\n    <author>\n      <name>Julian Onions</name>\n      <email>julian.onions@gmail.com</email>\n    </author>\n    <contributor>\n      <name>Sebastian Karcher</name>\n    </contributor>\n    <contributor>\n      <name>Greg Barendt</name>\n    </contributor>\n    <category citation-format="numeric"/>\n    <category field="science"/>\n    <issn>0036-8075</issn>\n    <eissn>1095-9203</eissn>\n    <summary>The Science journal style.</summary>\n    <updated>2023-10-16T14:22:40+00:00</updated>\n    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>\n  </info>\n  <macro name="editor">\n    <names variable="editor" delimiter=", ">\n      <name initialize-with=". " delimiter=", " delimiter-precedes-last="always"/>\n      <label form="short" prefix=", " text-case="capitalize-first"/>\n    </names>\n  </macro>\n  <macro name="author">\n    <names variable="author">\n      <name sort-separator=", " initialize-with=". " delimiter=", " delimiter-precedes-last="always"/>\n      <label form="short" prefix=", " text-case="capitalize-first"/>\n      <et-al font-style="italic"/>\n      <substitute>\n        <names variable="editor"/>\n      </substitute>\n    </names>\n  </macro>\n  <macro name="access">\n    <choose>\n      <if variable="page" match="none">\n        <text macro="access-value"/>\n      </if>\n    </choose>\n  </macro>\n  <macro name="access-value">\n    <choose>\n      <if variable="DOI">\n        <text variable="DOI" prefix="https://doi.org/"/>\n      </if>\n      <else>\n        <text variable="URL"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="title">\n    <choose>\n      <if type="bill book graphic legal_case legislation motion_picture song" match="any">\n        <text variable="title" font-style="italic" text-case="title"/>\n      </if>\n      <else-if type="chapter report thesis paper-conference" match="any">\n        <text variable="title" quotes="true"/>\n      </else-if>\n      <else>\n        <text variable="title"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="article-details">\n    <group delimiter=", ">\n      <group delimiter=" ">\n        <text form="short" variable="container-title" font-style="italic"/>\n        <text variable="volume" font-weight="bold"/>\n      </group>\n      <choose>\n        <if variable="page volume" match="none">\n          <text variable="DOI" prefix="doi: "/>\n        </if>\n      </choose>\n      <text variable="page"/>\n    </group>\n    <text macro="issued" prefix=" (" suffix=")"/>\n  </macro>\n  <macro name="publisher">\n    <group delimiter=", ">\n      <text variable="publisher"/>\n      <text variable="publisher-place"/>\n    </group>\n  </macro>\n  <macro name="pages">\n    <label variable="page" form="short" suffix=" "/>\n    <text variable="page" form="short"/>\n  </macro>\n  <macro name="issued">\n    <date variable="issued" delimiter=" ">\n      <date-part name="year"/>\n    </date>\n  </macro>\n  <macro name="edition">\n    <choose>\n      <if is-numeric="edition">\n        <group delimiter=" ">\n          <text term="edition" form="short"/>\n          <number variable="edition" form="numeric"/>\n        </group>\n      </if>\n      <else>\n        <text variable="edition" suffix="."/>\n      </else>\n    </choose>\n  </macro>\n  <citation collapse="citation-number">\n    <sort>\n      <key variable="citation-number"/>\n    </sort>\n    <layout prefix="(" suffix=")" delimiter=", ">\n      <text variable="citation-number" font-style="italic"/>\n    </layout>\n  </citation>\n  <bibliography second-field-align="flush">\n    <layout suffix=".">\n      <text variable="citation-number" suffix=". "/>\n      <group delimiter=", ">\n        <text macro="author"/>\n        <text macro="title"/>\n      </group>\n      <choose>\n        <if type="thesis">\n          <group delimiter=" " prefix=", ">\n            <group delimiter=", ">\n              <text term="thesis"/>\n              <text macro="publisher"/>\n            </group>\n            <text macro="issued" prefix="(" suffix=")"/>\n          </group>\n        </if>\n        <else-if type="bill book graphic legal_case legislation motion_picture song chapter paper-conference" match="any">\n          <group delimiter=" " prefix=" ">\n            <choose>\n              <if type="chapter paper-conference" match="any">\n                <group delimiter=", ">\n                  <group delimiter=" ">\n                    <text term="in"/>\n                    <text variable="container-title" font-style="italic" text-case="title"/>\n                  </group>\n                  <text macro="editor"/>\n                </group>\n              </if>\n            </choose>\n            <group prefix="(" suffix=")" delimiter="; ">\n              <group delimiter=", ">\n                <text macro="publisher"/>\n                <text macro="edition"/>\n                <text macro="issued"/>\n              </group>\n              <text variable="URL"/>\n            </group>\n          </group>\n          <group delimiter=" of ">\n            <group>\n              <label variable="volume" form="short" suffix=" "/>\n              <number variable="volume"/>\n            </group>\n            <text variable="collection-title" font-style="italic"/>\n          </group>\n          <choose>\n            <if type="chapter paper-conference" match="any">\n              <text macro="pages" prefix=", "/>\n            </if>\n          </choose>\n        </else-if>\n        <else-if type="article-journal">\n          <text macro="article-details" prefix=". "/>\n        </else-if>\n        <else-if type="report">\n          <group prefix=" (" suffix=")" delimiter=", ">\n            <group delimiter=" ">\n              <text variable="genre" form="short"/>\n              <number variable="number"/>\n            </group>\n            <text variable="publisher"/>\n            <text variable="publisher-place"/>\n            <text macro="issued"/>\n          </group>\n          <text macro="access-value" prefix="; "/>\n        </else-if>\n        <else-if type="article">\n          <group delimiter=". " prefix=". ">\n            <group delimiter=" ">\n              <text variable="publisher"/>\n              <text variable="number"/>\n              <text term="article" text-case="capitalize-first" prefix="[" suffix="]"/>\n              <text macro="issued" prefix="(" suffix=")"/>\n            </group>\n            <text macro="access-value"/>\n          </group>\n        </else-if>\n        <else-if type="dataset software" match="any">\n          <group delimiter=" " prefix=", ">\n            <group delimiter=", ">\n              <group delimiter=" ">\n                <text term="version"/>\n                <text variable="version"/>\n              </group>\n              <text variable="publisher"/>\n            </group>\n            <text macro="issued" prefix="(" suffix=")"/>\n          </group>\n          <text macro="access-value" prefix="; "/>\n        </else-if>\n        <else>\n          <group>\n            <group delimiter=", " prefix=", ">\n              <text macro="editor"/>\n              <group delimiter=". ">\n                <text variable="container-title" font-style="italic"/>\n                <text variable="volume" font-weight="bold"/>\n              </group>\n            </group>\n            <text macro="issued" prefix=" (" suffix=")"/>\n          </group>\n          <text macro="pages"/>\n          <text macro="access" prefix=". "/>\n        </else>\n      </choose>\n    </layout>\n  </bibliography>\n</style>\n';
 
-  // src/core/csl/advanced-materials.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/advanced-materials.csl
   var advanced_materials_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">
   <info>
@@ -73950,7 +73966,7 @@ data-command='["setEnvironment","pmatrix"]'>
 </style>
 `;
 
-  // src/core/csl/advanced-functional-materials.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/advanced-functional-materials.csl
   var advanced_functional_materials_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US">
   <info>
@@ -74125,7 +74141,7 @@ data-command='["setEnvironment","pmatrix"]'>
 </style>
 `;
 
-  // src/core/csl/small.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/small.csl
   var small_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">
   <info>
@@ -74282,10 +74298,10 @@ This style has the limit, due to csl constraints, of support for citing 1a)... b
 </style>
 `;
 
-  // src/core/csl/institute-of-physics-numeric.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/institute-of-physics-numeric.csl
   var institute_of_physics_numeric_default = '<?xml version="1.0" encoding="utf-8"?>\n<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" page-range-format="minimal" default-locale="en-US">\n  <info>\n    <title>Institute of Physics (numeric)</title>\n    <title-short>IOP</title-short>\n    <id>http://www.zotero.org/styles/institute-of-physics-numeric</id>\n    <link href="http://www.zotero.org/styles/institute-of-physics-numeric" rel="self"/>\n    <link href="http://authors.iop.org/atom/help.nsf/7765E7F03B07DE5080257020002E4D9B/$File/IOPWordGuidelines.pdf" rel="documentation"/>\n    <author>\n      <name>Sebastian Karcher</name>\n    </author>\n    <category citation-format="numeric"/>\n    <category field="physics"/>\n    <updated>2018-05-22T00:59:23+00:00</updated>\n    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>\n  </info>\n  <locale xml:lang="en">\n    <terms>\n      <term name="et-al">et al</term>\n      <term name="editor" form="short">ed</term>\n    </terms>\n  </locale>\n  <macro name="editor">\n    <names variable="editor" delimiter=", ">\n      <label form="short" suffix=" " strip-periods="true"/>\n      <name and="text" initialize-with=" " delimiter=", " delimiter-precedes-last="never"/>\n    </names>\n  </macro>\n  <macro name="anon">\n    <text term="anonymous" form="short" text-case="capitalize-first" strip-periods="true"/>\n  </macro>\n  <macro name="author">\n    <names variable="author">\n      <name name-as-sort-order="all" and="text" sort-separator=" " initialize-with=" " delimiter-precedes-last="never" delimiter=", "/>\n      <substitute>\n        <names variable="editor"/>\n        <text macro="anon"/>\n      </substitute>\n    </names>\n  </macro>\n  <macro name="title">\n    <choose>\n      <if type="bill book graphic legal_case legislation motion_picture report song thesis" match="any">\n        <text variable="title" font-style="italic"/>\n      </if>\n      <else>\n        <text variable="title"/>\n      </else>\n    </choose>\n  </macro>\n  <macro name="publisher">\n    <group prefix="(" suffix=")" delimiter=": ">\n      <text variable="publisher-place"/>\n      <text variable="publisher"/>\n    </group>\n  </macro>\n  <macro name="pages">\n    <group>\n      <label variable="page" form="short" suffix=" " strip-periods="true"/>\n      <text variable="page"/>\n    </group>\n  </macro>\n  <macro name="volume">\n    <group delimiter=" ">\n      <text term="volume" form="short" strip-periods="true"/>\n      <text variable="volume"/>\n    </group>\n  </macro>\n  <citation collapse="citation-number">\n    <sort>\n      <key variable="citation-number"/>\n    </sort>\n    <layout prefix="[" suffix="]" delimiter=",">\n      <text variable="citation-number"/>\n    </layout>\n  </citation>\n  <bibliography second-field-align="flush" et-al-min="99" et-al-use-first="98">\n    <layout>\n      <text variable="citation-number" prefix="[" suffix="]"/>\n      <group delimiter=" " prefix=" ">\n        <text macro="author"/>\n        <date variable="issued">\n          <date-part name="year"/>\n        </date>\n        <text macro="title"/>\n      </group>\n      <choose>\n        <if type="bill book graphic legal_case legislation motion_picture report song" match="any">\n          <group prefix=" " delimiter=" ">\n            <group delimiter=", ">\n              <text macro="volume"/>\n              <text macro="editor"/>\n            </group>\n            <text macro="publisher"/>\n          </group>\n        </if>\n        <else-if type="chapter paper-conference" match="any">\n          <group prefix=" " delimiter=" ">\n            <text variable="container-title" font-style="italic"/>\n            <text variable="collection-title"/>\n            <text variable="event"/>\n            <group delimiter=", ">\n              <text macro="volume"/>\n              <text macro="editor"/>\n            </group>\n            <text macro="publisher"/>\n            <text macro="pages"/>\n          </group>\n        </else-if>\n        <else-if type="thesis">\n          <group prefix=" " delimiter=" ">\n            <text variable="genre"/>\n            <text macro="publisher"/>\n          </group>\n        </else-if>\n        <else>\n          <group prefix=" " delimiter=" ">\n            <text macro="editor"/>\n            <text variable="container-title" font-style="italic" form="short"/>\n            <text variable="volume" font-weight="bold"/>\n            <text variable="page"/>\n          </group>\n        </else>\n      </choose>\n    </layout>\n  </bibliography>\n</style>\n';
 
-  // src/core/csl/elsevier-with-titles.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/elsevier-with-titles.csl
   var elsevier_with_titles_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">
   <info>
@@ -74436,7 +74452,7 @@ This style has the limit, due to csl constraints, of support for citing 1a)... b
 </style>
 `;
 
-  // src/core/csl/royal-society-of-chemistry.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/royal-society-of-chemistry.csl
   var royal_society_of_chemistry_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-GB">
   <info>
@@ -74698,7 +74714,7 @@ This style has the limit, due to csl constraints, of support for citing 1a)... b
 </style>
 `;
 
-  // src/core/csl/pnas.csl
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/pnas.csl
   var pnas_default = `<?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">
   <info>
@@ -74930,7 +74946,7 @@ This style has the limit, due to csl constraints, of support for citing 1a)... b
 </style>
 `;
 
-  // src/core/csl/locales-en-US.xml
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/csl/locales-en-US.xml
   var locales_en_US_default = `<?xml version="1.0" encoding="utf-8"?>
 <locale xmlns="http://purl.org/net/xbiblio/csl" version="1.0" xml:lang="en-US">
   <!-- The abbreviations in this file follow the recommendations of The Chicago Manual of Style, 18th ed. (2024), sec. 10.48 (cited hereafter as CMOS), unless stated otherwise. -->
@@ -75797,7 +75813,7 @@ This style has the limit, due to csl constraints, of support for citing 1a)... b
 </locale>
 `;
 
-  // src/core/journals.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/journals.js
   var TABLE = [
     ["Physical Review Letters", "Phys. Rev. Lett."],
     ["Physical Review B", "Phys. Rev. B"],
@@ -75876,7 +75892,7 @@ This style has the limit, due to csl constraints, of support for citing 1a)... b
   var BY_KEY = new Map(TABLE.map(([full, short3]) => [journalKey(full), short3]));
   var journalAbbreviation = (title2) => BY_KEY.get(journalKey(Array.isArray(title2) ? title2[0] : title2)) || null;
 
-  // src/core/titles.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/titles.js
   var PROPER = new Set(`Dirac Hall Landau Anderson Kubo Bloch Fermi Coulomb Raman Josephson Klein Hofstadter Boltzmann
 Schr\xF6dinger Schrodinger Hamiltonian Lagrangian Gaussian Lorentzian Brillouin Berry Chern Majorana Weyl Bose Einstein Mott
 Hubbard Kondo Zeeman Stark Rashba Dresselhaus Aharonov Bohm Fabry P\xE9rot Perot Peierls Kekul\xE9 Kekule N\xE9el Neel Curie Ising
@@ -75915,7 +75931,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     });
   }
 
-  // src/core/references.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/references.js
   var STYLES = [
     ["aps", "Physical Review (APS)", american_physics_society_default],
     ["nature", "Nature", nature_default],
@@ -76287,7 +76303,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return out.map((s) => s.marks.includes("normal") ? { text: s.text, marks: s.marks.filter((x3) => x3 !== "normal" && x3 !== "italic") } : s);
   }
 
-  // src/renderer/editor/citations.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/citations.js
   var refsKey = new PluginKey("references");
   function fillSegments(el5, html) {
     el5.textContent = "";
@@ -76497,7 +76513,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     view.dispatch(tr2.scrollIntoView());
   }
 
-  // src/renderer/editor/structure.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/structure.js
   var FootnoteView = class {
     constructor(node, view, getPos, decos) {
       this.node = node;
@@ -76737,7 +76753,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     outline: (node, view, getPos, decos) => new OutlineView(node, view, getPos, decos)
   };
 
-  // src/core/latexin.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/latexin.js
   var ACCENT = { "'": "\u0301", "`": "\u0300", "^": "\u0302", '"': "\u0308", "~": "\u0303", "=": "\u0304", ".": "\u0307", c: "\u0327", v: "\u030C", u: "\u0306", H: "\u030B", r: "\u030A" };
   var SYMBOL = { o: "\xF8", O: "\xD8", aa: "\xE5", AA: "\xC5", ae: "\xE6", AE: "\xC6", ss: "\xDF", oe: "\u0153", OE: "\u0152", l: "\u0142", L: "\u0141", i: "\u0131", ldots: "\u2026", dots: "\u2026", textendash: "\u2013", textemdash: "\u2014", textdegree: "\xB0", LaTeX: "LaTeX", TeX: "TeX", today: "", textbackslash: "\\", textasciitilde: "~", textasciicircum: "^", textbar: "|", textless: "<", textgreater: ">", copyright: "\xA9", textregistered: "\xAE", S: "\xA7", P: "\xB6", dag: "\u2020", ddag: "\u2021", textbullet: "\u2022", textmu: "\xB5" };
   var MARK = { textbf: "bold", bf: "bold", textit: "italic", emph: "italic", it: "italic", textsl: "italic", underline: "underline", textsuperscript: "sup", textsubscript: "sub" };
@@ -77228,7 +77244,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return cmds >= 2 || cmds >= 1 && math2 >= 1 || math2 >= 2;
   }
 
-  // src/renderer/editor/latexpaste.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/latexpaste.js
   var plainUntil = 0;
   function latexSlice(state2, text2) {
     const ids = [];
@@ -77287,7 +77303,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     }
   });
 
-  // src/renderer/editor/track.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/track.js
   var trackKey = new PluginKey("track");
   var lastKey = { key: "", at: 0 };
   var forwardDelete = () => lastKey.key === "Delete" && Date.now() - lastKey.at < 400;
@@ -77370,7 +77386,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     if (sel) view.dispatch(view.state.tr.setSelection(sel).scrollIntoView());
   }
 
-  // src/core/pages.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/pages.js
   var PAGE_GEOMETRY = { height: 841.89, top: 70.87, bottom: 841.89 - 70.87 };
   var BREAKABLE = /* @__PURE__ */ new Set(["paragraph", "bullet_list", "ordered_list", "bibliography", "outline", "table_figure"]);
   function posAtFraction(node, pos, f) {
@@ -77422,7 +77438,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return out;
   }
 
-  // src/renderer/editor/pageview.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/pageview.js
   var pageKey = new PluginKey("pageview");
   var on2 = false;
   var pageBreaksOn = () => on2;
@@ -77480,7 +77496,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     if (view) view.dispatch(view.state.tr.setMeta(pageKey, on2 ? {} : { data: null }));
   }
 
-  // src/renderer/editor/siheader.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/siheader.js
   var key = new PluginKey("siheader");
   var el2 = (tag, cls, text2) => {
     const e = document.createElement(tag);
@@ -77589,7 +77605,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     } }
   });
 
-  // src/core/templates.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/templates.js
   var t38 = (text2) => text2 ? [{ type: "text", text: text2 }] : void 0;
   var p = (text2) => ({ type: "paragraph", content: t38(text2) });
   var h2 = (level, text2, numbered = true, extra = {}) => ({ type: "heading", attrs: { level, numbered, ...extra }, content: t38(text2) });
@@ -77711,7 +77727,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return JSON.parse(JSON.stringify(tpl.doc));
   }
 
-  // src/renderer/editor/editor.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/editor.js
   var NEW_DOC = templateDoc(DEFAULT_TEMPLATE);
   var M2 = schema.marks;
   var N = schema.nodes;
@@ -77880,7 +77896,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return view;
   }
 
-  // src/renderer/ui/asksave.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/asksave.js
   var esc4 = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   function askSave(name) {
     if (app.info && app.info.test) return Promise.resolve("discard");
@@ -77919,7 +77935,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     });
   }
 
-  // src/core/venues.json
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/venues.json
   var venues_default = [
     {
       id: "physical-review-letters",
@@ -84281,7 +84297,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     }
   ];
 
-  // src/core/journalstyles.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/journalstyles.js
   var NONE = ["none", "none", "none", "none"];
   var DECIMAL = ["1", "1", "1", "1"];
   var ROMAN = ["I", "A", "1", "a"];
@@ -84370,7 +84386,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return out;
   }
 
-  // src/core/venues.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/venues.js
   var VENUES = venues_default.map((v) => ({ ...v, kind: v.kind || (journalById(v.id) ? "journal" : "funder") }));
   var JOURNAL_VENUES = VENUES.filter((v) => v.kind === "journal");
   var FUNDER_VENUES = VENUES.filter((v) => v.kind === "funder");
@@ -84577,7 +84593,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return out;
   }
 
-  // src/renderer/ui/templatedialog.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/templatedialog.js
   var VENUE_LISTS = { article: { label: "Journal", list: JOURNAL_VENUES, any: "Any journal" }, proposal: { label: "Funder", list: FUNDER_VENUES, any: "Any funder" } };
   var esc5 = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   function box(id2) {
@@ -84771,7 +84787,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     });
   }
 
-  // src/renderer/doc/files.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/doc/files.js
   function loadDocument(json, path, { readOnly = false, owner = null } = {}) {
     const state2 = createState(json);
     app.readOnly = readOnly;
@@ -84885,7 +84901,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return true;
   }
 
-  // src/core/parts.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/parts.js
   var hasSupplement = (doc4) => !!supplementOf(doc4);
   var PARTS = [["main", "Manuscript"], ["si", "Supplementary Information"]];
   function partAt(doc4, pos) {
@@ -84937,7 +84953,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return part === "si" && si2 ? si2 : main;
   }
 
-  // src/core/typst.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/typst.js
   var PAGE = { paper: "a4", margin: "2.5cm" };
   var ESC = /[\\*_`$#\[\]<>@~=\-+\/.()]/g;
   function escText(s) {
@@ -85003,6 +85019,12 @@ Waals I Si Ge GaAs`.split(/\s+/));
         case "xref":
           piece = xref(child.attrs.target, ctx, prevText);
           break;
+        case "coderef": {
+          const num2 = escText(String(child.attrs.num));
+          piece = '#super[#text(fill: rgb("#C00000"))[' + num2 + "]]";
+          if (safeCodeHref(child.attrs.href)) piece = '#link("' + child.attrs.href.trim().replace(/[\\"]/g, (c) => "\\" + c) + '")[' + piece + "]";
+          break;
+        }
         case "citation":
           piece = segmentsToTypst(htmlSegments(ctx.cites.citeHtml(child)));
           break;
@@ -85309,7 +85331,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return { source, problems: ctx.problems, blockOf };
   }
 
-  // src/renderer/ui/limits.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/limits.js
   var esc6 = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   var short2 = (s) => {
     const t40 = String(s).replace(/\s*\(.*$/, "").split(/[:–—]/)[0].trim();
@@ -85405,7 +85427,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   else wire();
   var lastLimits = () => last;
 
-  // src/renderer/doc/preview.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/doc/preview.js
   var preview = { timer: null, running: false, again: false, sent: /* @__PURE__ */ new Set(), urls: [], visible: true, lastProblems: [] };
   function mediaPayload() {
     const out = [];
@@ -85525,7 +85547,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     schedulePreview(true);
   });
 
-  // src/renderer/ui/zoom.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/zoom.js
   var ZOOM_MIN = 50;
   var ZOOM_MAX = 300;
   var STEPS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300];
@@ -85608,7 +85630,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     zoom100: () => setZoom(100)
   });
 
-  // src/renderer/ui/splitter.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/splitter.js
   var MIN_PREVIEW = 260;
   var MIN_EDITOR = 420;
   function wireSplitter() {
@@ -85660,7 +85682,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     });
   }
 
-  // src/renderer/ui/parttabs.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/parttabs.js
   var state = { scroll: { main: 0, si: 0 }, sel: { main: null, si: null } };
   var bar = null;
   var currentPart = () => app.part || "main";
@@ -85774,7 +85796,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     paint();
   }
 
-  // src/renderer/ui/settings.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/settings.js
   var esc7 = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   var initialsOf = (name) => String(name || "").trim().split(/\s+/).filter(Boolean).map((w2) => w2[0].toUpperCase()).join("").slice(0, 3);
   async function loadSettings() {
@@ -85901,7 +85923,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     });
   }
 
-  // src/renderer/ui/review.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/review.js
   var MODES2 = ["all", "final", "original"];
   var mode = "all";
   var sent = "";
@@ -85979,7 +86001,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     paint2();
   });
 
-  // src/core/docx.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/docx.js
   var import_jszip2 = __toESM(require_jszip_min());
   var asDeleted = (xml) => xml.replace(/<w:t( |>)/g, "<w:delText$1").replace(/<\/w:t>/g, "</w:delText>").replace(/<w:instrText/g, "<w:delInstrText").replace(/<\/w:instrText>/g, "</w:delInstrText>");
   var PMARK = (n) => "<!--pmark" + n + "-->";
@@ -86273,6 +86295,11 @@ Waals I Si Ge GaAs`.split(/\s+/));
           case "xref":
             out += this.xref(c.attrs.target, marks2, prevText);
             break;
+          case "coderef": {
+            const r2 = run2(String(c.attrs.num), [...marks2, { type: { name: "color" }, attrs: { color: "C00000" } }, "sup"]);
+            out += safeCodeHref(c.attrs.href) && !this.inNote ? '<w:hyperlink r:id="' + this.linkRel(c.attrs.href) + '" w:tooltip="' + String(c.attrs.tip || "").slice(0, 250).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") + '" w:history="1">' + r2 + "</w:hyperlink>" : r2;
+            break;
+          }
           case "citation":
             out += this.citation(c, marks2);
             break;
@@ -86764,7 +86791,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return { bytes, problems: w2.problems };
   }
 
-  // src/core/latex.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/latex.js
   var UNI = {
     "\xA0": "~",
     "\u2009": "\\,",
@@ -86861,6 +86888,13 @@ Waals I Si Ge GaAs`.split(/\s+/));
         case "xref":
           piece = xref2(c.attrs.target, ctx, prevText);
           break;
+        case "coderef": {
+          piece = "\\textsuperscript{\\textcolor[HTML]{C00000}{" + texText(String(c.attrs.num)) + "}}";
+          ctx.usesColor = true;
+          const h3 = String(c.attrs.href || "").trim();
+          if (/^[\w .()-]+\.html(#[\w.:-]+)?$/.test(h3) || /^https:\/\//i.test(h3)) piece = "\\href{" + h3.replace(/[\\#%{}]/g, (ch2) => "\\" + ch2) + "}{" + piece + "}";
+          break;
+        }
         case "citation":
           piece = citation(c, ctx);
           break;
@@ -87201,7 +87235,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return { tex, bib: toBibtex(libraryOf(doc4)), figures: [...figures].map(([src, name]) => ({ src, name })), problems: ctx.problems };
   }
 
-  // src/renderer/doc/export.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/doc/export.js
   var import_jszip3 = __toESM(require_jszip_min());
   var siPath = (p2) => p2.replace(/(\.[^.\\/]+)?$/, (ext) => "-SI" + ext);
   async function exportPdf(pathArg) {
@@ -87353,7 +87387,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return path;
   }
 
-  // src/renderer/ui/refpicker.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/refpicker.js
   var TYPE = { heading: "Section", figure: "Figure", equation: "Equation", table_figure: "Table" };
   function openRefPicker() {
     const view = app.view;
@@ -87437,7 +87471,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   }
   var isRefPickerOpen = () => !$("#refpick").hidden;
 
-  // src/renderer/ui/journaldialog.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/journaldialog.js
   var BUNDLED = () => STYLES.map((s) => styleId(s[0]).split("/").pop());
   var esc8 = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   function setStyle(view, st3) {
@@ -87551,7 +87585,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     q2.focus();
   }
 
-  // src/renderer/ui/styledialog.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/styledialog.js
   function applyStyleToPage(doc4, page) {
     const st3 = styleOf(doc4);
     const set = (k, v) => page.style.setProperty(k, v);
@@ -87685,7 +87719,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     if (first) first.focus();
   }
 
-  // src/renderer/ui/authorsdialog.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/authorsdialog.js
   var api2 = () => api;
   var esc9 = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   var clone = (x3) => JSON.parse(JSON.stringify(x3));
@@ -87825,7 +87859,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     if (first) first.focus();
   }
 
-  // src/renderer/doc/safety.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/doc/safety.js
   var AUTOSAVE_MS = 30 * 1e3;
   var RECHECK_MS = 30 * 1e3;
   var dirtySince = 0;
@@ -87897,7 +87931,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     }
   });
 
-  // src/renderer/ui/restore.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/restore.js
   var when = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   var kb2 = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " kB";
   function listDialog({ title: title2, text: text2, rows, actions, empty: empty2 }) {
@@ -88015,7 +88049,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return true;
   }
 
-  // src/renderer/ui/librarydialog.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/librarydialog.js
   var abbreviationOf = (it2) => journalAbbreviation(Array.isArray(it2["container-title"]) ? it2["container-title"][0] : it2["container-title"] || "") || void 0;
   var zstatus = { configured: false };
   async function addReferencesToZotero(view) {
@@ -88249,7 +88283,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     });
   }
 
-  // src/renderer/ui/citedialog.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/citedialog.js
   async function fillArticleNumbers(view, ids) {
     for (const id2 of ids) {
       const it2 = id2 && libraryOf(view.state.doc)[id2];
@@ -88479,7 +88513,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return added;
   }
 
-  // src/core/typedrefs.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/typedrefs.js
   var SUPERSCRIPT_STYLES = /* @__PURE__ */ new Set(["nature", "acs", "aip", "advmat", "afm", "small", "rsc"]);
   var UNITS = /* @__PURE__ */ new Set(["cm", "mm", "nm", "pm", "km", "um", "\xB5m", "ms", "ns", "ps", "fs", "eV", "meV", "keV", "MeV", "mK", "Hz", "kHz", "MHz", "GHz", "THz", "Pa", "kPa", "Torr", "mTorr", "mbar", "mol", "mL", "sr", "rad", "cd", "lm", "lx"]);
   var PROSE = /[([]\s*refs?\.?\s*(\d+(?:\s*[–—-]\s*\d+)?(?:\s*(?:,|;|and)\s*\d+(?:\s*[–—-]\s*\d+)?)*)\s*[)\]]/gi;
@@ -88636,7 +88670,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return tr2;
   }
 
-  // src/core/typedxrefs.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/typedxrefs.js
   var SP = "[\\s\\u00a0]*";
   var KINDS = [
     { type: "figure", label: "(?:Supplementary" + SP + ")?(?:Figs?\\.?|Figures?)" },
@@ -88702,7 +88736,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return tr2;
   }
 
-  // src/renderer/ui/convertrefs.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/convertrefs.js
   async function convertPart(view, part, quiet) {
     const found2 = findTypedReferences(view.state.doc, part);
     if (!found2.list) return null;
@@ -88769,10 +88803,10 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return res;
   }
 
-  // src/core/docxin.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/docxin.js
   var import_jszip4 = __toESM(require_jszip_min());
 
-  // src/core/xml.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/xml.js
   var ENT3 = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
   var decodeXml = (s) => s.replace(/&(#x[0-9a-fA-F]+|#\d+|\w+);/g, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1] === "x" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT3[e] ?? m);
   function parseXml2(src) {
@@ -88826,7 +88860,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return !(v === "0" || v === "false" || v === "off");
   };
 
-  // src/core/ommlin.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/ommlin.js
   var CH = {
     "\xD7": "\\times",
     "\xB7": "\\cdot",
@@ -89295,7 +89329,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return best;
   }
 
-  // src/core/docxin.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/docxin.js
   var TEXT_W_DEFAULT = 11906 - 2 * 1417;
   var SUPPORTED_IMG = /\.(png|jpe?g|gif|svg)$/i;
   var SYM_L = "\u03B1\u03B2\u03C7\u03B4\u03B5\u03C6\u03B3\u03B7\u03B9\u03D5\u03BA\u03BB\u03BC\u03BD\u03BF\u03C0\u03B8\u03C1\u03C3\u03C4\u03C5\u03D6\u03C9\u03BE\u03C8\u03B6";
@@ -90626,7 +90660,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return { json, media, report };
   }
 
-  // src/renderer/doc/importword.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/doc/importword.js
   var esc12 = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   var LABEL = {
     headings: "headings",
@@ -90826,7 +90860,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     dlg.querySelector('[data-act="close"]').focus();
   }
 
-  // src/renderer/ui/help.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/help.js
   var GUIDE = [
     ["Start here", [
       ["What it is", "A writing program for scientific papers. What you see is the paper: no codes. The page preview on the right is the exact PDF."],
@@ -90947,7 +90981,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     q2.focus();
   }
 
-  // src/renderer/tutorial.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/tutorial.js
   async function plot() {
     const c = document.createElement("canvas");
     c.width = 900;
@@ -91047,7 +91081,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     };
   }
 
-  // src/renderer/sample.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/sample.js
   async function canvasPng(w2, h3, draw) {
     const c = document.createElement("canvas");
     c.width = w2;
@@ -91242,7 +91276,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return doc4;
   }
 
-  // src/renderer/ui/toolbar.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/toolbar.js
   var run4 = (c) => () => {
     c(app.view.state, app.view.dispatch, app.view);
     app.view.focus();
@@ -91381,7 +91415,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     });
   }
 
-  // src/renderer/ui/eqtools.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/eqtools.js
   var B2 = (latex, label4, title2) => ({ latex, label: label4 || latex, title: title2 || latex });
   var LEFT = [
     ["Structures", [
@@ -91610,7 +91644,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   mathEvents.addEventListener("mode", showModes);
   mathEvents.addEventListener("close", hide);
 
-  // src/renderer/ui/figviewer.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/figviewer.js
   var TOOLS = [
     ["look", "\u2B09 Select", "Select: click a mark to select it (Delete removes it), click a typed text to edit it, click a comment box to read it (V)", "v"],
     ["comment", "\u25AD Comment", "Comment box: drag a box around what the comment is about, then type it (C)", "c"],
@@ -92074,7 +92108,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   });
   registerCommands({ figureView: () => openFigureViewer(app.view) });
 
-  // src/renderer/ui/status.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/status.js
   function refreshTitle() {
     const dirty = isDirty();
     api.setTitle((dirty ? "\u25CF " : "") + fileName() + " \u2014 DTU Science Writer");
@@ -92136,7 +92170,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   onLoad(refreshAll);
   onSaved(refreshTitle);
 
-  // src/core/commentops.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/commentops.js
   var LEAF = "\uFFFC";
   function describeAnchor(doc4, id2) {
     let eq = null;
@@ -92215,7 +92249,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   }
   var newReplyId = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-  // src/renderer/doc/sharedcomments.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/doc/sharedcomments.js
   var MERGE_MS = 30 * 1e3;
   var seen = /* @__PURE__ */ new Map();
   var merged = [];
@@ -92319,7 +92353,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     if (!app.readOnly) clearMerged();
   });
 
-  // src/renderer/ui/commentspane.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/commentspane.js
   var COLORS2 = ["#1f4e79", "#990000", "#2f6b3a", "#7a4a00", "#5b2a86", "#0f6e72", "#7a1f5c"];
   var colorOf = (name) => {
     let h3 = 0;
@@ -92541,7 +92575,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     if (el5 && app.view && commentUi(app.view.state).hidden) setCommentUi(app.view, { hidden: false });
   });
 
-  // src/core/aitext.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/aitext.js
   var hasMark = (n, name) => n.marks && n.marks.some((m) => m.type.name === name);
   function placeholder(node) {
     switch (node.type.name) {
@@ -92551,6 +92585,8 @@ Waals I Si Ge GaAs`.split(/\s+/));
         return "[citation]";
       case "xref":
         return "[ref]";
+      case "coderef":
+        return "[code " + (node.attrs.num || "") + "]";
       case "footnote":
         return "[footnote: " + node.textContent + "]";
       case "hard_break":
@@ -92697,7 +92733,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return { selection: info2.text, context: near.text, section: rest.text, scope: "formula", label: "the text around the formula", clipped: near.clipped || rest.clipped, words: wordCount2(near.text) + wordCount2(rest.text) };
   }
 
-  // src/core/aiapply.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/core/aiapply.js
   var norm2 = (s) => String(s).replace(/[‘’‛]/g, "'").replace(/[“”]/g, '"').replace(/[‐-―−]/g, "-").replace(/ /g, " ");
   var tokens = (s) => s.match(/\s+|[^\s]+/g) || [];
   function diffOps(a, b) {
@@ -92857,7 +92893,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return seal(tr2, state2, who, "formula");
   }
 
-  // src/renderer/editor/aitrack.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/editor/aitrack.js
   var whoIs = (model) => ({ name: "AIssistent (" + (model || "AI") + ")", initials: "AI" });
   function applySuggestion(view, kind, edit, model) {
     const state2 = view.state;
@@ -92867,7 +92903,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     return { ok: true };
   }
 
-  // src/renderer/ui/aissistent.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/aissistent.js
   var el4 = (tag, cls, text2) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -93190,7 +93226,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
   loadStatus().then(refreshAvailability).catch(() => {
   });
 
-  // src/renderer/ui/updatebar.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/updatebar.js
   function wireUpdateBar() {
     api.onUpdate((info2) => {
       info2 = info2 || {};
@@ -93214,7 +93250,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     });
   }
 
-  // src/renderer/ui/lockbar.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/ui/lockbar.js
   function render4() {
     const bar2 = $("#lockbar");
     if (!app.readOnly) {
@@ -93234,7 +93270,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     onReadOnly(render4);
   }
 
-  // src/renderer/testhook.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/testhook.js
   window.DSW = {
     app,
     COMMANDS: commands,
@@ -93293,7 +93329,7 @@ Waals I Si Ge GaAs`.split(/\s+/));
     venues: { VENUES, JOURNAL_VENUES, FUNDER_VENUES, venueById }
   };
 
-  // src/renderer/app.js
+  // Dropbox/ACTIVITIES/00 VSCODE/DTU Science Writer/src/renderer/app.js
   (async function boot() {
     app.info = await api.boot();
     await loadSettings();

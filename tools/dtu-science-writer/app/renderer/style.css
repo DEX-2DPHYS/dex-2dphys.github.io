@@ -66,6 +66,8 @@ body.no-preview #preview { display: none; }
 
 /* cross-references */
 .ProseMirror .xref { color: #154a8a; cursor: pointer; border-radius: 3px; }
+.ProseMirror .coderef { color: #c00000; font-size: 0.75em; vertical-align: super; line-height: 0; cursor: help; }
+.ProseMirror .coderef.ProseMirror-selectednode { background: #fbe0e0; outline: none; }
 .ProseMirror .xref::before { content: attr(data-ref); }
 .ProseMirror .xref.xref-missing { color: #c00; background: #fde8e8; }
 .ProseMirror .xref.ProseMirror-selectednode { background: #dbe8fb; outline: none; }

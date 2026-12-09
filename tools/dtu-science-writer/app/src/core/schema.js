@@ -168,6 +168,14 @@ export const nodes = {
     parseDOM: [{ tag: 'span.xref', getAttrs: (d) => ({ target: d.getAttribute('data-target') || '' }) }],
     toDOM: (n) => ['span', { class: 'xref', 'data-target': n.attrs.target }],
   },
+  /* Code reference (2026-12-08): a red superscript number pointing to a section of a companion code document (HTML).
+     num: the number shown; href: 'file.html#anchor' (relative) or https; tip: what the section contains (tooltip / ScreenTip). */
+  coderef: {
+    group: 'inline', inline: true, atom: true, selectable: true,
+    attrs: { num: { default: '' }, href: { default: '' }, tip: { default: '' } },
+    parseDOM: [{ tag: 'span.coderef', getAttrs: (d) => ({ num: d.getAttribute('data-num') || '', href: d.getAttribute('data-href') || '', tip: d.getAttribute('title') || '' }) }],
+    toDOM: (n) => ['span', { class: 'coderef', 'data-num': n.attrs.num, 'data-href': n.attrs.href, title: n.attrs.tip }, String(n.attrs.num)],
+  },
   /* Citation of one or more library items: items [{ id, locator }], mode 'normal' | 'suppress-author'.
      Its text comes from citeproc (references.js), drawn by a node view. */
   citation: {
@@ -242,6 +250,8 @@ export const HIGHLIGHT = { yellow: 'FFFF00', green: '00FF00', cyan: '00FFFF', ma
   darkBlue: '000080', darkCyan: '008080', darkGreen: '008000', darkMagenta: '800080', darkRed: '800000', darkYellow: '808000',
   darkGray: '808080', lightGray: 'C0C0C0', black: '000000', white: 'FFFFFF' };
 /** A link target we keep: web, mail or DOI addresses (never javascript: or file:). */
+/** Address of a code reference: a relative 'name.html#anchor' (the companion file beside the document) or https. */
+export function safeCodeHref(h) { return typeof h === 'string' && h.length < 500 && (/^[\w .()-]+\.html(#[\w.:-]+)?$/.test(h.trim()) || /^https:\/\//i.test(h.trim())); }
 export function safeHref(h) { return typeof h === 'string' && h.length < 2000 && /^(https?:\/\/|mailto:|doi:)/i.test(h.trim()); }
 export function highlightHex(name) { return HIGHLIGHT[name] || HIGHLIGHT.yellow; }
 

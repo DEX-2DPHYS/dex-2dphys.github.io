@@ -7,7 +7,7 @@ import { TableMap } from 'prosemirror-tables';
 import { hasSupplement, splitParts } from './parts.js';
 import { finalDoc, originalDoc } from './track.js';
 import { computeNumbers, numberOnly, NBSP, nextContext, outlineEntries, OUTLINE_TITLE } from './numbering.js';
-import { HIGHLIGHT, safeHref } from './schema.js';
+import { HIGHLIGHT, safeHref, safeCodeHref } from './schema.js';
 import { hashBytes } from './media.js';
 
 /* Tracked changes are written as Word revisions: runs inside <w:ins> / <w:del> (deleted text as w:delText, deleted
@@ -327,6 +327,13 @@ class Writer {
         case 'math_inline': out += this.math(c.attrs.latex, false); break;
         case 'hard_break': out += '<w:r><w:br/></w:r>'; break;
         case 'xref': out += this.xref(c.attrs.target, marks, prevText); break;
+        case 'coderef': {                       // red superscript number; a hyperlink with a ScreenTip (w:tooltip)
+          const r = run(String(c.attrs.num), [...marks, { type: { name: 'color' }, attrs: { color: 'C00000' } }, 'sup']);
+          out += (safeCodeHref(c.attrs.href) && !this.inNote)
+            ? '<w:hyperlink r:id="' + this.linkRel(c.attrs.href) + '" w:tooltip="' + String(c.attrs.tip || '').slice(0, 250).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') + '" w:history="1">' + r + '</w:hyperlink>'
+            : r;
+          break;
+        }
         case 'citation': out += this.citation(c, marks); break;
         case 'footnote': out += this.footnoteRef(c, marks); break;
         default: out += run(c.textContent, marks);

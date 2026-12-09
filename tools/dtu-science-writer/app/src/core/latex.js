@@ -56,6 +56,12 @@ function inline(node, ctx) {
       case 'math_inline': piece = mathInline(c.attrs.latex); break;
       case 'hard_break': piece = '\\newline{}'; break;
       case 'xref': piece = xref(c.attrs.target, ctx, prevText); break;
+      case 'coderef': {                          // red superscript number, linked to the code document
+        piece = '\\textsuperscript{\\textcolor[HTML]{C00000}{' + texText(String(c.attrs.num)) + '}}'; ctx.usesColor = true;
+        const h = String(c.attrs.href || '').trim();
+        if (/^[\w .()-]+\.html(#[\w.:-]+)?$/.test(h) || /^https:\/\//i.test(h)) piece = '\\href{' + h.replace(/[\\#%{}]/g, (ch) => '\\' + ch) + '}{' + piece + '}';
+        break;
+      }
       case 'citation': piece = citation(c, ctx); break;
       case 'footnote': piece = '\\footnote{' + inline(c, ctx) + '}'; break;
       default: piece = texText(c.textContent);

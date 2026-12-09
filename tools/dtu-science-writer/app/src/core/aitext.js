@@ -14,6 +14,7 @@ export function placeholder(node) {
     case 'math_inline': return '$' + (node.attrs.latex || '') + '$';
     case 'citation': return '[citation]';
     case 'xref': return '[ref]';
+    case 'coderef': return '[code ' + (node.attrs.num || '') + ']';
     case 'footnote': return '[footnote: ' + node.textContent + ']';
     case 'hard_break': return '\n';
     default: return '[' + node.type.name + ']';
