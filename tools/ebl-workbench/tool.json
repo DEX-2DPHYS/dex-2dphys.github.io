@@ -1,0 +1,15 @@
+{
+  "slug": "ebl-workbench",
+  "name": "EBL Workbench",
+  "description": "Electron-beam lithography from layout to resist profile: Pattern Studio with GDSII, PSF models and a Monte Carlo, exposure and proximity correction from a single device to a whole wafer, and Fab Studio with crystal-plane KOH etching.",
+  "status": "live",
+  "url": "https://peterboggild.github.io/EBL-workbench/",
+  "icon": "device",
+  "tags": [
+    "app",
+    "simulations",
+    "educational",
+    "applications"
+  ],
+  "note": "Open it in the browser, or download EBL Workbench Pro for Windows, macOS or Linux (native core, whole chips and wafers). Lives in its own repository: github.com/peterboggild/EBL-workbench."
+}
