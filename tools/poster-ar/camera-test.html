@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Camera test for WebXR (Quest 3)</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; background: #15171c; color: #e8ecf2; font: 15px/1.45 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 18px; }
+  h1 { font-size: 21px; margin: 4px 0 8px; } h2 { font-size: 16px; margin: 18px 0 6px; color: #9fe8ff; }
+  p { margin: 6px 0; color: #c3ccd8; }
+  button, select { font: 600 15px system-ui, sans-serif; color: #e8f6ff; background: #1b2a3a; border: 2px solid #3fd0ff; border-radius: 9px; padding: 9px 13px; cursor: pointer; margin: 4px 6px 4px 0; }
+  button:hover { background: #2f6f9a; }
+  #view { position: relative; display: inline-block; max-width: 100%; background: #000; border-radius: 8px; overflow: hidden; }
+  #view video, #view canvas { display: block; max-width: 100%; }
+  #view canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  pre { background: #0d0f14; border: 1px solid #2c3a48; border-radius: 8px; padding: 10px; white-space: pre-wrap; font-size: 12.5px; max-height: 420px; overflow: auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .ok { color: #7ee2a0; } .bad { color: #ff8a8a; } .warn { color: #ffd45a; }
+  #marker svg { width: 220px; height: 220px; background: #fff; padding: 22px; border-radius: 6px; }
+  a { color: #3fd0ff; }
+</style>
+<script src="vendor/jsqr/jsQR.js"></script>
+<script src="vendor/aruco/cv.js"></script>
+<script src="vendor/aruco/aruco.js"></script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<main>
+  <h1>Camera test: can a web page see through the Quest 3 cameras?</h1>
+  <p>This answers one question before the poster relies on it: does this browser give a page the headset's camera picture, and can the page find QR codes and ArUco markers in it, also <em>inside</em> a passthrough session? Everything runs on the headset; nothing is uploaded. If the browser asks to use the headset cameras, allow it.</p>
+  <p><a href="index.html">&larr; back to the poster</a></p>
+
+  <h2>1. Camera in the ordinary page</h2>
+  <button id="camBtn">Start camera</button><select id="devSel" style="display:none"></select><button id="stopBtn" style="display:none">Stop</button>
+  <div class="row">
+    <div id="view"><video id="vid" playsinline muted></video><canvas id="ov"></canvas></div>
+    <div><p><b>Something to look at:</b> the QR codes on the poster, or this ArUco marker (ARUCO_MIP_36h12, id 7) on a screen or printed:</p><div id="marker"></div></div>
+  </div>
+
+  <h2>2. Camera inside a passthrough (WebXR) session</h2>
+  <p>Starts an immersive-ar session asking for the <code>camera-access</code> feature, then asks for the camera. Inside, a panel 70 cm in front of you shows the picture and what is found in it; press the trigger or pinch to end. The report below is filled in when you come back.</p>
+  <button id="xrBtn">Start passthrough test</button>
+
+  <h2>Report</h2>
+  <button id="copyBtn">Copy report</button><button id="clearBtn">Clear</button>
+  <pre id="rep">(nothing yet)</pre>
+</main>
+<script type="module">
+import * as THREE from 'three';
+const $ = (id) => document.getElementById(id);
+const R = { ua: navigator.userAgent, when: new Date().toISOString(), lines: [] };
+const log = (s, cls) => { R.lines.push(s); render(); };
+function render() { $('rep').textContent = [`browser: ${R.ua}`, `time: ${R.when}`, ...R.lines].join('\n'); localStorage.setItem('camtest.report', $('rep').textContent); }
+const saved = localStorage.getItem('camtest.report'); if (saved) $('rep').textContent = saved + '\n\n(previous report; a new test starts a new one)';
+$('copyBtn').onclick = () => navigator.clipboard.writeText($('rep').textContent).then(() => log('(report copied)'));
+$('clearBtn').onclick = () => { R.lines = []; localStorage.removeItem('camtest.report'); render(); };
+
+// the marker to look at
+const dictM = new AR.Dictionary('ARUCO_MIP_36h12');
+$('marker').innerHTML = dictM.generateSVG(7);
+
+// ------------------------------------------------------------ detection on a frame (shared by both tests)
+const det36 = new AR.Detector({ dictionaryName: 'ARUCO_MIP_36h12', maxHammingDistance: 0 });   // strict: a QR code's finder squares otherwise read as markers
+const detA = new AR.Detector({ dictionaryName: 'ARUCO', maxHammingDistance: 0 });
+const bd = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+log('BarcodeDetector (built-in QR reader): ' + (bd ? 'yes' : 'no, using jsQR'));
+const work = document.createElement('canvas'), wctx = work.getContext('2d', { willReadFrequently: true });
+async function detect(video) {
+  const W = video.videoWidth, H = video.videoHeight;
+  if (!W) return null;
+  const s = Math.min(1, 960 / W);                         // detection at up to 960 px wide
+  work.width = Math.round(W * s); work.height = Math.round(H * s);
+  wctx.drawImage(video, 0, 0, work.width, work.height);
+  const img = wctx.getImageData(0, 0, work.width, work.height);
+  const t0 = performance.now();
+  const markers = [...det36.detect(img).map((m) => ({ dict: '36h12', ...m })), ...detA.detect(img).map((m) => ({ dict: 'ARUCO', ...m }))];
+  let qrs = [];
+  if (bd) { try { qrs = (await bd.detect(work)).map((q) => ({ text: q.rawValue, corners: q.cornerPoints })); } catch (e) { qrs = []; } }
+  else { const q = jsQR(img.data, img.width, img.height); if (q) qrs = [{ text: q.data, corners: [q.location.topLeftCorner, q.location.topRightCorner, q.location.bottomRightCorner, q.location.bottomLeftCorner] }]; }
+  return { s, W, H, markers, qrs, ms: performance.now() - t0 };
+}
+
+// ------------------------------------------------------------ 1. ordinary page
+let stream = null, running = false;
+async function startCam(deviceId) {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  const c = { video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 960 } } : { width: { ideal: 1280 }, height: { ideal: 960 } } };
+  try { stream = await navigator.mediaDevices.getUserMedia(c); }
+  catch (e) { log(`getUserMedia: REFUSED (${e.name}: ${e.message})`); return null; }
+  const tr = stream.getVideoTracks()[0];
+  log(`getUserMedia: ok, track "${tr.label}"`);
+  log('  settings: ' + JSON.stringify(tr.getSettings()));
+  if (tr.getCapabilities) log('  capabilities: ' + JSON.stringify(tr.getCapabilities()));
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+  log(`cameras listed: ${devs.length}: ` + devs.map((d) => `"${d.label || '(no label)'}"`).join(', '));
+  const sel = $('devSel'); sel.innerHTML = devs.map((d) => `<option value="${d.deviceId}">${d.label || d.deviceId.slice(0, 8)}</option>`).join(''); sel.style.display = devs.length > 1 ? '' : 'none';
+  if (deviceId) sel.value = deviceId;
+  return stream;
+}
+$('devSel').onchange = (e) => runPage(e.target.value);
+$('camBtn').onclick = () => runPage();
+$('stopBtn').onclick = () => { running = false; if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
+async function runPage(deviceId) {
+  const s = await startCam(deviceId); if (!s) return;
+  const v = $('vid'); v.srcObject = s; await v.play(); $('stopBtn').style.display = '';
+  running = true;
+  const ov = $('ov'), ctx = ov.getContext('2d');
+  let frames = 0, t0 = performance.now(), seen = new Set();
+  while (running) {
+    const r = await detect(v);
+    if (r) {
+      ov.width = r.W; ov.height = r.H; ctx.clearRect(0, 0, ov.width, ov.height);
+      ctx.lineWidth = 4;
+      for (const m of r.markers) { ctx.strokeStyle = '#3fd0ff'; poly(ctx, m.corners, 1 / r.s); ctx.fillStyle = '#3fd0ff'; ctx.font = '28px sans-serif'; ctx.fillText(`${m.dict} id ${m.id}`, m.corners[0].x / r.s, m.corners[0].y / r.s - 8); const k = 'm' + m.dict + m.id; if (!seen.has(k)) { seen.add(k); log(`found ArUco ${m.dict} id ${m.id}`); } }
+      for (const q of r.qrs) { ctx.strokeStyle = '#ffd45a'; poly(ctx, q.corners, 1 / r.s); const k = 'q' + q.text; if (!seen.has(k)) { seen.add(k); log(`found QR "${q.text}"`); } }
+      frames++;
+      if (frames % 30 === 0) { log(`page: ${(frames / ((performance.now() - t0) / 1000)).toFixed(1)} detections/s at ${r.W}x${r.H}, last ${r.ms.toFixed(0)} ms`); }
+    }
+    await new Promise((res) => requestAnimationFrame(res));
+  }
+}
+function poly(ctx, pts, k) { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x * k, p.y * k) : ctx.moveTo(p.x * k, p.y * k))); ctx.closePath(); ctx.stroke(); }
+
+// ------------------------------------------------------------ 2. inside passthrough
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+renderer.domElement.style.display = 'none'; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.01, 20); scene.add(camera);
+const vidEl = document.createElement('video'); vidEl.playsInline = true; vidEl.muted = true;
+const vtex = new THREE.VideoTexture(vidEl); vtex.colorSpace = THREE.SRGBColorSpace;
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.36), new THREE.MeshBasicMaterial({ map: vtex, toneMapped: false }));
+screen.position.set(0, 0.05, -0.7); camera.add(screen);
+const ovc = document.createElement('canvas'); ovc.width = 1024; ovc.height = 768; const octx = ovc.getContext('2d');
+const otex = new THREE.CanvasTexture(ovc); otex.colorSpace = THREE.SRGBColorSpace;
+const over = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.36), new THREE.MeshBasicMaterial({ map: otex, transparent: true, toneMapped: false, depthTest: false }));
+over.position.set(0, 0.05, -0.699); camera.add(over);
+const tc = document.createElement('canvas'); tc.width = 1024; tc.height = 300; const tctx = tc.getContext('2d');
+const ttex = new THREE.CanvasTexture(tc); ttex.colorSpace = THREE.SRGBColorSpace;
+const txt = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.14), new THREE.MeshBasicMaterial({ map: ttex, transparent: true, toneMapped: false }));
+txt.position.set(0, -0.22, -0.7); camera.add(txt);
+function say(lines) { tctx.clearRect(0, 0, tc.width, tc.height); tctx.fillStyle = 'rgba(10,12,18,0.88)'; tctx.fillRect(0, 0, tc.width, tc.height); tctx.fillStyle = '#e8ecf2'; tctx.font = '30px sans-serif'; lines.forEach((l, i) => tctx.fillText(l, 20, 44 + i * 40)); ttex.needsUpdate = true; }
+const xr = { frames: 0, camFrames: 0, det: 0, found: '', rawCam: 'not checked', t0: 0, last: null, busy: false };
+$('xrBtn').onclick = async () => {
+  if (!navigator.xr) { log('WebXR: not in this browser'); return; }
+  const ok = await navigator.xr.isSessionSupported('immersive-ar').catch(() => false);
+  log('immersive-ar supported: ' + ok); if (!ok) return;
+  let session = null;
+  for (const feats of [['camera-access', 'local'], ['local']]) {                // with camera-access first; without if refused
+    try { session = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: feats }); log(`session started with optional features [${feats}]`); break; }
+    catch (e) { log(`requestSession [${feats}] refused: ${e.message}`); }
+  }
+  if (!session) return;
+  log('enabledFeatures: ' + (session.enabledFeatures ? JSON.stringify([...session.enabledFeatures]) : '(not reported)'));
+  session.addEventListener('end', () => { log(`session ended: ${xr.frames} XR frames, ${xr.camFrames} new camera frames, ${xr.det} detections run; raw camera (XRView.camera): ${xr.rawCam}`); if (xr.stream) xr.stream.getTracks().forEach((t) => t.stop()); });
+  session.addEventListener('select', () => session.end());
+  await renderer.xr.setSession(session);
+  // the camera while the session runs
+  try {
+    xr.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 960 } } });
+    const tr = xr.stream.getVideoTracks()[0];
+    log(`in session, getUserMedia: ok, "${tr.label}" ${JSON.stringify(tr.getSettings())}`);
+    vidEl.srcObject = xr.stream; await vidEl.play();
+    if (vidEl.requestVideoFrameCallback) { const cb = () => { xr.camFrames++; vidEl.requestVideoFrameCallback(cb); }; vidEl.requestVideoFrameCallback(cb); }
+  } catch (e) { log(`in session, getUserMedia: REFUSED (${e.name}: ${e.message})`); }
+  xr.t0 = performance.now();
+};
+renderer.setAnimationLoop((t, frame) => {
+  if (!frame) return;
+  xr.frames++;
+  if (xr.rawCam === 'not checked') {
+    const pose = frame.getViewerPose(renderer.xr.getReferenceSpace());
+    if (pose) { const v = pose.views[0]; xr.rawCam = v.camera ? `yes, ${v.camera.width}x${v.camera.height}` : 'no'; log('raw camera access (XRView.camera): ' + xr.rawCam); }
+  }
+  if (vidEl.videoWidth && !xr.busy) {
+    xr.busy = true;
+    detect(vidEl).then((r) => {
+      xr.busy = false; if (!r) return; xr.det++;
+      octx.clearRect(0, 0, ovc.width, ovc.height); octx.lineWidth = 6;
+      const k = ovc.width / (r.W * r.s);
+      for (const m of r.markers) { octx.strokeStyle = '#3fd0ff'; poly(octx, m.corners, k); }
+      for (const q of r.qrs) { octx.strokeStyle = '#ffd45a'; poly(octx, q.corners, k); }
+      otex.needsUpdate = true;
+      const f = [...r.markers.map((m) => `ArUco ${m.id}`), ...r.qrs.map((q) => 'QR ' + q.text.slice(0, 28))].join(', ');
+      if (f && f !== xr.found) { xr.found = f; log('in session, found: ' + f); }
+      xr.last = r;
+    });
+  }
+  const secs = (performance.now() - xr.t0) / 1000;
+  if (xr.frames % 20 === 0) say([
+    `camera: ${vidEl.videoWidth ? vidEl.videoWidth + 'x' + vidEl.videoHeight : 'no picture'}   new frames: ${xr.camFrames} (${(xr.camFrames / Math.max(secs, 0.1)).toFixed(1)}/s)`,
+    `detections: ${xr.det} (${(xr.det / Math.max(secs, 0.1)).toFixed(1)}/s)   raw camera: ${xr.rawCam}`,
+    `found: ${xr.found || 'nothing yet'}`,
+    'pinch or pull the trigger to end',
+  ]);
+  renderer.render(scene, camera);
+});
+render();
+window.__cam = { detect, xr, R };
+</script>
+</body>
+</html>

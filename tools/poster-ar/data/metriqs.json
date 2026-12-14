@@ -1,0 +1,559 @@
+{
+ "title": "ERC Synergy METRIQS • Metamaterial Interfaces for Quantum Electronics",
+ "size_m": [
+  0.841,
+  1.189
+ ],
+ "tiles": {
+  "cols": 2,
+  "rows": 2,
+  "px": [
+   4096,
+   5791
+  ],
+  "files": [
+   "img/metriqs-00.jpg",
+   "img/metriqs-01.jpg",
+   "img/metriqs-10.jpg",
+   "img/metriqs-11.jpg"
+  ]
+ },
+ "answersUrl": "https://metriqs.eu/poster-qa.html",
+ "popouts": [
+  {
+   "id": "stack",
+   "kind": "stack",
+   "label": "Pull the stack out",
+   "box": {
+    "x": 0.215,
+    "y": 0.3116,
+    "w": 0.57,
+    "h": 0.5658
+   },
+   "about": "q11"
+  },
+  {
+   "id": "families",
+   "kind": "combo",
+   "label": "Pull out",
+   "box": {
+    "x": 0.6119,
+    "y": 0.8113,
+    "w": 0.364,
+    "h": 0.1698
+   },
+   "about": null
+  }
+ ],
+ "questions": [
+  {
+   "shape": "TextBox 83",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.3461,
+    "w": 0.1368,
+    "h": 0.0372
+   },
+   "text": "Can we control the stack electrically with graphene gates?",
+   "answer": "q6"
+  },
+  {
+   "shape": "TextBox 50",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.391,
+    "w": 0.1605,
+    "h": 0.0372
+   },
+   "text": "Are the TMO membranes inert and smooth enough to be ”twistable” like 2D materials?",
+   "answer": "q1"
+  },
+  {
+   "shape": "TextBox 69",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.4269,
+    "w": 0.1313,
+    "h": 0.0473
+   },
+   "text": "Are the TMO superlubric, and have vanishing friction against 2D materials – or even with 3D materials?",
+   "answer": "q2"
+  },
+  {
+   "shape": "TextBox 71",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.4663,
+    "w": 0.1313,
+    "h": 0.0394
+   },
+   "text": "Can we use them as rotational bearings?",
+   "answer": "q3"
+  },
+  {
+   "shape": "TextBox 59",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.4968,
+    "w": 0.1712,
+    "h": 0.0293
+   },
+   "text": "How do spacer layers moderate the electrical/thermal coupling and friction? Do they offer protection?",
+   "answer": "q4"
+  },
+  {
+   "shape": "TextBox 85",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.5268,
+    "w": 0.1265,
+    "h": 0.0372
+   },
+   "text": "… or will controlling the twist angle be better at tuning interlayer coupling?",
+   "answer": "q5"
+  },
+  {
+   "shape": "TextBox 123",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.5589,
+    "w": 0.1265,
+    "h": 0.0531
+   },
+   "text": "Which 2D materials have interesting properties and phases that can be controlled by twisted TMO imprinting and remote potentials?",
+   "answer": "q7"
+  },
+  {
+   "shape": "TextBox 122",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.6154,
+    "w": 0.1265,
+    "h": 0.0531
+   },
+   "text": "Can we control Coloumb scattering using high-k dielectric TMOs and graphene as screening layers? Can we control correlations separately?",
+   "answer": "q8"
+  },
+  {
+   "shape": "TextBox 10",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.6681,
+    "w": 0.1265,
+    "h": 0.0293
+   },
+   "text": "Can we induce new exciton states with hybrid heterostructures?",
+   "answer": null
+  },
+  {
+   "shape": "TextBox 132",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.6993,
+    "w": 0.1524,
+    "h": 0.0315
+   },
+   "text": "Can we imprint stripe or cubic superlattices? What will that do to the bandstructure?",
+   "answer": "q9"
+  },
+  {
+   "shape": "TextBox 73",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.7301,
+    "w": 0.1313,
+    "h": 0.0315
+   },
+   "text": "How do the TMO properties survive at the few-nanometer limit?",
+   "answer": "q10"
+  },
+  {
+   "shape": "TextBox 11",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.7602,
+    "w": 0.1313,
+    "h": 0.0315
+   },
+   "text": "How will oxygen vacancies and dislocation networks influence the 2D properties",
+   "answer": null
+  },
+  {
+   "shape": "TextBox 14",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.7921,
+    "w": 0.1313,
+    "h": 0.0394
+   },
+   "text": "Can we use the ferroic switching to create better 2D memristors and memory devices",
+   "answer": null
+  },
+  {
+   "shape": "TextBox 114",
+   "side": "left",
+   "box": {
+    "x": 0.026,
+    "y": 0.8355,
+    "w": 0.1313,
+    "h": 0.0552
+   },
+   "text": "Can a quantum twisting microscope be used to scan quickly through twist parameter space for TMO/2D/TMO quantum phases?",
+   "answer": "q12"
+  },
+  {
+   "shape": "TextBox 133",
+   "side": "right",
+   "box": {
+    "x": 0.8159,
+    "y": 0.3461,
+    "w": 0.1591,
+    "h": 0.0531
+   },
+   "text": "How do we develop robust and fast dry stacking protocols for 2D/3D hybrid structures, when 3D membranes are released in liquid solution?",
+   "answer": "q13"
+  },
+  {
+   "shape": "TextBox 135",
+   "side": "right",
+   "box": {
+    "x": 0.7946,
+    "y": 0.3922,
+    "w": 0.1804,
+    "h": 0.0451
+   },
+   "text": "Can we automate stacking and use artificial intellegence/machine learning to create self-driving fabrication and characterisation labs?",
+   "answer": "q14"
+  },
+  {
+   "shape": "TextBox 137",
+   "side": "right",
+   "box": {
+    "x": 0.8278,
+    "y": 0.4305,
+    "w": 0.1472,
+    "h": 0.0451
+   },
+   "text": "TMOs are very hard to etch. Can we develop methods to shape TMO nanomembranes and create quantum devices?",
+   "answer": "q15"
+  },
+  {
+   "shape": "TextBox 151",
+   "side": "right",
+   "box": {
+    "x": 0.8121,
+    "y": 0.4733,
+    "w": 0.1629,
+    "h": 0.0531
+   },
+   "text": "How do we combine different computational methods to predict the mechanical and electronic properties with high throughput and fidelity?",
+   "answer": "q16"
+  },
+  {
+   "shape": "TextBox 153",
+   "side": "right",
+   "box": {
+    "x": 0.8159,
+    "y": 0.5214,
+    "w": 0.1591,
+    "h": 0.061
+   },
+   "text": "Can machine-learning make molecular dynamics effective for predicting how large 2D/3D interfaces and systems behave mechanically, under influence of external fields and stimuli.",
+   "answer": "q17"
+  },
+  {
+   "shape": "TextBox 16",
+   "side": "right",
+   "box": {
+    "x": 0.8159,
+    "y": 0.5819,
+    "w": 0.1591,
+    "h": 0.0451
+   },
+   "text": "What are the conduction mechanisms in ultrathin TMO membranes, and how can we control them in a real device?",
+   "answer": null
+  },
+  {
+   "shape": "TextBox 18",
+   "side": "right",
+   "box": {
+    "x": 0.8159,
+    "y": 0.6266,
+    "w": 0.1591,
+    "h": 0.0531
+   },
+   "text": "Can we predict conditions and materials stacks for raising the temperature where correlated phases exist for the hybrid metamaterials?",
+   "answer": null
+  },
+  {
+   "shape": "TextBox 184",
+   "side": "right",
+   "box": {
+    "x": 0.8267,
+    "y": 0.6831,
+    "w": 0.1483,
+    "h": 0.0372
+   },
+   "text": "What do 2D materials and Transition Metal Oxides each bring to the hybrid metamaterials of METRIQS?",
+   "answer": null
+  },
+  {
+   "shape": "TextBox 20",
+   "side": "right",
+   "box": {
+    "x": 0.8165,
+    "y": 0.7134,
+    "w": 0.1585,
+    "h": 0.0451
+   },
+   "text": "Which other crystals, materials and systems can be brought into the METRIQS hybrid heterostructure family?",
+   "answer": null
+  },
+  {
+   "shape": "TextBox 25",
+   "side": "right",
+   "box": {
+    "x": 0.8036,
+    "y": 0.7519,
+    "w": 0.1714,
+    "h": 0.0451
+   },
+   "text": "Can we learn to predict and assemble arbitrary crystals to any thickness, with any properties, for any application?",
+   "answer": null
+  }
+ ],
+ "answers": {
+  "q1": {
+   "n": 1,
+   "q": "Are the TMO membranes smooth enough to be “twisted” like 2D materials?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "The DTU team demonstrated years ago that twisted interfaces between TMO nanomembranes are possible to make. The question is whether the quality of the interfaces allows similar physics as for 2D materials. One solution is an intermediary 2D material as a lubrication layer. Experiments are ongoing, and it looks promising. (Dec 2026)"
+   ],
+   "thoughts": [
+    "2D crystals twist so well because their surfaces have no dangling bonds and are atomically flat over large areas. Transition-metal-oxide (TMO) membranes are different. They are grown on a crystal, then released by dissolving a sacrificial layer, so their surfaces have chemically active terminations, adsorbates, and wrinkles or strain from the release.",
+    "What decides it is the interface, not the bulk: how flat the membrane is, how clean, and which atomic layer ends the surface."
+   ]
+  },
+  "q2": {
+   "n": 2,
+   "q": "Are they superlubric, and have vanishing friction against 2D materials, or even other 3D materials?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "We have shown using molecular dynamics with ML-potentials, trained by DFT data, that both 2D materials on TMO membranes as well as TMO on TMO can exhibit superlubricity. While we have not taken atomic steps into account computationally yet, we recently found experimentally by AFM manispulthat TMO membranes can indeed slide on TMO bulk materials, even without an intermediate 2D layer. (Dec 2026)"
+   ],
+   "thoughts": [
+    "Structural superlubricity appears when two crystalline surfaces are incommensurate: the lateral forces from the individual atoms cancel, and friction almost disappears. A square perovskite lattice on a hexagonal 2D lattice is incommensurate at almost any angle, which is promising.",
+    "Working against it are chemical bonding to the oxide surface, atomic steps, edges and trapped contamination, all of which can pin the interface. Between two 3D oxides you would normally expect strong bonding, perhaps unless a 2D layer separates them."
+   ]
+  },
+  "q3": {
+   "n": 3,
+   "q": "Can we use them as rotational bearings?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "We originally hypnotized that two 2D layers are necessary to give similar freedom of sliding as for 2D materials - here the 2D materials act as \"skin\" for the more rough and chemically active TMO surfaces. Maybe we dont need 2 layers. Maybe not at all? Experiments are ongoing (Dec 2026)"
+   ],
+   "thoughts": [
+    "If friction is low enough, a 2D layer becomes a bearing, and an oxide membrane on top of it can be rotated after the device is built. Twist angle then becomes a knob you can turn in one sample, instead of being fixed at fabrication.",
+    "The catches: friction torque grows with contact area, edges can pin, and stacks tend to relax towards commensurate “lock-in” angles."
+   ]
+  },
+  "q4": {
+   "n": 4,
+   "q": "How do spacer layers moderate the coupling and friction?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "Spacers work like a dial: one or a few layers can switch off the chemical and tunnelling coupling and keep the electrostatic imprint. They should also lower the friction. How well this works for oxide/2D interfaces has to be measured."
+   ],
+   "thoughts": [
+    "A thin spacer such as hBN or graphene between the oxide and the active 2D layer weakens their coupling, but not every type equally. Orbital hybridisation and tunnelling die off within one or two layers. An electrostatic moiré potential of period λ decays more gently, roughly as exp(−2πd/λ), so long-period potentials reach further.",
+    "A 2D spacer also swaps a sticky oxide surface for an atomically flat, inert one, which should help sliding."
+   ]
+  },
+  "q5": {
+   "n": 5,
+   "q": "…and will controlling the twist angle do that better?",
+   "sub": "Twist angles tune the interlayer coupling of electrons and phonons.",
+   "chip": "partly",
+   "answer": [
+    "Twist complements spacers more than it replaces them: twist tunes coupling continuously and sets the period, while spacers set the strength without changing the period. Using both gives a two-dimensional map to explore."
+   ],
+   "thoughts": [
+    "Twisting moves the two layers’ Brillouin zones relative to each other. At large angles, electrons and phonons can no longer cross between the layers while conserving momentum, so the layers decouple. Twist is continuous, whereas spacer thickness comes in whole layers.",
+    "Twist also sets the moiré period, though, so it changes what the coupling looks like as well as how strong it is."
+   ]
+  },
+  "q6": {
+   "n": 6,
+   "q": "Can we control the displacement field with graphene gates?",
+   "sub": "",
+   "chip": "yes",
+   "answer": [
+    "Dual graphene gates give independent control of density and displacement field, a standard technique for 2D devices. What is new is calibrating that control through a high-k, nonlinear oxide, which we see as an opportunity as much as a complication."
+   ],
+   "thoughts": [
+    "With a gate above and a gate below, you can set the carrier density and the displacement field independently. Graphene makes an excellent gate: it is atomically flat, nearly transparent, and can sit directly on an oxide.",
+    "The twist here is the dielectric. Oxides such as SrTiO₃ have a huge dielectric constant (tens of thousands at low temperature), and it depends strongly on field and temperature. You get large fields from small voltages, but the response is nonlinear and can be hysteretic."
+   ]
+  },
+  "q7": {
+   "n": 7,
+   "q": "Which 2D materials have interesting properties and phases that can be controlled by twisted TMO imprinting?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "Our first targets are graphene multilayers and TMDs for charge physics, and 2D ferromagnets for spin textures. A rule of thumb: the flatter the bands, the more a weak imprint matters."
+   ],
+   "thoughts": [
+    "An imprinted potential matters most where the energy scales are small, which means flat or narrow bands, near-degenerate phases, and materials that respond strongly to charge or strain.",
+    "Candidates: graphene multilayers (flat bands, correlated phases), semiconducting TMDs such as WSe₂ (strong interactions, excitons), 2D ferromagnets with strong spin–orbit coupling (skyrmions), and 2D superconductors."
+   ]
+  },
+  "q8": {
+   "n": 8,
+   "q": "Can we control Coulomb scattering separately from correlations, using high-k dielectric TMOs and graphene as screening layers?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "In principle yes: screening affects disorder and interactions differently, and oxides add a tunable screening layer. Whether the two can be separated cleanly in a real device has not been tested yet."
+   ],
+   "thoughts": [
+    "Charged-impurity scattering, which limits mobility, comes from the long-range Coulomb interaction. Correlated phases depend on the interaction at the scale of the electron spacing or the moiré cell.",
+    "A high-k oxide screens long-range fields strongly, and its permittivity can be tuned with temperature and field. A graphene layer at a set distance d cuts the interaction off beyond roughly d. Together these are two different knobs acting on two different length scales."
+   ]
+  },
+  "q9": {
+   "n": 9,
+   "q": "Can we imprint stripe or cubic superlattices? What will that do?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "Superlattice symmetry is a new design knob that graphene/TMD moiré does not have. We expect strongly anisotropic transport for stripes and different correlated phases for square lattices, but this remains to be shown."
+   ],
+   "thoughts": [
+    "Almost all moiré physics so far happens on triangular or hexagonal superlattices, because the layers themselves are hexagonal. Perovskite oxides are square. Twisting square on square gives square moiré patterns, and square on hexagonal can give stripe-like, quasi-one-dimensional patterns.",
+    "Changing the symmetry changes the band structure and van Hove singularities, and with them the correlated states."
+   ]
+  },
+  "q10": {
+   "n": 10,
+   "q": "How do the TMO properties survive at the few-nanometer limit?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "It depends on the property. Ferroelectricity is quite robust, while magnetic and metallic order are more fragile. Graphene electrodes next to the membrane can screen depolarising fields, which may help keep ferroic order alive. So far it looks like even nanomembranes down to a few nanometers in thickness retain bulk properties to a significant degree. (Dec 2026)."
+   ],
+   "thoughts": [
+    "Thinning an oxide makes the surfaces dominate. Depolarising fields fight ferroelectricity, magnetic and metallic layers develop “dead layers”, and releasing the membrane changes its strain and oxygen content.",
+    "Free-standing membranes have shown some properties to be surprisingly robust. Ferroelectricity, for example, survives down to a few unit cells."
+   ]
+  },
+  "q11": {
+   "n": 11,
+   "q": "Will twisted TMO layers imprint moiré superpotentials on 2D layers?",
+   "sub": "…and can this be used to engineer the band structure and quantum phases?",
+   "chip": "open",
+   "answer": [
+    "This is the central bet of METRIQS. Electrostatic superlattices are known to create minibands in graphene. Making them with twisted ferroic oxides has not been demonstrated yet."
+   ],
+   "thoughts": [
+    "Twisted ferroelectric oxide layers form polarisation patterns, such as vortices, whose period is set by the twist. The bound charge in these patterns produces a periodic electrostatic potential in a 2D layer placed on top.",
+    "Compared with lithographically patterned gates, the potential could be finer, stronger, switchable with an electric field, and stable at higher temperatures."
+   ]
+  },
+  "q12": {
+   "n": 12,
+   "q": "Can a quantum twisting microscope be used to scan through twist parameter space for TMO/2D/TMO quantum phases?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "That is our plan: map phases against twist angle in one experiment, instead of building one device per angle."
+   ],
+   "thoughts": [
+    "A quantum twisting microscope (QTM) carries a 2D crystal on its tip and forms a tunnel junction with the sample. The relative twist is turned continuously in situ, and the tunnelling current maps momentum-resolved electronic structure.",
+    "Mounting an oxide membrane on the tip, or rotating against an oxide, would need clean, low-friction interfaces, which brings us back to questions 1 and 2."
+   ]
+  },
+  "q13": {
+   "n": 13,
+   "q": "How do we develop robust, fast dry-stacking protocols for 2D/3D hybrid structures, when the 3D membranes are released in liquid solution?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "We separate the wet steps from the dry ones: release and clean the membrane onto a dry carrier first, then assemble it with standard hot pick-up, so the critical oxide/2D interface never sees liquid."
+   ],
+   "thoughts": [
+    "2D stacking is dry: flakes are picked up one by one with polymer stamps, so the interfaces stay clean. Oxide membranes are released by dissolving a water-soluble sacrificial layer, which leaves water and polymer residues where we least want them."
+   ]
+  },
+  "q14": {
+   "n": 14,
+   "q": "Can we automate stacking, and use AI to create self-driving fabrication and characterisation labs?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "The individual steps can be automated. Closing the full loop for 2D/3D hybrids is an open goal of the project."
+   ],
+   "thoughts": [
+    "Parts of the 2D workflow are already automated, such as finding flakes with machine-vision and robotic assembly. A self-driving lab closes the loop: fabricate, characterise, update a model, and choose the next stack.",
+    "The hard parts are yield, contamination, and the tacit know-how that experienced people carry in their hands."
+   ]
+  },
+  "q15": {
+   "n": 15,
+   "q": "TMOs are very hard to etch. Can we develop methods to shape TMO nanomembranes and create quantum devices?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "Our main routes are patterning before release and defining devices electrostatically with patterned graphene gates, leaving the oxide intact. Which works best is still open."
+   ],
+   "thoughts": [
+    "Oxides resist standard reactive-ion etching. Ion milling works, but it damages the material, and in SrTiO₃ the oxygen vacancies it creates can even make the surface conducting.",
+    "Alternatives: shape the oxide before release (patterned growth or patterned sacrificial layers), cut it mechanically or with a laser after release, or avoid etching it at all."
+   ]
+  },
+  "q16": {
+   "n": 16,
+   "q": "How do we combine different computational methods to predict the mechanical and electronic properties with high throughput?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "The individual methods exist. Our work is to connect them into an automated workflow that can screen many material combinations and twist angles, and point the experiments to where interesting things happen."
+   ],
+   "thoughts": [
+    "A twisted oxide/2D supercell easily contains tens of thousands of atoms or more, far beyond direct first-principles calculation. The answer is a chain: DFT for small cells and the interface chemistry; fitted tight-binding models and machine-learned potentials; large-scale relaxation of the real structure; and electronic-structure and transport calculations on the relaxed geometry."
+   ]
+  },
+  "q17": {
+   "n": 17,
+   "q": "Can machine learning make molecular dynamics effective for predicting how 2D/3D interfaces behave mechanically?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "Most likely yes. ML potentials are the most promising route, and the challenge is building good training data and checking the predictions against measured friction and relaxation (questions 2–4)."
+   ],
+   "thoughts": [
+    "Classical force fields struggle with oxide/2D interfaces, which mix ionic, covalent and van der Waals bonding. Machine-learned interatomic potentials trained on DFT get close to DFT accuracy at a tiny fraction of the cost, which makes large-scale sliding and relaxation simulations possible.",
+    "The risks are training data that misses the weak van der Waals forces, and simulations that run outside what the model was trained on."
+   ]
+  }
+ }
+}

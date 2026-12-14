@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Unlisted: not linked from the DEX front page, kept out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>METRIQS poster in AR</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #15171c; color: #e8ecf2; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+  canvas { display: block; }
+  #ui { position: fixed; left: 16px; top: 16px; max-width: 470px; background: rgba(12,14,20,0.9); border: 1px solid #2c3a48; border-radius: 12px; padding: 16px 18px; line-height: 1.45; }
+  h1 { font-size: 19px; margin: 0 0 6px; }
+  p { margin: 6px 0; font-size: 14px; color: #c3ccd8; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+  button { font: 600 15px system-ui, sans-serif; color: #e8f6ff; background: #1b2a3a; border: 2px solid #3fd0ff; border-radius: 9px; padding: 10px 14px; cursor: pointer; }
+  button:hover { background: #2f6f9a; }
+  #status { font-size: 13px; color: #9fe8ff; }
+  a { color: #3fd0ff; }
+  small { color: #7f8a99; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="ui">
+  <h1>METRIQS poster in augmented reality</h1>
+  <p>For a Meta Quest 3 in front of the printed poster. You touch two opposite corners of the paper, and the poster comes alive: the stack and the box at the bottom right come out as atoms you can grab and turn, and every question opens its answer.</p>
+  <div class="btns">
+    <button id="arBtn" style="display:none">Start at the poster</button>
+    <button id="virtBtn" style="display:none">Start with a virtual poster</button>
+    <button id="vrBtn" style="display:none">Start in VR</button>
+  </div>
+  <p id="status">Loading&hellip;</p>
+  <p><small>Hands: pinch (thumb and index finger) on a glowing region, or touch a question on the paper. Controllers: the trigger. Desktop preview: click, drag a layer, mouse wheel on a layer turns it, drag the background to look around. &nbsp;&middot;&nbsp; <a href="camera-test.html">Camera test</a> &nbsp;&middot;&nbsp; Answers from <a href="https://metriqs.eu/poster-qa.html">metriqs.eu</a></small></p>
+</div>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>

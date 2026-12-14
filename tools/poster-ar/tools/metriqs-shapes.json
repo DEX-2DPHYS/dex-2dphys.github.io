@@ -1,0 +1,758 @@
+[
+    {
+        "name":  "Picture 12",
+        "type":  13,
+        "x":  0.13597826307367863,
+        "y":  0.28163697778553015,
+        "w":  0.76752743039169424,
+        "h":  0.615809309284946,
+        "text":  ""
+    },
+    {
+        "name":  "Picture 107",
+        "type":  13,
+        "x":  0.1303689942763227,
+        "y":  0.44809162671994957,
+        "w":  0.0666797320498073,
+        "h":  0.043290330549908669,
+        "text":  ""
+    },
+    {
+        "name":  "Picture 116",
+        "type":  13,
+        "x":  0.14114220021973808,
+        "y":  0.81885933675314315,
+        "w":  0.0908143597240247,
+        "h":  0.066220557163983979,
+        "text":  ""
+    },
+    {
+        "name":  "Title",
+        "type":  14,
+        "x":  0.03063892514321483,
+        "y":  0.015138855648249454,
+        "w":  0.84899422921254786,
+        "h":  0.02154062929914953,
+        "text":  "ERC Synergy METRIQS   Metamaterial Interfaces for Quantum Electronics"
+    },
+    {
+        "name":  "Subtitle",
+        "type":  14,
+        "x":  0.03063892514321483,
+        "y":  0.0387821045419881,
+        "w":  0.84899422921254786,
+        "h":  0.011571412676630938,
+        "text":  "Debottam Daw, Manh-Ha Doan, Victor Rosendal, Qing Rao "
+    },
+    {
+        "name":  "Authors",
+        "type":  14,
+        "x":  0.03063892514321483,
+        "y":  0.052456134549544745,
+        "w":  0.56530100512558334,
+        "h":  0.010028557426713807,
+        "text":  "Peter Bøggild, Mads Brandbyge, Tim Booth, Bjarke Sørensen Jessen"
+    },
+    {
+        "name":  "Affiliations",
+        "type":  14,
+        "x":  0.03063892514321483,
+        "y":  0.063325743662321979,
+        "w":  0.56530100512558334,
+        "h":  0.007714275117753959,
+        "text":  "DTU Physics, Technical University of Denmark, 2800 Kgs. Lyngby"
+    },
+    {
+        "name":  "Reference",
+        "type":  14,
+        "x":  0.624755590539956,
+        "y":  0.064330257877983257,
+        "w":  0.33959767632301663,
+        "h":  0.014835144457219153,
+        "text":  "Pryds et al, Roadmap of freestanding oxide membranes, Journal of Physics 9 (3)\rPryds et al, Twist Engineering of Hybrid 2D van der Waals-Transition Metal Oxide Membranes, Advanced Phys. Res. 5 (6) e00219 (2026)\rRen et al, The 2D materials Roadmap2D Materials 13 (2), 021501 (2026)"
+    },
+    {
+        "name":  "Footer",
+        "type":  14,
+        "x":  0.10294606595501678,
+        "y":  0.95461300555390716,
+        "w":  0.39453701075094383,
+        "h":  0.038688189674855357,
+        "text":  ""
+    },
+    {
+        "name":  "Oval 28",
+        "type":  1,
+        "x":  0.28740719302212786,
+        "y":  0.024109353033410368,
+        "w":  0.0067117613129883073,
+        "h":  0.0047472462263101287,
+        "text":  ""
+    },
+    {
+        "name":  "Picture 31",
+        "type":  13,
+        "x":  0.25982942851712021,
+        "y":  0.932769993834143,
+        "w":  0.20504279239421111,
+        "h":  0.038698045665298282,
+        "text":  ""
+    },
+    {
+        "name":  "Picture 35",
+        "type":  13,
+        "x":  0.4187142167754706,
+        "y":  0.097808368180469535,
+        "w":  0.16257151524238372,
+        "h":  0.11396514798636094,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 39",
+        "type":  17,
+        "x":  0.03061293135478934,
+        "y":  0.099991300288821722,
+        "w":  0.39515494730218659,
+        "h":  0.17256983600790898,
+        "text":  "\t\t\t   aims at creating new functional quantum materials \t\t\t\t   by stacking layered nanocrystals with different properties. Atomic-level layer control allows to carefully tune how electrons, photons and phonons behave, and create quamntum nanosystems that undergo drastic changes with a flick of a switch.\r \rThe aim is to realies quantum phases that can be used to store and process information while spending very little energy, and lead to new scientific discoveries within materials science, physics and technology.\r\rAn international collaboration between Peter Bøggild and Mads Brandbyge’s teams from DTU Physics, Nini Pryds team from DTU Energy and our friends from Madrid: Mar Garcia Hernandez from Spanish National Research Council (CSIC) and Jacobo Santamaria from University Complutense Madrid (UCM).\r"
+    },
+    {
+        "name":  "Rectangle 40",
+        "type":  1,
+        "x":  0.030393709178038644,
+        "y":  0.099991300288821722,
+        "w":  0.094384143463898063,
+        "h":  0.02154062929914953,
+        "text":  "METRIQS"
+    },
+    {
+        "name":  "TextBox 41",
+        "type":  17,
+        "x":  0.45944979246958734,
+        "y":  0.099991300288821722,
+        "w":  0.52795853734072673,
+        "h":  0.032356852174304833,
+        "text":  "\t\t\t  \tMore-than-moire: We create hybrid materials of  \r\t\t\t\t2D materials (2DM) and transition metal oxides \r"
+    },
+    {
+        "name":  "Rectangle 42",
+        "type":  1,
+        "x":  0.86614319106890048,
+        "y":  0.099991300288821722,
+        "w":  0.10671832728889741,
+        "h":  0.02154062929914953,
+        "text":  "TOPICS"
+    },
+    {
+        "name":  "Rectangle 43",
+        "type":  1,
+        "x":  0.027147292390729053,
+        "y":  0.32696209272892485,
+        "w":  0.13409858124737822,
+        "h":  0.02154062929914953,
+        "text":  "QUESTIONS"
+    },
+    {
+        "name":  "Rectangle 44",
+        "type":  1,
+        "x":  0.83070207833556187,
+        "y":  0.32707415312187071,
+        "w":  0.14516886271613313,
+        "h":  0.02154062929914953,
+        "text":  "QUESTIONS"
+    },
+    {
+        "name":  "TextBox 50",
+        "type":  17,
+        "x":  0.038382885008651876,
+        "y":  0.39382781207117162,
+        "w":  0.14409312568821772,
+        "h":  0.031637801759007711,
+        "text":  "Are the TMO membranes inert and  smooth enough to be ”twistable” like 2D materials?\r"
+    },
+    {
+        "name":  "TextBox 59",
+        "type":  17,
+        "x":  0.038382853004479967,
+        "y":  0.49961485125449689,
+        "w":  0.15481380638469402,
+        "h":  0.023728358110245984,
+        "text":  "How do spacer layers moderate the electrical/thermal coupling and friction? Do they offer protection?"
+    },
+    {
+        "name":  "TextBox 69",
+        "type":  17,
+        "x":  0.035713637858405763,
+        "y":  0.42974769533712864,
+        "w":  0.11755296203987731,
+        "h":  0.0417043717533634,
+        "text":  "Are the TMO superlubric, and have vanishing friction against 2D materials – or even with 3D materials? \r"
+    },
+    {
+        "name":  "TextBox 71",
+        "type":  17,
+        "x":  0.035713637858405763,
+        "y":  0.46910707931934503,
+        "w":  0.11755296203987731,
+        "h":  0.033794925840938274,
+        "text":  "Can we use them as rotational bearings?\u000b\u000b"
+    },
+    {
+        "name":  "TextBox 73",
+        "type":  17,
+        "x":  0.035713637858405763,
+        "y":  0.73285316626024555,
+        "w":  0.11755296203987731,
+        "h":  0.025885482192176547,
+        "text":  "How do the TMO properties survive at the few-nanometer limit?"
+    },
+    {
+        "name":  "TextBox 83",
+        "type":  17,
+        "x":  0.038382885008651876,
+        "y":  0.34894900100369025,
+        "w":  0.12040979524294085,
+        "h":  0.031637801759007711,
+        "text":  "\rCan we control the stack electrically with graphene gates?"
+    },
+    {
+        "name":  "TextBox 85",
+        "type":  17,
+        "x":  0.038382885008651876,
+        "y":  0.52962784069836444,
+        "w":  0.11011483404121442,
+        "h":  0.031637801759007711,
+        "text":  "… or will controlling the twist angle be better at tuning interlayer coupling?\u000b"
+    },
+    {
+        "name":  "Rectangle 101",
+        "type":  1,
+        "x":  0.027147292390729053,
+        "y":  0.35773889653182139,
+        "w":  0.0059825510566394987,
+        "h":  0.022847897176222973,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 102",
+        "type":  1,
+        "x":  0.027147292390729053,
+        "y":  0.39503874522493787,
+        "w":  0.0059825510566394987,
+        "h":  0.022847897176222973,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 103",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.4319994065942217,
+        "w":  0.0057633284798366546,
+        "h":  0.028822560553177039,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 104",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.47133369107666062,
+        "w":  0.0059825178523111415,
+        "h":  0.014241738678930386,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 108",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.50007432059674373,
+        "w":  0.0059824846479827843,
+        "h":  0.022847874539588975,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 109",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.53078306962318733,
+        "w":  0.0059824846479827843,
+        "h":  0.021261612412148127,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 110",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.73504011863479579,
+        "w":  0.0057632956755604469,
+        "h":  0.021173653243420382,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 111",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.79457671160479171,
+        "w":  0.0057632956755604469,
+        "h":  0.033794903204304276,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 113",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.83881122974075584,
+        "w":  0.0057632956755604469,
+        "h":  0.04790957113828441,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 114",
+        "type":  17,
+        "x":  0.035713637858405763,
+        "y":  0.83825621569372843,
+        "w":  0.11755296203987731,
+        "h":  0.049613815402125137,
+        "text":  "Can a quantum twisting microscope be used to scan quickly through twist parameter space for TMO/2D/TMO quantum phases?"
+    },
+    {
+        "name":  "Rectangle 117",
+        "type":  1,
+        "x":  0.96985207006056318,
+        "y":  0.35818395086553795,
+        "w":  0.0054507625352404341,
+        "h":  0.037267822383335494,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 120",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.56164643591449392,
+        "w":  0.0059824846479827843,
+        "h":  0.04745669358385797,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 121",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.61952331087972412,
+        "w":  0.0057632956755604469,
+        "h":  0.0437040557821714,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 122",
+        "type":  17,
+        "x":  0.038382885008651876,
+        "y":  0.61817894835051734,
+        "w":  0.11011483404121442,
+        "h":  0.04745669358385797,
+        "text":  "Can we control Coloumb scattering using high-k dielectric TMOs and graphene as screening layers? Can we control correlations separately?"
+    },
+    {
+        "name":  "TextBox 123",
+        "type":  17,
+        "x":  0.038382885008651876,
+        "y":  0.5616804451934132,
+        "w":  0.11011483404121442,
+        "h":  0.04745669358385797,
+        "text":  "Which 2D materials have interesting properties and phases that can be controlled by twisted TMO imprinting and remote potentials?"
+    },
+    {
+        "name":  "Rectangle 130",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.70312355125542414,
+        "w":  0.0057632956755604469,
+        "h":  0.024095895554498294,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 132",
+        "type":  17,
+        "x":  0.038382885008651876,
+        "y":  0.70210914030337868,
+        "w":  0.13603900699196425,
+        "h":  0.025885482192176547,
+        "text":  "Can we imprint stripe or cubic superlattices? What will that do to the bandstructure?"
+    },
+    {
+        "name":  "TextBox 133",
+        "type":  17,
+        "x":  0.81988364409640291,
+        "y":  0.34894900100369025,
+        "w":  0.13236512008170129,
+        "h":  0.04745669358385797,
+        "text":  "\rHow do we develop robust and fast dry stacking protocols for 2D/3D hybrid structures, when 3D membranes are released in liquid solution? "
+    },
+    {
+        "name":  "Rectangle 134",
+        "type":  1,
+        "x":  0.96985207006056318,
+        "y":  0.40481038251492785,
+        "w":  0.0054507625352404341,
+        "h":  0.028470977408566831,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 135",
+        "type":  17,
+        "x":  0.79859958960922339,
+        "y":  0.39503874522493787,
+        "w":  0.153649161767212,
+        "h":  0.039547249935096243,
+        "text":  "\rCan we automate stacking and use artificial intellegence/machine learning  to create self-driving fabrication and characterisation labs?"
+    },
+    {
+        "name":  "Rectangle 136",
+        "type":  1,
+        "x":  0.96985207006056318,
+        "y":  0.44209766334884842,
+        "w":  0.0054507625352404341,
+        "h":  0.029458369274271687,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 137",
+        "type":  17,
+        "x":  0.83183891772848828,
+        "y":  0.43330780403933167,
+        "w":  0.12040979524294085,
+        "h":  0.039547249935096243,
+        "text":  "\rTMOs are very hard to etch. Can we develop methods to shape TMO nanomembranes and create quantum devices? "
+    },
+    {
+        "name":  "Rectangle 150",
+        "type":  1,
+        "x":  0.96985207006056318,
+        "y":  0.48488437859288652,
+        "w":  0.0054507625352404341,
+        "h":  0.036250948565511074,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 151",
+        "type":  17,
+        "x":  0.81610822715117193,
+        "y":  0.47609451928336982,
+        "w":  0.1361404858202572,
+        "h":  0.04745669358385797,
+        "text":  "\rHow do we combine different computational methods to predict the mechanical and electronic properties with high throughput and fidelity?"
+    },
+    {
+        "name":  "Rectangle 152",
+        "type":  1,
+        "x":  0.96985207006056318,
+        "y":  0.53295024663427659,
+        "w":  0.0054507625352404341,
+        "h":  0.043922680393328355,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 153",
+        "type":  17,
+        "x":  0.81988364409640291,
+        "y":  0.52416038732475989,
+        "w":  0.13236508167669497,
+        "h":  0.0553661598692537,
+        "text":  "\rCan machine-learning make molecular dynamics effective for predicting how large 2D/3D interfaces and systems behave mechanically, under influence of external fields and stimuli."
+    },
+    {
+        "name":  "TextBox 168",
+        "type":  17,
+        "x":  0.475381520453175,
+        "y":  0.12214111083649352,
+        "w":  0.49992129534043839,
+        "h":  0.17472692613488855,
+        "text":  "(TMOs). While 2DMs are champions of van der Waals heterostructures \rwith engineered quantum properties, new TMO nanomembranes \rjoin with strong correlations, high tunability, multiferrocity and \rstable orders at high temperatures…. A potent combination for \u000bdiscovering and enginering new quantum phases.\r\rCharge: We study flatband scenarios and manipulate 2D material phases \u000bby ferroic moire potentials, through electrostatic gating and illumination. \r\rSpin: Skyrmion landscapes in 2D ferromagnets with strong spin-orbit coupling, spin charge conversion and chiral ferroic landscapes for enantioselective absorption. \r\rMultiscale modelling: Hybrid heterostructures are large and complex. To handle these computationally, new multiscale first-principle-based methods must be developed to predict their properties and guide the search for material combinations, \u000btwist angles and conditions where interesting things happen."
+    },
+    {
+        "name":  "Rectangle 154",
+        "type":  1,
+        "x":  0.61186082804061137,
+        "y":  0.81133412280254424,
+        "w":  0.36400992098605212,
+        "h":  0.16982863017723362,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 156",
+        "type":  17,
+        "x":  0.6286612260598553,
+        "y":  0.88241250162259388,
+        "w":  0.18245176433623039,
+        "h":  0.087226375611949708,
+        "text":  "Ferroelectricity\rFerromagnetism\rMultiferroics\rMott transition/ correlated states\rSuperconductivity\rChiral polar textures\rPiezoelectricity\rStrain and dislocation networks\rSuperlubricity?\rMoire flat bands?"
+    },
+    {
+        "name":  "TextBox 157",
+        "type":  17,
+        "x":  0.79329770168056213,
+        "y":  0.88928136184308126,
+        "w":  0.16721557661993341,
+        "h":  0.085446248823619411,
+        "text":  "Moire flat bands\rCorrelated states/Mott insulators\rSuperconductivity\rValleytronics\rStrong spin-orbit coupling\r2D Magnetism\rInterlayer excitons\rTopological states/Chern insulators\rGate-tunable carrier density\rHigh carrier mobility\rStrain tunability\rSuperlubricity"
+    },
+    {
+        "name":  "TextBox 158",
+        "type":  17,
+        "x":  0.6286612260598553,
+        "y":  0.830315212049846,
+        "w":  0.10689081057299041,
+        "h":  0.0086284702955931516,
+        "text":  "Transition metal oxides"
+    },
+    {
+        "name":  "TextBox 159",
+        "type":  17,
+        "x":  0.89420598520004191,
+        "y":  0.830315212049846,
+        "w":  0.058183174879398038,
+        "h":  0.0086284702955931516,
+        "text":  "2D Materials"
+    },
+    {
+        "name":  "Picture 170",
+        "type":  13,
+        "x":  0.6229455369900635,
+        "y":  0.84142824194266219,
+        "w":  0.090403989430122955,
+        "h":  0.042352377092856414,
+        "text":  ""
+    },
+    {
+        "name":  "Picture 172",
+        "type":  13,
+        "x":  0.87010925046536625,
+        "y":  0.842796219008456,
+        "w":  0.090403989430122955,
+        "h":  0.034573970127321468,
+        "text":  ""
+    },
+    {
+        "name":  "Picture 178",
+        "type":  13,
+        "x":  0.7484984154606471,
+        "y":  0.83953654371268038,
+        "w":  0.090064437967824179,
+        "h":  0.067781262531640588,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 179",
+        "type":  17,
+        "x":  0.7849044155720728,
+        "y":  0.8515211383423581,
+        "w":  0.014681251377459559,
+        "h":  0.028482051249918872,
+        "text":  "?"
+    },
+    {
+        "name":  "Right Arrow 180",
+        "type":  1,
+        "x":  0.7140915239434219,
+        "y":  0.85815914111467562,
+        "w":  0.031028156681569857,
+        "h":  0.017615390558719937,
+        "text":  ""
+    },
+    {
+        "name":  "Right Arrow 181",
+        "type":  1,
+        "x":  0.83910811490614023,
+        "y":  0.85940759675295775,
+        "w":  0.031028156681569857,
+        "h":  0.017615390558719937,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 27",
+        "type":  17,
+        "x":  0.61708319200291017,
+        "y":  0.81465660117568517,
+        "w":  0.354942319777083,
+        "h":  0.011504666297623131,
+        "text":  "METRIQS metamaterials combine 2 nanomaterial families"
+    },
+    {
+        "name":  "Rectangle 183",
+        "type":  1,
+        "x":  0.96985207006056318,
+        "y":  0.68791281976690277,
+        "w":  0.0054507625352404341,
+        "h":  0.029728881577879871,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 184",
+        "type":  17,
+        "x":  0.83070207833556187,
+        "y":  0.68594817724752444,
+        "w":  0.12040979524294085,
+        "h":  0.031637801759007711,
+        "text":  "What do 2D materials and Transition Metal Oxides each bring to the hybrid metamaterials of METRIQS?"
+    },
+    {
+        "name":  "Picture 186",
+        "type":  13,
+        "x":  0.16370887950372948,
+        "y":  0.32772101757501021,
+        "w":  0.029487818290450815,
+        "h":  0.020781702189400755,
+        "text":  ""
+    },
+    {
+        "name":  "Picture 187",
+        "type":  13,
+        "x":  0.79859958960922339,
+        "y":  0.32772101757501021,
+        "w":  0.029487818290450815,
+        "h":  0.020781702189400755,
+        "text":  ""
+    },
+    {
+        "name":  "Rectangle 9",
+        "type":  1,
+        "x":  0.026933318898171636,
+        "y":  0.6700327763972852,
+        "w":  0.00597729917202903,
+        "h":  0.024095895554498294,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 10",
+        "type":  17,
+        "x":  0.038382885008651876,
+        "y":  0.67091651058858437,
+        "w":  0.11011483404121442,
+        "h":  0.023728358110245984,
+        "text":  "Can we induce new exciton states with hybrid heterostructures?"
+    },
+    {
+        "name":  "TextBox 11",
+        "type":  17,
+        "x":  0.035713637858405763,
+        "y":  0.76299980239123988,
+        "w":  0.11755296203987731,
+        "h":  0.025885482192176547,
+        "text":  "How will oxygen vacancies and dislocation networks influence the 2D properties"
+    },
+    {
+        "name":  "Rectangle 13",
+        "type":  1,
+        "x":  0.027147324394900963,
+        "y":  0.76518668232856135,
+        "w":  0.0057632956755604469,
+        "h":  0.021173653243420382,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 14",
+        "type":  17,
+        "x":  0.035713637858405763,
+        "y":  0.79486566371045508,
+        "w":  0.11755296203987731,
+        "h":  0.033794925840938274,
+        "text":  "Can we use the ferroic switching to create better 2D memristors and memory devices "
+    },
+    {
+        "name":  "Rectangle 15",
+        "type":  1,
+        "x":  0.96985207006056318,
+        "y":  0.59436767224993514,
+        "w":  0.0054507625352404341,
+        "h":  0.029728881577879871,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 16",
+        "type":  17,
+        "x":  0.81988364409640291,
+        "y":  0.584687776710214,
+        "w":  0.13236508167669497,
+        "h":  0.039547249935096243,
+        "text":  "\rWhat are the conduction mechanisms in ultrathin TMO membranes, and how can we control them in a real device?"
+    },
+    {
+        "name":  "Rectangle 17",
+        "type":  1,
+        "x":  0.96985207006056318,
+        "y":  0.63909556035122206,
+        "w":  0.0054507625352404341,
+        "h":  0.037267822383335494,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 18",
+        "type":  17,
+        "x":  0.81988364409640291,
+        "y":  0.62941570103011535,
+        "w":  0.13236508167669497,
+        "h":  0.04745669358385797,
+        "text":  "\rCan we predict conditions and materials stacks for raising the temperature where correlated phases exist for the hybrid metamaterials?"
+    },
+    {
+        "name":  "Rectangle 19",
+        "type":  1,
+        "x":  0.97042015691363848,
+        "y":  0.72586630579405109,
+        "w":  0.0054507625352404341,
+        "h":  0.028170281417185125,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 20",
+        "type":  17,
+        "x":  0.82045178215615333,
+        "y":  0.71618637403571561,
+        "w":  0.13236508167669497,
+        "h":  0.039547249935096243,
+        "text":  "\rWhich other crystals, materials and systems can be brought into the METRIQS hybrid heterostructure family?  "
+    },
+    {
+        "name":  "Rectangle 24",
+        "type":  1,
+        "x":  0.97042015691363848,
+        "y":  0.76436357809776356,
+        "w":  0.0054507625352404341,
+        "h":  0.028170281417185125,
+        "text":  ""
+    },
+    {
+        "name":  "TextBox 25",
+        "type":  17,
+        "x":  0.80764801391838392,
+        "y":  0.75468357390219931,
+        "w":  0.14516886271613313,
+        "h":  0.039547249935096243,
+        "text":  "\rCan we learn to predict and assemble arbitrary crystals to any thickness, with any properties, for any application?"
+    },
+    {
+        "name":  "European Research Council logo",
+        "type":  13,
+        "x":  0.51730247946817154,
+        "y":  0.93667428802896557,
+        "w":  0.0651858669167191,
+        "h":  0.044488378931603033,
+        "text":  ""
+    },
+    {
+        "name":  "QR code",
+        "type":  13,
+        "x":  0.45811468083084261,
+        "y":  0.94097314780903463,
+        "w":  0.046125951957692639,
+        "h":  0.03262500574065038,
+        "text":  ""
+    },
+    {
+        "name":  "QR caption",
+        "type":  17,
+        "x":  0.34483471099771906,
+        "y":  0.91968036927919738,
+        "w":  0.10701823838386818,
+        "h":  0.052144948741968157,
+        "text":  "metriqs.eu"
+    }
+]
