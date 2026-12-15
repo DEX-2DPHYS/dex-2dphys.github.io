@@ -54,6 +54,18 @@ let st;
   // open an answer and pull both pop-outs out
   await ev(() => { const P = window.__poster; P.activate(P.regions.find((r) => r.data.answer === 'q2')); });
   await ev(() => { const P = window.__poster; P.view.dist = 0.95; P.view.target.set(-0.15, 1.5, -1.55); }); await wait(600); await shot('3-desktop-answer');
+  ok('24 illustrations load for the answer panels', await ev(() => Object.values(window.__poster.ill()).filter((v) => v.img && v.img.naturalWidth > 0).length) === 24);
+  ok('an open question without ?drafts says it is not answered yet', await ev(() => { const P = window.__poster; P.closeAnswer(); P.activate(P.regions.find((r) => r.id === 'TextBox 10')); const p = P.poster.children.find((c) => c.userData && c.userData.press && c.geometry); return !!p && p.geometry.parameters.height < 0.25; }));
+  await ev(() => window.__poster.closeAnswer());
+  // the drafts, only with ?drafts
+  await p.goto(base + '?noxr&drafts', { waitUntil: 'load' });
+  for (let i = 0; i < 40 && !(await ev(() => window.__poster && window.__poster.tilesLoaded() === 4 && Object.values(window.__poster.ill()).filter((v) => v.img).length === 24)); i++) await wait(250);
+  ok('with ?drafts an open question shows its suggested answer and picture', await ev(() => { const P = window.__poster; P.activate(P.regions.find((r) => r.id === 'TextBox 14')); const p = P.poster.children.find((c) => c.userData && c.userData.press && c.geometry); return !!p && p.geometry.parameters.height > 0.3; }));
+  await ev(() => { const P = window.__poster; P.view.dist = 1.0; P.view.target.set(-0.15, 1.45, -1.55); }); await wait(600); await shot('3b-desktop-draft');
+  await ev(() => { const P = window.__poster; P.closeAnswer(); P.activate(P.regions.find((r) => r.data.answer === 'q8')); P.view.dist = 1.0; P.view.target.set(-0.15, 1.45, -1.55); }); await wait(600); await shot('3c-desktop-answer-picture');
+  await ev(() => window.__poster.closeAnswer());
+  await p.goto(base + '?noxr', { waitUntil: 'load' });
+  for (let i = 0; i < 40 && !(await ev(() => window.__poster && window.__poster.tilesLoaded() === 4)); i++) await wait(250);
   await ev(() => { const P = window.__poster; P.closeAnswer(); P.activate(P.regions.find((r) => r.id === 'stack')); P.activate(P.regions.find((r) => r.id === 'families')); });
   await wait(1400);
   ok('desktop: both pop-outs open', await ev(() => window.__poster.views.stack.open && window.__poster.views.families.open));

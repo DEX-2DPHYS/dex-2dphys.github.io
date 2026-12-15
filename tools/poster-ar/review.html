@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>METRIQS poster AR: illustrations and draft answers (review)</title>
+<style>
+  body { margin: 0; background: #0b0d12; color: #e8ecf2; font: 16px/1.5 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .lead { color: #aeb8c6; margin: 0 0 22px; }
+  .q { background: #12151c; border: 1px solid #2a313d; border-radius: 14px; padding: 18px 20px; margin: 0 0 22px; }
+  .q.draft { border-color: #8a4fd6; }
+  .q h2 { font-size: 19px; margin: 0 0 8px; }
+  .meta { font-size: 13px; color: #7f8a99; margin-bottom: 10px; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 8px; margin-right: 8px; vertical-align: 2px; }
+  img { width: 100%; height: auto; border-radius: 10px; display: block; background: #0c0e14; }
+  .cap { font-size: 14px; color: #9aa6b6; margin: 8px 0 12px; }
+  .lab { font-size: 12px; font-weight: 800; letter-spacing: .04em; margin: 12px 0 2px; }
+  .ans p, .th p { margin: 4px 0; }
+  .th p { color: #c9d1dc; font-size: 15px; }
+  .none { color: #aeb8c6; font-style: italic; }
+  nav a { color: #3fd0ff; margin-right: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>METRIQS poster AR: illustrations and draft answers</h1>
+  <p class="lead">For review. Every question on the poster, in poster order, with the illustration its answer panel shows in the headset and the caption under it. Answers in blue are from <a style="color:#3fd0ff" href="https://metriqs.eu/poster-qa.html">metriqs.eu/poster-qa.html</a>. The eight open questions have <b style="color:#c9a7ff">suggested answers (drafts)</b>; the headset shows them only when the page is opened as <code>index.html?drafts</code>. Kind: render = Blender, computed = drawn from the formula or lattices, plot = curves from the formula named, diagram = schematic.</p>
+  <nav><a href="#answered">Answered</a><a href="#open">Open (drafts)</a><a href="index.html">The poster</a></nav>
+  <div id="list"></div>
+</main>
+<script>
+const CHIP = { yes: ['Yes', '#2e9d5b'], partly: ['Partly', '#c98a16'], open: ['Open', '#2f78c4'] };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+Promise.all(['data/metriqs.json', 'data/illus.json', 'data/drafts.json'].map((u) => fetch(u).then((r) => r.json()))).then(([D, I, R]) => {
+  const out = [];
+  const qs = D.questions.slice();
+  const card = (q, n) => {
+    const a = q.answer ? D.answers[q.answer] : null, d = !a ? R[q.shape] : null, il = I[q.shape];
+    const [ct, cb] = a ? (CHIP[a.chip] || ['', '#555']) : d ? ['Draft', '#8a4fd6'] : ['', '#555'];
+    let h = `<div class="q${d ? ' draft' : ''}" id="${esc(q.shape.replace(/\s/g, ''))}"><h2>${ct ? `<span class="chip" style="background:${cb}">${ct}</span>` : ''}${esc(q.text)}</h2>`;
+    h += `<div class="meta">${n}. ${q.side} column · poster box ${esc(q.shape)}${a ? ' · answer ' + a.n + ' on metriqs.eu' : ''}${il ? ' · illustration ' + esc(il.id) + ' (' + il.kind + ')' : ''}</div>`;
+    if (il) h += `<img src="${il.file}" alt=""><div class="cap">${esc(il.caption)}</div>`;
+    const src = a || d;
+    if (src) {
+      if (src.sub) h += `<div class="cap">${esc(src.sub)}</div>`;
+      h += `<div class="lab" style="color:${d ? '#c9a7ff' : '#3fd0ff'}">${d ? 'SUGGESTED ANSWER (DRAFT)' : 'ANSWER'}</div><div class="ans">${src.answer.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+      h += `<div class="lab" style="color:#ffd45a">THOUGHTS</div><div class="th">${src.thoughts.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+    } else h += `<p class="none">No answer yet.</p>`;
+    return h + '</div>';
+  };
+  const ans = qs.filter((q) => q.answer), open = qs.filter((q) => !q.answer);
+  out.push('<h2 id="answered" style="margin-top:26px">Answered on metriqs.eu (' + ans.length + ')</h2>');
+  ans.forEach((q) => out.push(card(q, qs.indexOf(q) + 1)));
+  out.push('<h2 id="open" style="margin-top:26px">Open questions, with suggested answers (' + open.length + ')</h2>');
+  open.forEach((q) => out.push(card(q, qs.indexOf(q) + 1)));
+  document.getElementById('list').innerHTML = out.join('');
+});
+</script>
+</body>
+</html>

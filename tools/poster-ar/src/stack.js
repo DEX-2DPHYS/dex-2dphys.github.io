@@ -91,12 +91,12 @@ function hull(P) {
 }
 
 // ---------------------------------------------------------------- layers (each centred on z = 0 of its own; zc = where it sits)
-function honeycomb(L, a, e1, e2) {
+export function honeycomb(L, a, e1, e2) {
   const a1 = [a, 0], a2 = [a / 2, a * Math.sqrt(3) / 2];
   const atoms = lattice(L, a1, a2, [[e1, [0, 0], 0], [e2, [a / 2, a / (2 * Math.sqrt(3))], 0]], 0);
   return { atoms, bonds: connect(atoms, [[e1, e2]], a / Math.sqrt(3) * 1.15), polys: [], z0: 0, z1: 0 };
 }
-function bto(L, order) {                  // two unit cells of cubic BaTiO3, planes 2.0 A apart, listed bottom to top
+export function bto(L, order) {                  // two unit cells of cubic BaTiO3, planes 2.0 A apart, listed bottom to top
   const a = A_BTO, basis = [];
   order.forEach((pl, k) => {
     const dz = 2.0 * k;
@@ -106,7 +106,7 @@ function bto(L, order) {                  // two unit cells of cubic BaTiO3, pla
   const atoms = lattice(L, [a, 0], [0, a], basis, 0);
   return { atoms, bonds: connect(atoms, [['Ti', 'O']], 2.1), polys: octahedra(atoms), z0: 0, z1: 2.0 * (order.length - 1) };
 }
-function tas2(L) {                        // 2H-TaS2: Ta triangular lattice a = 3.31 A, S at +-1.56 A (trigonal prismatic)
+export function tas2(L) {                        // 2H-TaS2: Ta triangular lattice a = 3.31 A, S at +-1.56 A (trigonal prismatic)
   const a = 3.31, s = [a / 2, a / (2 * Math.sqrt(3))];
   const atoms = lattice(L, [a, 0], [a / 2, a * Math.sqrt(3) / 2], [['Ta', [0, 0], 0], ['S', s, 1.56], ['S', s, -1.56]], 0);
   return { atoms, bonds: connect(atoms, [['Ta', 'S']], 2.6), polys: [], z0: -1.56, z1: 1.56 };

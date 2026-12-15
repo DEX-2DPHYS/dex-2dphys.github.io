@@ -1,0 +1,194 @@
+{
+ "TextBox 83": {
+  "id": "q6-gates",
+  "file": "img/answers/q6-gates.jpg",
+  "w": 1200,
+  "h": 600,
+  "kind": "diagram",
+  "caption": "Dual gates: the top and bottom graphene gates set carrier density n and displacement field D independently. Through an oxide, the bottom capacitance depends on field and temperature."
+ },
+ "TextBox 50": {
+  "id": "q1-membranes",
+  "file": "img/answers/q1-membranes.jpg",
+  "w": 1200,
+  "h": 640,
+  "kind": "render",
+  "caption": "Two BaTiO₃ membranes (2 unit cells each), the top one turned by 10° against a graphene layer between them that acts as a lubricant. Spacing exaggerated."
+ },
+ "TextBox 69": {
+  "id": "q2-lattices",
+  "file": "img/answers/q2-lattices.jpg",
+  "w": 1200,
+  "h": 600,
+  "kind": "computed",
+  "caption": "Seen from above. Left: two aligned hexagonal lattices, where every atom sits on the same kind of site and the lateral forces add up. Right: a square oxide lattice (red) on graphene (grey): incommensurate at almost any angle, so the forces largely cancel (superlubricity)."
+ },
+ "TextBox 71": {
+  "id": "q3-bearing",
+  "file": "img/answers/q3-bearing.jpg",
+  "w": 1200,
+  "h": 640,
+  "kind": "render",
+  "caption": "A round oxide membrane on graphene, turned after the device is built: the twist angle becomes a knob in one sample. Graphene as the \"skin\" of the rough oxide surface."
+ },
+ "TextBox 59": {
+  "id": "q4-spacers",
+  "file": "img/answers/q4-spacers.jpg",
+  "w": 1200,
+  "h": 640,
+  "kind": "plot",
+  "caption": "How much of the oxide's influence passes a spacer of thickness d. An electrostatic moiré potential of period λ falls as exp(−2πd/λ), so long periods reach further. Chemical and tunnelling coupling (schematic, decay length 0.15 nm) is gone after one or two layers. Ticks: hBN layers, 0.33 nm each."
+ },
+ "TextBox 85": {
+  "id": "q5-twist",
+  "file": "img/answers/q5-twist.jpg",
+  "w": 1200,
+  "h": 600,
+  "kind": "computed",
+  "caption": "Twisting turns the two layers' Brillouin zones against each other. Their K points move apart by Δk = 2|K| sin(θ/2), which sets both the moiré period λ = a/(2 sin(θ/2)) and how hard it is for electrons and phonons to cross between the layers. Drawn at θ = 9°."
+ },
+ "TextBox 123": {
+  "id": "q7-flatbands",
+  "file": "img/answers/q7-flatbands.jpg",
+  "w": 1200,
+  "h": 560,
+  "kind": "diagram",
+  "caption": "The same weak imprinted potential V (yellow) on a wide band and on a flat band of width W. When V is comparable to W, the imprint can tip the balance between competing phases. Candidates: graphene multilayers, WSe₂, 2D ferromagnets, 2D superconductors."
+ },
+ "TextBox 122": {
+  "id": "q8-screening",
+  "file": "img/answers/q8-screening.jpg",
+  "w": 1200,
+  "h": 640,
+  "kind": "plot",
+  "caption": "Interaction between two charges in the 2D layer, V(r) = e²/(4πε₀ε r). With hBN on both sides ε ≈ 4. On a high-k oxide ε ≈ (4 + 300)/2: weaker at all distances. A graphene layer 5 nm away cuts the interaction off beyond about 2d, by its image charge (1/r − 1/√(r² + 4d²)). Disorder and correlations live at different r, so the two can be tuned separately."
+ },
+ "TextBox 132": {
+  "id": "q9-superlattices",
+  "file": "img/answers/q9-superlattices.jpg",
+  "w": 1200,
+  "h": 600,
+  "kind": "computed",
+  "caption": "Moiré patterns computed from two overlaid lattices of atoms (bright where the atoms of both coincide, smoothed to show the large-scale pattern). Left: square on square twisted by 6°: a square superlattice. Right: a square lattice on a hexagonal one, matched within 8 % along one direction only: stripes."
+ },
+ "TextBox 73": {
+  "id": "q10-thin",
+  "file": "img/answers/q10-thin.jpg",
+  "w": 1200,
+  "h": 560,
+  "kind": "diagram",
+  "caption": "A ferroelectric only a few nanometres thick. Without electrodes, the bound charge at its surfaces sets up a depolarising field that opposes the polarisation P. Graphene on both sides supplies screening charge and helps keep P."
+ },
+ "TextBox 114": {
+  "id": "q12-qtm",
+  "file": "img/answers/q12-qtm.jpg",
+  "w": 1200,
+  "h": 580,
+  "kind": "diagram",
+  "caption": "A quantum twisting microscope: a 2D crystal on the apex of a tip forms a tunnel junction with the sample. The twist θ is turned continuously in situ, and the tunnelling current maps the electronic structure against angle in one experiment."
+ },
+ "TextBox 133": {
+  "id": "q13-stacking",
+  "file": "img/answers/q13-stacking.jpg",
+  "w": 1200,
+  "h": 520,
+  "kind": "diagram",
+  "caption": "Keeping the critical interface dry: the membrane is released and cleaned onto a dry carrier first, then picked up with the 2D stack by standard hot pick-up, so the oxide/2D interface never sees liquid."
+ },
+ "TextBox 135": {
+  "id": "q14-loop",
+  "file": "img/answers/q14-loop.jpg",
+  "w": 1200,
+  "h": 600,
+  "kind": "diagram",
+  "caption": "A self-driving lab closes the loop: fabricate, characterise, update a model, and let the model choose the next stack. Each step can be automated; closing the loop for 2D/3D hybrids is the open goal."
+ },
+ "TextBox 137": {
+  "id": "q15-shaping",
+  "file": "img/answers/q15-shaping.jpg",
+  "w": 1200,
+  "h": 520,
+  "kind": "diagram",
+  "caption": "Three ways around etching an oxide: shape it before release (patterned growth or sacrificial layer), cut it after release (mechanically or with a laser), or leave it whole and define the device electrostatically with patterned graphene gates."
+ },
+ "TextBox 151": {
+  "id": "q16-chain",
+  "file": "img/answers/q16-chain.jpg",
+  "w": 1200,
+  "h": 560,
+  "kind": "diagram",
+  "caption": "A twisted oxide/2D supercell holds tens of thousands of atoms or more, far beyond direct first-principles calculation. The answer is a chain of methods, each handing its results to the next, from interface chemistry to device transport."
+ },
+ "TextBox 153": {
+  "id": "q17-mlip",
+  "file": "img/answers/q17-mlip.jpg",
+  "w": 1200,
+  "h": 600,
+  "kind": "diagram",
+  "caption": "Machine-learned potentials trained on DFT reach close to DFT accuracy at a cost that grows linearly with system size, like classical force fields. Classical force fields struggle at oxide/2D interfaces, which mix ionic, covalent and van der Waals bonding. Qualitative."
+ },
+ "TextBox 10": {
+  "id": "o10-excitons",
+  "file": "img/answers/o10-excitons.jpg",
+  "w": 1200,
+  "h": 560,
+  "kind": "diagram",
+  "caption": "Left: an interlayer exciton in a 2D heterobilayer, with the electron in one layer and the hole in the other, so it carries an out-of-plane dipole. Right: a periodic potential imprinted by a twisted oxide forms a lattice of exciton traps. A high-k oxide also weakens the electron–hole binding."
+ },
+ "TextBox 11": {
+  "id": "o11-vacancies",
+  "file": "img/answers/o11-vacancies.jpg",
+  "w": 1200,
+  "h": 640,
+  "kind": "render",
+  "caption": "Oxygen vacancies (glowing) at the surface of a BaTiO₃ membrane under graphene. Each is a positively charged site that dopes the oxide and scatters carriers in the 2D layer. At twisted oxide interfaces, dislocation networks may instead give an ordered pattern."
+ },
+ "TextBox 14": {
+  "id": "o14-memory",
+  "file": "img/answers/o14-memory.jpg",
+  "w": 1200,
+  "h": 600,
+  "kind": "plot",
+  "caption": "A ferroelectric gate shifts the resistance peak of a graphene channel (the Dirac point) depending on which way the polarisation points, so the same gate voltage reads two resistances: a non-volatile memory. Partly switched domains give intermediate states, the basis of a memristor. Schematic curves."
+ },
+ "TextBox 16": {
+  "id": "o16-conduction",
+  "file": "img/answers/o16-conduction.jpg",
+  "w": 1200,
+  "h": 580,
+  "kind": "diagram",
+  "caption": "Ways for current to cross an ultrathin oxide between two electrodes: direct tunnelling (thinnest), field-assisted Fowler–Nordheim tunnelling, hopping through defect states such as oxygen vacancies, and conduction along a conducting surface or interface. Temperature, thickness and field tell them apart."
+ },
+ "TextBox 18": {
+  "id": "o18-temperature",
+  "file": "img/answers/o18-temperature.jpg",
+  "w": 1200,
+  "h": 600,
+  "kind": "plot",
+  "caption": "The Coulomb energy at the scale of the superlattice period, e²/(4πε₀ελ), here for ε = 5 and ε = 50, against the thermal energy at 4 K, 77 K and 300 K. Shorter periods give larger energy scales; screening by the oxide scales them down. Correlated phases need such energy scales to stay large compared with temperature (and the bandwidth small)."
+ },
+ "TextBox 184": {
+  "id": "o184-bring",
+  "file": "img/answers/o184-bring.jpg",
+  "w": 1200,
+  "h": 600,
+  "kind": "diagram",
+  "caption": "What each family brings. 2D materials: atomically clean, twistable interfaces, gating and a wide range of electronic phases. Transition-metal oxides: strong correlations and ferroic orders that persist to room temperature. Together: switchable, structured environments for quantum states."
+ },
+ "TextBox 20": {
+  "id": "o20-family",
+  "file": "img/answers/o20-family.jpg",
+  "w": 1200,
+  "h": 380,
+  "kind": "diagram",
+  "caption": "Candidate members of the hybrid family: any crystal that can be made as a free-standing membrane with a clean surface. Suggestions, grouped by family."
+ },
+ "TextBox 25": {
+  "id": "o25-assembled",
+  "file": "img/answers/o25-assembled.jpg",
+  "w": 1200,
+  "h": 900,
+  "kind": "render",
+  "caption": "An assembled crystal: graphene, hBN, 2H-TaS₂ and BaTiO₃ layers stacked in a chosen order, each at its own twist angle. Spacing exaggerated."
+ }
+}
