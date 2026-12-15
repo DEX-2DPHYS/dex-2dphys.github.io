@@ -200,7 +200,7 @@ function buildMenu() {
   menu = new THREE.Group(); scene.add(menu); menu.visible = false;
   const b1 = button('', 0.11, 0.034, () => setCopy({ full: 'faint', faint: 'off', off: 'full' }[S.copy]));
   b1.userData.label = () => ({ full: 'Digital copy: on', faint: 'Digital copy: faint', off: 'Digital copy: off' }[S.copy]);
-  const b2 = button('Redo the corners', 0.11, 0.034, () => startCalibration());
+  const b2 = button('Move the poster', 0.11, 0.034, () => startCalibration());
   const b3 = button('Put all back', 0.11, 0.034, () => { for (const v of Object.values(views)) v.putBack(); closeAnswer(); });
   menu.add(b1, b2, b3); b1.position.y = 0.04; b3.position.y = -0.04;
   menu.userData.refresh = () => b1.userData.draw(b1.userData.hover);
@@ -457,7 +457,7 @@ function activate(region) {
 }
 
 // ================================================================ calibration: two opposite corners
-const cal = { pts: [], markers: [] };
+const cal = { stuck: { left: null, right: null }, markers: [] };
 const hud = new THREE.Group(); camera.add(hud); hud.visible = false;
 let hudPanel = null;
 const hudButtons = [];
@@ -475,54 +475,74 @@ function setHud(text, buttons = []) {
 let hudTimer = 0;
 function hudFor(text, ms) { setHud(text); clearTimeout(hudTimer); hudTimer = setTimeout(() => { if (S.state === 'ready') setHud(null); }, ms); }
 function dropAnchor() { if (posterAnchor) { try { posterAnchor.delete(); } catch (e) { /* gone */ } posterAnchor = null; } }
+// placing the poster: the two controllers (or hands) span a framed rectangle with a faint copy of the poster in it, one at each
+// of two opposite corners (left up and right down, or the other way round). A trigger (or pinch) fixes that hand's corner,
+// pressed again it lets go; when both are fixed the poster is placed. With only one controller, it fixes one corner, then the other.
 function startCalibration() {
-  S.state = 'calib'; cal.pts = [];
+  S.state = 'calib'; cal.stuck = { left: null, right: null };
   for (const m of cal.markers) scene.remove(m); cal.markers = [];
   closeAnswer(); for (const v of Object.values(views)) if (v.open) v.putBack();
-  setHud(['Touch the poster’s TOP-LEFT corner',
-    'Hands: put thumb and index finger together on the corner of the paper (a pinch). Controllers: put the tip on the corner and pull the trigger.',
-    'Then the bottom-right corner. Any print size works; the poster must hang straight.']);
+  poster.visible = false;
+  setHud(['Place the poster',
+    'Hold the two controllers at opposite corners of the paper: left up and right down, or the other way round. A faint copy of the poster follows them.',
+    'Pull a trigger to fix that corner (pull it again to free it). With hands, pinch instead. The poster must hang straight.']);
   dropAnchor(); S.restoring = false;
 }
-// while the second corner is being looked for: the rectangle the poster would have, drawn from the first corner to the hand
 const calRect = new THREE.Group(); calRect.visible = false; scene.add(calRect);
 {
   const lm = new THREE.MeshBasicMaterial({ color: 0x3fd0ff, transparent: true, opacity: 0.95, toneMapped: false, depthWrite: false });
   for (let i = 0; i < 4; i++) calRect.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lm));
-  const fill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x3fd0ff, transparent: true, opacity: 0.1, toneMapped: false, depthWrite: false, side: THREE.DoubleSide }));
-  calRect.add(fill); calRect.userData.fill = fill;
 }
 let calLabel = null, calLabelText = '';
+const cornerDot = (col) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.012, 16, 12), new THREE.MeshBasicMaterial({ color: col, toneMapped: false })); m.visible = false; scene.add(m); return m; };
+const calDots = { left: cornerDot(0xffd45a), right: cornerDot(0xffd45a) };
+const handPtr = (h) => pointers.find((q) => q.kind === 'xr' && q.src && q.src.handedness === h);
+const otherSide = (h) => (h === 'left' ? 'right' : 'left');
 function calCursor(p) { return p.isHand ? new THREE.Vector3().setFromMatrixPosition(holdPose(p)) : tipPos(p); }
-function calPreview() {
-  const p = cal.who;
-  if (S.state !== 'calib' || cal.pts.length !== 1 || !p || (p.kind === 'xr' && !p.src)) { calRect.visible = false; if (calLabel) calLabel.visible = false; return; }
+function calCorner(h) {                                            // a fixed corner, else where that hand is now
+  if (cal.stuck[h]) return cal.stuck[h];
+  const p = handPtr(h); if (p) return calCursor(p);
+  const o = handPtr(otherSide(h)); if (o && cal.stuck[otherSide(h)]) return calCursor(o);   // one controller only: it does both corners
+  return null;
+}
+function calSolve() {
+  const a = calCorner('left'), b = calCorner('right'); if (!a || !b) return null;
   const head = new THREE.Vector3(); camera.getWorldPosition(head);
-  const r = solveCorners(cal.pts[0], calCursor(p), head);
-  if (!r.ok) { calRect.visible = false; if (calLabel) calLabel.visible = false; return; }
+  return solveCorners(a, b, head);
+}
+function calHide() { calRect.visible = false; if (calLabel) calLabel.visible = false; calDots.left.visible = calDots.right.visible = false; }
+function calPreview() {
+  if (S.state !== 'calib') { if (calRect.visible || calDots.left.visible || calDots.right.visible) calHide(); return; }
+  for (const h of ['left', 'right']) { const d = calDots[h]; d.visible = !!cal.stuck[h]; if (cal.stuck[h]) d.position.copy(cal.stuck[h]); }
+  const r = calSolve();
+  if (!r || !r.ok) { calRect.visible = false; poster.visible = false; if (calLabel) calLabel.visible = false; return; }
+  // the faint poster itself, in the rectangle
+  poster.position.copy(r.center); poster.quaternion.copy(r.quat); poster.visible = true;
+  if (P.w !== r.w || P.h !== r.h) setPosterSize(r.w, r.h);
+  for (const m of tileMats) { m.opacity = 0.3; m.visible = true; }
   calRect.position.copy(r.center); calRect.quaternion.copy(r.quat); calRect.visible = true;
   const w = r.w, h = r.h, t = 0.004, k = calRect.children;
-  const set = (m, x, y, sw, sh) => { m.position.set(x, y, 0.002); m.scale.set(sw, sh, 1); };
+  const set = (m, x, y, sw, sh) => { m.position.set(x, y, 0.003); m.scale.set(sw, sh, 1); };
   set(k[0], 0, h / 2, w + t, t); set(k[1], 0, -h / 2, w + t, t); set(k[2], -w / 2, 0, t, h); set(k[3], w / 2, 0, t, h);
-  set(calRect.userData.fill, 0, 0, w, h);
   const txt = `${(w * 100).toFixed(0)} × ${(h * 100).toFixed(0)} cm`;
   if (!calLabel) { calLabel = labelPanel(txt, { h: 0.03 }); calRect.add(calLabel); calLabelText = txt; }
   else if (txt !== calLabelText) { relabel(calLabel, txt, { h: 0.03 }); calLabelText = txt; }
-  calLabel.visible = true; calLabel.position.set(0, 0, 0.004);
+  calLabel.visible = true; calLabel.position.set(0, 0, 0.006);
 }
-function calPoint(p) {
-  cal.pts.push(p.clone());
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.01, 16, 12), new THREE.MeshBasicMaterial({ color: 0x3fd0ff }));
-  m.position.copy(p); scene.add(m); cal.markers.push(m);
-  if (cal.pts.length === 1) { setHud(['Now the BOTTOM-RIGHT corner', 'The opposite corner of the paper, the same way. The blue rectangle shows where the poster will be.']); return; }
+function calTrigger(p) {
+  const h = p.src && p.src.handedness === 'left' ? 'left' : 'right', o = otherSide(h);
+  if (!cal.stuck[h]) cal.stuck[h] = calCursor(p);
+  else if (!handPtr(o) && !cal.stuck[o]) cal.stuck[o] = calCursor(p);      // one controller: its second press fixes the other corner
+  else { cal.stuck[h] = null; return; }                                    // pressed again: let go of that corner
+  if (!cal.stuck.left || !cal.stuck.right) { setHud(['One corner fixed', 'Now the other corner: hold it there and pull that trigger (or pinch). Pull the first one again to move it.']); return; }
   const head = new THREE.Vector3(); camera.getWorldPosition(head);
-  const res = solveCorners(cal.pts[0], cal.pts[1], head);
-  for (const mm of cal.markers) scene.remove(mm); cal.markers = []; calRect.visible = false;
-  if (!res.ok) { cal.pts = []; setHud([res.why, 'Try again: the top-left corner first.']); return; }
-  placePoster(res.center, res.quat, res.w, res.h);
+  const res = solveCorners(cal.stuck.left, cal.stuck.right, head);
+  if (!res.ok) { cal.stuck = { left: null, right: null }; setHud([res.why, 'Try again: hold the controllers at two opposite corners.']); return; }
+  calHide();
+  placePoster(res.center, res.quat, res.w, res.h); setCopy(S.copy);
   S.msg = res.note;
   saveAnchor = { pos: res.center, quat: res.quat, w: res.w, h: res.h };
-  hudFor(['Poster found', res.note || 'Point at the stack picture or a question: the laser brightens over things that open. Pinch (or pull the trigger), or touch the paper. The menu is on your left wrist (turn the palm to you) or above the left controller.'], res.note ? 9000 : 4500);
+  hudFor(['Poster placed', res.note || 'Point at the stack picture or a question: the laser brightens over things that open. Pull the trigger (or pinch), or touch the paper. The menu is above the left controller, or on your left wrist (turn the palm to you).'], res.note ? 9000 : 4500);
 }
 // two opposite corners of a vertical poster -> centre, orientation (x right, y up, z out of the wall), size
 export function solveCorners(a, b, head) {
@@ -539,7 +559,7 @@ export function solveCorners(a, b, head) {
   const quat = new THREE.Quaternion().setFromRotationMatrix(m);
   const aspect = DATA ? DATA.size_m[0] / DATA.size_m[1] : 0.7073;
   const r = w / h / aspect;
-  const note = Math.abs(r - 1) > 0.1 ? `The corners give ${(w * 100).toFixed(0)} × ${(h * 100).toFixed(0)} cm, not the poster’s shape: if the copy does not line up, redo the corners.` : '';
+  const note = Math.abs(r - 1) > 0.1 ? `The corners give ${(w * 100).toFixed(0)} × ${(h * 100).toFixed(0)} cm, not the poster’s shape: if the copy does not line up, use "Move the poster" in the menu.` : '';
   return { ok: true, center: mid, quat, w, h, note };
 }
 function placePoster(center, quat, w, h) {
@@ -594,7 +614,7 @@ function anchorFrame(frame, ref) {
     if (pose) {
       const p = pose.transform.position, o = pose.transform.orientation;
       poster.position.set(p.x, p.y, p.z); poster.quaternion.set(o.x, o.y, o.z, o.w);
-      if (S.restoring) { S.restoring = false; placePoster(poster.position.clone(), poster.quaternion.clone(), P.w, P.h); hudFor(['Welcome back: the poster is where you left it', 'Not lined up? "Redo the corners" is in the menu on your left wrist or above the left controller.'], 5000); }
+      if (S.restoring) { S.restoring = false; placePoster(poster.position.clone(), poster.quaternion.clone(), P.w, P.h); hudFor(['Welcome back: the poster is where you left it', 'Not lined up? "Move the poster" in the menu (above the left controller, or on your left wrist) places it again. above the left controller, or on your left wrist.'], 5000); }
     }
   }
 }
@@ -688,7 +708,7 @@ function onDown(p, squeeze) {
   scene.updateMatrixWorld(true);
   if (S.state === 'calib' && p.kind !== 'mouse') {
     const hitB = pressHit(p); if (hitB) { hitB.userData.press(); return; }
-    cal.who = p; const hold = holdPose(p); calPoint(p.isHand ? new THREE.Vector3().setFromMatrixPosition(hold) : tipPos(p));
+    calTrigger(p);
     return;
   }
   const other = pointers.find((q) => q !== p && q.kind === 'xr' && q.src);
@@ -918,5 +938,5 @@ async function enterXR(mode, how = 'corners') {
   $('virtBtn').onclick = () => enterXR('immersive-ar', 'virtual');
   $('virtBtn').style.display = $('arBtn').style.display;
   $('vrBtn').onclick = () => enterXR('immersive-vr');
-  window.__poster = { two: () => two, startTwoHand, menu: () => menu, calRect, THREE, S, P, views, regions, poster, activate, solveCorners, placePoster, startCalibration, virtualPoster, calPoint, openAnswer, closeAnswer, pressables, view, camera, renderer, scene, setCopy, data: () => DATA, tilesLoaded: () => tilesLoaded, hud: () => hud.visible, pickGrab, startGrab, endGrab, onDown, onUp, pointers };
+  window.__poster = { two: () => two, startTwoHand, menu: () => menu, calRect, THREE, S, P, views, regions, poster, activate, solveCorners, placePoster, startCalibration, virtualPoster, calTrigger, openAnswer, closeAnswer, pressables, view, camera, renderer, scene, setCopy, data: () => DATA, tilesLoaded: () => tilesLoaded, hud: () => hud.visible, pickGrab, startGrab, endGrab, onDown, onUp, pointers };
 })();

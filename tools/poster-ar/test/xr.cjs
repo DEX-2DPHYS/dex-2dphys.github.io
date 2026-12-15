@@ -72,12 +72,12 @@ let st;
 
   const C = 'right';
   // put the controller tip (the target-ray origin) exactly at a point, pointing along dir; IWER poses the grip, so correct twice
-  const tipAt = async (x, y, z, dir = [0, 0, -1]) => {
+  const tipAt = async (x, y, z, dir = [0, 0, -1], hand = C) => {
     await ev((h, d) => {
       const P = window.__poster, T = P.THREE, c = window.__dev.controllers[h];
       const want = new T.Vector3(...d).normalize();
       c.quaternion.set(...new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, -1), want).toArray());
-    }, C, dir);
+    }, hand, dir);
     for (let k = 0; k < 4; k++) {
       await wait(160);
       await ev((h, X, Y, Z, d) => {
@@ -88,30 +88,38 @@ let st;
         const fix = new T.Quaternion().setFromUnitVectors(dw, new T.Vector3(...d).normalize());
         const q = new T.Quaternion(c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w).premultiply(fix);
         c.quaternion.set(q.x, q.y, q.z, q.w);
-      }, C, x, y, z, dir);
+      }, hand, x, y, z, dir);
     }
     await wait(160);
   };
-  const trigger = async (v) => { await ev((h, val) => window.__dev.controllers[h].updateButtonValue('trigger', val), C, v); await wait(220); };
-  const press = async () => { await trigger(1); await trigger(0); };
+  const trigger = async (v, hand = C) => { await ev((h, val) => window.__dev.controllers[h].updateButtonValue('trigger', val), hand, v); await wait(220); };
+  const press = async (hand = C) => { await trigger(1, hand); await trigger(0, hand); };
   const pt = (u, v, dz = 0) => [PAPER.cx + (u - 0.5) * PAPER.w, PAPER.cy + (0.5 - v) * PAPER.h, PAPER.z + dz];
 
-  await tipAt(...pt(0, 0)); await press();
-  ok('first corner taken, asks for the second', await ev(() => window.__poster.S.state === 'calib'));
-  await tipAt(...pt(0.7, 0.6)); await wait(300);
-  st = await ev(() => { const R = window.__poster.calRect; return { vis: R.visible, w: R.children[0].scale.x, h: R.children[2].scale.y }; });
-  ok('while looking for the second corner a rectangle shows where the poster will be', st.vis && Math.abs(st.w - 0.7 * PAPER.w - 0.004) < 0.006 && Math.abs(st.h - 0.6 * PAPER.h) < 0.006, JSON.stringify(st));
-  await shot('6a-xr-corner-rectangle');
-  await tipAt(...pt(1, 1)); await press(); await wait(300);
-  st = await ev(() => { const P = window.__poster; const e = new P.THREE.Euler().setFromQuaternion(P.poster.quaternion, 'YXZ'); return { pos: P.poster.position.toArray(), yaw: e.y * 180 / Math.PI, pitch: e.x * 180 / Math.PI, w: P.P.w, h: P.P.h, state: P.S.state }; });
-  ok('two corners: the poster lies on the paper (centre within 3 mm, square to the wall, A0 size)',
-    st.state === 'ready' && Math.hypot(st.pos[0] - PAPER.cx, st.pos[1] - PAPER.cy, st.pos[2] - PAPER.z) < 0.003 && Math.abs(st.yaw) < 0.3 && Math.abs(st.w - PAPER.w) < 0.003 && Math.abs(st.h - PAPER.h) < 0.003, JSON.stringify(st));
+  // the two controllers span a framed rectangle with a faint poster in it; each trigger fixes its corner
+  const L = 'left', R = 'right';
+  const posterState = () => ev(() => { const P = window.__poster; const e = new P.THREE.Euler().setFromQuaternion(P.poster.quaternion, 'YXZ'); return { pos: P.poster.position.toArray(), yaw: e.y * 180 / Math.PI, w: P.P.w, h: P.P.h, state: P.S.state, vis: P.poster.visible }; });
+  const onPaper = (st) => Math.hypot(st.pos[0] - PAPER.cx, st.pos[1] - PAPER.cy, st.pos[2] - PAPER.z) < 0.003 && Math.abs(st.yaw) < 0.3 && Math.abs(st.w - PAPER.w) < 0.003 && Math.abs(st.h - PAPER.h) < 0.003;
+  await tipAt(...pt(0.1, 0.2), undefined, L); await tipAt(...pt(0.8, 0.9), undefined, R); await wait(300);
+  st = await ev(() => { const P = window.__poster, Rr = P.calRect; return { rect: Rr.visible, w: Rr.children[0].scale.x, h: Rr.children[2].scale.y, poster: P.poster.visible, op: P.S.copy, state: P.S.state }; });
+  ok('the two controllers span a framed rectangle with a faint poster in it', st.state === 'calib' && st.rect && st.poster && Math.abs(st.w - 0.7 * PAPER.w - 0.004) < 0.006 && Math.abs(st.h - 0.7 * PAPER.h) < 0.006, JSON.stringify(st));
+  await shot('6a-xr-placing');
+  await tipAt(...pt(0, 0), undefined, L); await press(L);
+  await tipAt(...pt(0.3, 0.4), undefined, L);                       // the fixed corner stays when the controller moves on
+  await tipAt(...pt(1, 1), undefined, R); await wait(300);
+  st = await ev(() => { const Rr = window.__poster.calRect; return { w: Rr.children[0].scale.x, state: window.__poster.S.state }; });
+  ok('left trigger fixes the top-left corner; it stays when the controller moves', st.state === 'calib' && Math.abs(st.w - PAPER.w - 0.004) < 0.006, JSON.stringify(st));
+  await press(R); await wait(300);
+  st = await posterState();
+  ok('right trigger fixes the other corner: the poster lies on the paper (centre within 3 mm, square, A0)', st.state === 'ready' && onPaper(st), JSON.stringify(st));
 
-  // corners in the other diagonal (top-right first, then bottom-left) must give the same poster
+  // the other diagonal (right hand up, left hand down), right first; and a corner let go by pressing again
   await ev(() => window.__poster.startCalibration()); await wait(300);
-  await tipAt(...pt(1, 0)); await press(); await tipAt(...pt(0, 1)); await press(); await wait(300);
-  st = await ev(() => { const P = window.__poster; const e = new P.THREE.Euler().setFromQuaternion(P.poster.quaternion, 'YXZ'); return { pos: P.poster.position.toArray(), yaw: e.y * 180 / Math.PI, w: P.P.w }; });
-  ok('the other diagonal (top-right, bottom-left) gives the same poster', Math.hypot(st.pos[0] - PAPER.cx, st.pos[2] - PAPER.z) < 0.003 && Math.abs(st.yaw) < 0.3 && Math.abs(st.w - PAPER.w) < 0.003, JSON.stringify(st));
+  await tipAt(...pt(0.5, 0.5), undefined, L); await press(L); await press(L);
+  const freed = await ev(() => window.__poster.S.state === 'calib');
+  await tipAt(...pt(1, 0), undefined, R); await press(R); await tipAt(...pt(0, 1), undefined, L); await press(L); await wait(300);
+  st = await posterState();
+  ok('a corner pressed again is let go; right up + left down gives the same poster', freed && st.state === 'ready' && onPaper(st), JSON.stringify(st));
 
   ok('nothing drawn on the poster but the copy: no frames, tags or buttons', await ev(() => window.__poster.poster.children.length === 1 && window.__poster.calRect.visible === false), await ev(() => window.__poster.poster.children.length));
   ok('the menu rides above the left controller (3 buttons), not on the poster', await ev(() => { const m = window.__poster.menu(); return m.visible && m.children.length === 3 && m.parent === window.__poster.scene; }));
