@@ -29,6 +29,7 @@ let fail = 0; const ok = (name, cond, info = '') => { console.log((cond ? 'ok   
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAPER = { cx: 0.2, cy: 1.45, z: -0.9, w: 0.841, h: 1.189 };   // where the "paper" hangs, facing +z (the user stands at the origin)
 
+let st;
 (async () => {
   await new Promise((r) => srv.listening ? r() : srv.once('listening', r));
   const browser = await puppeteer.launch({
@@ -63,6 +64,7 @@ const PAPER = { cx: 0.2, cy: 1.45, z: -0.9, w: 0.841, h: 1.189 };   // where the
   await p.goto(base, { waitUntil: 'load' });
   for (let i = 0; i < 40 && !(await ev(() => window.__poster && window.__poster.tilesLoaded() === 4)); i++) await wait(250);
   ok('the page offers Start at the poster (immersive-ar)', await ev(() => document.getElementById('arBtn').style.display !== 'none'));
+  ok('see-through is the start: no Start in VR button where AR exists', await ev(() => document.getElementById('vrBtn').style.display === 'none'));
   await ev(() => { window.__dev.position.set(0, 1.6, 0); });
   await ev(() => document.getElementById('arBtn').click()); await wait(2500);
   ok('session started, asking for the corners', await ev(() => window.__poster.renderer.xr.isPresenting && window.__poster.S.state === 'calib' && window.__poster.hud()));
@@ -96,8 +98,12 @@ const PAPER = { cx: 0.2, cy: 1.45, z: -0.9, w: 0.841, h: 1.189 };   // where the
 
   await tipAt(...pt(0, 0)); await press();
   ok('first corner taken, asks for the second', await ev(() => window.__poster.S.state === 'calib'));
+  await tipAt(...pt(0.7, 0.6)); await wait(300);
+  st = await ev(() => { const R = window.__poster.calRect; return { vis: R.visible, w: R.children[0].scale.x, h: R.children[2].scale.y }; });
+  ok('while looking for the second corner a rectangle shows where the poster will be', st.vis && Math.abs(st.w - 0.7 * PAPER.w - 0.004) < 0.006 && Math.abs(st.h - 0.6 * PAPER.h) < 0.006, JSON.stringify(st));
+  await shot('6a-xr-corner-rectangle');
   await tipAt(...pt(1, 1)); await press(); await wait(300);
-  let st = await ev(() => { const P = window.__poster; const e = new P.THREE.Euler().setFromQuaternion(P.poster.quaternion, 'YXZ'); return { pos: P.poster.position.toArray(), yaw: e.y * 180 / Math.PI, pitch: e.x * 180 / Math.PI, w: P.P.w, h: P.P.h, state: P.S.state }; });
+  st = await ev(() => { const P = window.__poster; const e = new P.THREE.Euler().setFromQuaternion(P.poster.quaternion, 'YXZ'); return { pos: P.poster.position.toArray(), yaw: e.y * 180 / Math.PI, pitch: e.x * 180 / Math.PI, w: P.P.w, h: P.P.h, state: P.S.state }; });
   ok('two corners: the poster lies on the paper (centre within 3 mm, square to the wall, A0 size)',
     st.state === 'ready' && Math.hypot(st.pos[0] - PAPER.cx, st.pos[1] - PAPER.cy, st.pos[2] - PAPER.z) < 0.003 && Math.abs(st.yaw) < 0.3 && Math.abs(st.w - PAPER.w) < 0.003 && Math.abs(st.h - PAPER.h) < 0.003, JSON.stringify(st));
 
@@ -107,9 +113,16 @@ const PAPER = { cx: 0.2, cy: 1.45, z: -0.9, w: 0.841, h: 1.189 };   // where the
   st = await ev(() => { const P = window.__poster; const e = new P.THREE.Euler().setFromQuaternion(P.poster.quaternion, 'YXZ'); return { pos: P.poster.position.toArray(), yaw: e.y * 180 / Math.PI, w: P.P.w }; });
   ok('the other diagonal (top-right, bottom-left) gives the same poster', Math.hypot(st.pos[0] - PAPER.cx, st.pos[2] - PAPER.z) < 0.003 && Math.abs(st.yaw) < 0.3 && Math.abs(st.w - PAPER.w) < 0.003, JSON.stringify(st));
 
+  ok('nothing drawn on the poster but the copy: no frames, tags or buttons', await ev(() => window.__poster.poster.children.length === 1 && window.__poster.calRect.visible === false), await ev(() => window.__poster.poster.children.length));
+  ok('the menu rides above the left controller (3 buttons), not on the poster', await ev(() => { const m = window.__poster.menu(); return m.visible && m.children.length === 3 && m.parent === window.__poster.scene; }));
   // point at a question from 50 cm and pull the trigger: its answer opens beside it
   const qbox = await ev(() => window.__poster.data().questions.find((q) => q.answer === 'q2').box);
   const [qx, qy] = pt(qbox.x + qbox.w / 2, qbox.y + qbox.h / 2);
+  await tipAt(qx + 0.1, qy - 0.15, PAPER.z + 0.5, [-0.1, 0.15, -0.5]); await wait(300);
+  const hotQ = await ev(() => window.__poster.pointers.find((q) => q.kind === 'xr' && q.src && q.src.handedness === 'right').hot);
+  await tipAt(...pt(0.5, 0.03, 0.5)); await wait(300);
+  const hotBlank = await ev(() => window.__poster.pointers.find((q) => q.kind === 'xr' && q.src && q.src.handedness === 'right').hot);
+  ok('the laser glows over a question and not over the title', hotQ === true && hotBlank === false, JSON.stringify({ hotQ, hotBlank }));
   await tipAt(qx + 0.1, qy - 0.15, PAPER.z + 0.5, [-0.1, 0.15, -0.5]); await press(); await wait(400);
   ok('pointing at a question + trigger opens its answer', await ev(() => { const P = window.__poster; return P.poster.children.some((c) => c.userData && c.userData.press && c.geometry && c.geometry.parameters && c.geometry.parameters.width > 0.2); }));
   await press(); await wait(300);
@@ -155,6 +168,26 @@ const PAPER = { cx: 0.2, cy: 1.45, z: -0.9, w: 0.841, h: 1.189 };   // where the
   await ev(() => { const P = window.__poster; P.pressables.find((m) => typeof m.userData.label === 'function' && /Real spacing/.test(m.userData.label()) && m.parent.parent === P.views.stack.root).userData.press(); }); await wait(700);
   st = await ev(() => { const V = window.__poster.views.stack, z = V.layers.map((l) => l.g.position.z); return { gap: V.gap(), span: z[z.length - 1] - z[0] }; });
   ok('Real spacing 3.3 A: the stack closes up', Math.abs(st.gap - 3.3) < 1e-6 && st.span < 45, JSON.stringify(st));
+  // both grips on the stack, hands pulled apart: it grows around the point between the hands
+  const ctrlAt = async (h, x, y, z) => { for (let k = 0; k < 3; k++) { await wait(150); await ev((H, X, Y, Z) => { const P = window.__poster, T = P.THREE, q = P.pointers.find((s) => s.kind === 'xr' && s.src && s.src.handedness === H); const o = q.c.getWorldPosition(new T.Vector3()), c = window.__dev.controllers[H]; c.position.set(c.position.x + X - o.x, c.position.y + Y - o.y, c.position.z + Z - o.z); }, h, x, y, z); } };
+  const sc = await ev(() => { const V = window.__poster.views.stack; return { s: V.stack.scale.x, p: V.root.position.toArray() }; });
+  const [mx, my, mz] = [sc.p[0], sc.p[1], sc.p[2] + 0.15];
+  await ctrlAt('left', mx - 0.08, my, mz); await ctrlAt('right', mx + 0.08, my, mz);
+  await ev(() => window.__dev.controllers.left.updateButtonValue('squeeze', 1)); await wait(200);
+  await ev(() => window.__dev.controllers.right.updateButtonValue('squeeze', 1)); await wait(300);
+  const twoOn = await ev(() => !!window.__poster.two());
+  await ctrlAt('left', mx - 0.16, my, mz); await ctrlAt('right', mx + 0.16, my, mz); await wait(200);
+  st = await ev(() => { const V = window.__poster.views.stack; return { s: V.stack.scale.x, p: V.root.position.toArray() }; });
+  await ev(() => { window.__dev.controllers.left.updateButtonValue('squeeze', 0); window.__dev.controllers.right.updateButtonValue('squeeze', 0); }); await wait(300);
+  ok('both grips pulled apart: the stack doubles in size, pivoting between the hands', twoOn && Math.abs(st.s / sc.s - 2) < 0.06 && Math.abs((st.p[2] - mz) - 2 * (sc.p[2] - mz)) < 0.01 && !(await ev(() => !!window.__poster.two())), JSON.stringify({ twoOn, before: sc, after: st }));
+  await shot('7a-xr-stack-scaled');
+  await ctrlAt('left', mx - 0.16, my, mz); await ctrlAt('right', mx + 0.16, my, mz);
+  await ev(() => window.__dev.controllers.left.updateButtonValue('squeeze', 1)); await wait(200);
+  await ev(() => window.__dev.controllers.right.updateButtonValue('squeeze', 1)); await wait(300);
+  await ctrlAt('left', mx - 0.06, my, mz); await ctrlAt('right', mx + 0.06, my, mz); await wait(200);
+  st = await ev(() => window.__poster.views.stack.stack.scale.x);
+  await ev(() => { window.__dev.controllers.left.updateButtonValue('squeeze', 0); window.__dev.controllers.right.updateButtonValue('squeeze', 0); }); await wait(300);
+  ok('pushed together: smaller again', Math.abs(st / sc.s - 0.75) < 0.04, (st / sc.s).toFixed(3));
 
   // hands: the index fingertip touching a question on the paper opens it; a pinch holds a layer
   await ev(() => { window.__dev.primaryInputMode = 'hand'; }); await wait(800);
@@ -188,6 +221,22 @@ const PAPER = { cx: 0.2, cy: 1.45, z: -0.9, w: 0.841, h: 1.189 };   // where the
     await ev(() => { const H = window.__dev.hands.right; H.position.set(H.position.x, H.position.y + 0.25, H.position.z); }); await wait(400);
     await ev(() => window.__dev.hands.right.updatePinchValue(0)); await wait(500);
     ok('a pinch inside the top graphene holds it; lifted 25 cm it stays out', held && await ev(() => window.__poster.views.stack.layers.find((l) => l.lay.name === 'g2').free));
+    // the menu on the left wrist: shown when the palm faces the eyes, hidden otherwise
+    const palmTo = async (toEye) => ev((t) => {
+      const P = window.__poster, T = P.THREE, q = P.pointers.find((s) => s.isHand && s.src && s.src.handedness === 'left'); if (!q) return null;
+      const w = q.h.joints.wrist, H = window.__dev.hands.left;
+      const head = P.camera.getWorldPosition(new T.Vector3()), wp = w.getWorldPosition(new T.Vector3());
+      const palm = new T.Vector3(0, -1, 0).applyQuaternion(w.getWorldQuaternion(new T.Quaternion()));
+      const want = head.sub(wp).normalize().multiplyScalar(t ? 1 : -1);
+      const fix = new T.Quaternion().setFromUnitVectors(palm, want);
+      const hq = new T.Quaternion(H.quaternion.x, H.quaternion.y, H.quaternion.z, H.quaternion.w).premultiply(fix);
+      H.quaternion.set(hq.x, hq.y, hq.z, hq.w); return true;
+    }, toEye);
+    await palmTo(true); await wait(300); await palmTo(true); await wait(400);
+    const shown = await ev(() => window.__poster.menu().visible);
+    await palmTo(false); await wait(300); await palmTo(false); await wait(400);
+    const hidden = await ev(() => !window.__poster.menu().visible);
+    ok('hands: the menu shows on the left wrist when the palm faces you, and hides when it does not', shown && hidden, JSON.stringify({ shown, hidden }));
     await ev(() => { window.__dev.primaryInputMode = 'controller'; }); await wait(500);
   }
 
@@ -202,7 +251,7 @@ const PAPER = { cx: 0.2, cy: 1.45, z: -0.9, w: 0.841, h: 1.189 };   // where the
   await ev(() => { window.__dev.position.set(0, 1.6, 0); window.__dev.quaternion.set(0, 0, 0, 1); });
   await ev(() => document.getElementById('virtBtn').click()); await wait(2500);
   st = await ev(() => { const P = window.__poster; return { state: P.S.state, pos: P.poster.position.toArray() }; });
-  ok('Start with a virtual poster: it hangs 1.5 m ahead', st.state === 'ready' && Math.abs(st.pos[2] + 1.5) < 0.05 && Math.abs(st.pos[0]) < 0.05, JSON.stringify(st));
+  ok('Start with a virtual poster: it hangs 1.2 m ahead, in passthrough', st.state === 'ready' && await ev(() => window.__poster.scene.background === null) && Math.abs(st.pos[2] + 1.2) < 0.05 && Math.abs(st.pos[0]) < 0.05, JSON.stringify(st));
   await ev(() => window.__poster.renderer.xr.getSession().end()); await wait(500);
 
   const bad = errs.filter((e) => !/favicon/i.test(e));

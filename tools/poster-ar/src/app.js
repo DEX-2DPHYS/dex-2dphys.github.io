@@ -167,30 +167,14 @@ function buildPoster() {
   // regions you can activate: the two pop-outs and every question
   for (const p of DATA.popouts) regions.push({ kind: 'popout', id: p.id, box: p.box, data: p, label: p.label });
   for (const q of DATA.questions) regions.push({ kind: 'question', id: q.shape, box: q.box, data: q });
-  for (const r of regions) r.frame = frameMesh(r);
   setCopy(S.copy);
 }
 const regions = [];
-// a glowing outline around a region (in metres, rebuilt when the poster size changes)
-function frameMesh(r) {
-  const g = new THREE.Group(); poster.add(g);
-  const mat = new THREE.MeshBasicMaterial({ color: r.kind === 'popout' ? 0x3fd0ff : 0xffd45a, transparent: true, opacity: 0.5, toneMapped: false, depthWrite: false });
-  for (let i = 0; i < 4; i++) g.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat));
-  g.userData.mat = mat;
-  if (r.kind === 'popout') {
-    const tag = labelPanel('\u2726 ' + r.label, { h: 0.034, color: '#bff2ff', bg: 'rgba(8,30,44,0.9)', border: '#3fd0ff' });
-    g.add(tag); g.userData.tag = tag;
-  }
-  return g;
-}
+// region rectangles in metres (nothing is drawn on the poster: the laser brightens over them instead)
 function layoutFrames() {
   for (const r of regions) {
-    const g = r.frame, b = r.box, t = r.kind === 'popout' ? 0.005 : 0.003;
+    const b = r.box;
     const x0 = (b.x - 0.5) * P.w, x1 = (b.x + b.w - 0.5) * P.w, y0 = (0.5 - b.y) * P.h, y1 = (0.5 - b.y - b.h) * P.h;
-    const set = (m, cx, cy, w, h) => { m.position.set(cx, cy, 0.004); m.scale.set(w, h, 1); };
-    set(g.children[0], (x0 + x1) / 2, y0, x1 - x0 + t, t); set(g.children[1], (x0 + x1) / 2, y1, x1 - x0 + t, t);
-    set(g.children[2], x0, (y0 + y1) / 2, t, y0 - y1); set(g.children[3], x1, (y0 + y1) / 2, t, y0 - y1);
-    if (g.userData.tag) g.userData.tag.position.set(x1 - g.userData.tag.userData.size[0] / 2 - 0.01, y0 - 0.028, 0.006);
     r.rect = { x0, x1, y0, y1 };
   }
 }
@@ -198,9 +182,9 @@ function setCopy(mode) {
   S.copy = mode;
   const op = { full: 1, faint: 0.35, off: 0 }[mode];
   for (const m of tileMats) { m.opacity = op; m.visible = op > 0; }
-  if (toolbar) toolbar.userData.refresh();
+  if (menu) menu.userData.refresh();
 }
-function setPosterSize(w, h) { P.w = w; P.h = h; sheet.scale.set(w, h, 1); layoutFrames(); layoutToolbar(); }
+function setPosterSize(w, h) { P.w = w; P.h = h; sheet.scale.set(w, h, 1); layoutFrames(); }
 function posterLocal(world) { return poster.worldToLocal(world.clone()); }
 function regionAt(local) {                                     // local point on the poster plane -> region
   const u = local.x / P.w + 0.5, v = 0.5 - local.y / P.h;
@@ -210,20 +194,37 @@ function regionAt(local) {                                     // local point on
   return best;
 }
 
-// toolbar under the poster: copy mode, redo corners, put everything back
-let toolbar = null;
-function buildToolbar() {
-  toolbar = new THREE.Group(); poster.add(toolbar);
-  const b1 = button('', 0.2, 0.06, () => setCopy({ full: 'faint', faint: 'off', off: 'full' }[S.copy]));
+// the menu: never on the poster. It rides above the left controller, or on the left wrist when the palm faces you.
+let menu = null;
+function buildMenu() {
+  menu = new THREE.Group(); scene.add(menu); menu.visible = false;
+  const b1 = button('', 0.11, 0.034, () => setCopy({ full: 'faint', faint: 'off', off: 'full' }[S.copy]));
   b1.userData.label = () => ({ full: 'Digital copy: on', faint: 'Digital copy: faint', off: 'Digital copy: off' }[S.copy]);
-  const b2 = button('Redo the corners', 0.2, 0.06, () => startCalibration());
-  const b3 = button('Put all back', 0.2, 0.06, () => { for (const v of Object.values(views)) v.putBack(); closeAnswer(); });
-  const b4 = button('Virtual poster here', 0.2, 0.06, () => virtualPoster());
-  toolbar.add(b1, b2, b3, b4); b1.position.x = -0.32; b2.position.x = -0.107; b3.position.x = 0.107; b4.position.x = 0.32;
-  toolbar.userData.refresh = () => b1.userData.draw(b1.userData.hover);
-  toolbar.userData.refresh();
+  const b2 = button('Redo the corners', 0.11, 0.034, () => startCalibration());
+  const b3 = button('Put all back', 0.11, 0.034, () => { for (const v of Object.values(views)) v.putBack(); closeAnswer(); });
+  menu.add(b1, b2, b3); b1.position.y = 0.04; b3.position.y = -0.04;
+  menu.userData.refresh = () => b1.userData.draw(b1.userData.hover);
+  menu.userData.refresh();
 }
-function layoutToolbar() { if (toolbar) { toolbar.position.set(0, -P.h / 2 - 0.05, 0.03); toolbar.rotation.x = -0.35; } }
+const _mq = new THREE.Quaternion(), _mp = new THREE.Vector3(), _mc = new THREE.Vector3();
+function placeMenu() {                                                // follow the left hand; hide it when it is not offered
+  if (!menu) return;
+  const p = pointers.find((q) => q.kind === 'xr' && q.src && q.src.handedness === 'left');
+  if (!p || !renderer.xr.isPresenting || S.state === 'idle') { menu.visible = false; return; }
+  camera.getWorldPosition(_mc);
+  if (p.isHand) {
+    const w = (p.h.joints || {}).wrist; if (!w || !w.visible) { menu.visible = false; return; }
+    w.getWorldPosition(_mp); w.getWorldQuaternion(_mq);
+    const palm = new THREE.Vector3(0, -1, 0).applyQuaternion(_mq);              // the palm's normal (WebXR wrist: -y out of the palm)
+    const toEye = _mc.clone().sub(_mp).normalize();
+    if (palm.dot(toEye) < 0.55) { menu.visible = false; return; }
+    menu.position.copy(_mp).addScaledVector(palm, 0.05).addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(_mq), 0.07);
+  } else {
+    p.g.getWorldPosition(_mp); p.g.getWorldQuaternion(_mq);
+    menu.position.copy(_mp).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(_mq), 0.1);
+  }
+  menu.lookAt(_mc); menu.visible = true;
+}
 
 // ================================================================ atoms: one stack view (the poster's stack, or the combo box)
 const sphere = new THREE.IcosahedronGeometry(1, 1);
@@ -329,7 +330,8 @@ function makeView(id, spec, { height, yaw = -35 }) {
   function putBack() {
     if (!V.open || !V.home) return;
     const from = root.position.clone();
-    tween(0.6, (t) => { const e = ease(t); root.position.lerpVectors(from, V.home.pos, e); setScale(V.S0 * (1 - 0.75 * e)); }, () => { root.visible = false; V.open = false; reassemble(true); if (info) info.visible = false; });
+    const s1 = stack.scale.x;
+    tween(0.6, (t) => { const e = ease(t); root.position.lerpVectors(from, V.home.pos, e); setScale(s1 + (V.S0 * 0.25 - s1) * e); }, () => { root.visible = false; V.open = false; reassemble(true); if (info) info.visible = false; });
   }
   V.putBack = putBack;
   function reassemble(now) {
@@ -482,19 +484,45 @@ function startCalibration() {
     'Then the bottom-right corner. Any print size works; the poster must hang straight.']);
   dropAnchor(); S.restoring = false;
 }
+// while the second corner is being looked for: the rectangle the poster would have, drawn from the first corner to the hand
+const calRect = new THREE.Group(); calRect.visible = false; scene.add(calRect);
+{
+  const lm = new THREE.MeshBasicMaterial({ color: 0x3fd0ff, transparent: true, opacity: 0.95, toneMapped: false, depthWrite: false });
+  for (let i = 0; i < 4; i++) calRect.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lm));
+  const fill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x3fd0ff, transparent: true, opacity: 0.1, toneMapped: false, depthWrite: false, side: THREE.DoubleSide }));
+  calRect.add(fill); calRect.userData.fill = fill;
+}
+let calLabel = null, calLabelText = '';
+function calCursor(p) { return p.isHand ? new THREE.Vector3().setFromMatrixPosition(holdPose(p)) : tipPos(p); }
+function calPreview() {
+  const p = cal.who;
+  if (S.state !== 'calib' || cal.pts.length !== 1 || !p || (p.kind === 'xr' && !p.src)) { calRect.visible = false; if (calLabel) calLabel.visible = false; return; }
+  const head = new THREE.Vector3(); camera.getWorldPosition(head);
+  const r = solveCorners(cal.pts[0], calCursor(p), head);
+  if (!r.ok) { calRect.visible = false; if (calLabel) calLabel.visible = false; return; }
+  calRect.position.copy(r.center); calRect.quaternion.copy(r.quat); calRect.visible = true;
+  const w = r.w, h = r.h, t = 0.004, k = calRect.children;
+  const set = (m, x, y, sw, sh) => { m.position.set(x, y, 0.002); m.scale.set(sw, sh, 1); };
+  set(k[0], 0, h / 2, w + t, t); set(k[1], 0, -h / 2, w + t, t); set(k[2], -w / 2, 0, t, h); set(k[3], w / 2, 0, t, h);
+  set(calRect.userData.fill, 0, 0, w, h);
+  const txt = `${(w * 100).toFixed(0)} × ${(h * 100).toFixed(0)} cm`;
+  if (!calLabel) { calLabel = labelPanel(txt, { h: 0.03 }); calRect.add(calLabel); calLabelText = txt; }
+  else if (txt !== calLabelText) { relabel(calLabel, txt, { h: 0.03 }); calLabelText = txt; }
+  calLabel.visible = true; calLabel.position.set(0, 0, 0.004);
+}
 function calPoint(p) {
   cal.pts.push(p.clone());
   const m = new THREE.Mesh(new THREE.SphereGeometry(0.01, 16, 12), new THREE.MeshBasicMaterial({ color: 0x3fd0ff }));
   m.position.copy(p); scene.add(m); cal.markers.push(m);
-  if (cal.pts.length === 1) { setHud(['Now the BOTTOM-RIGHT corner', 'The opposite corner of the paper, the same way.']); return; }
+  if (cal.pts.length === 1) { setHud(['Now the BOTTOM-RIGHT corner', 'The opposite corner of the paper, the same way. The blue rectangle shows where the poster will be.']); return; }
   const head = new THREE.Vector3(); camera.getWorldPosition(head);
   const res = solveCorners(cal.pts[0], cal.pts[1], head);
-  for (const mm of cal.markers) scene.remove(mm); cal.markers = [];
+  for (const mm of cal.markers) scene.remove(mm); cal.markers = []; calRect.visible = false;
   if (!res.ok) { cal.pts = []; setHud([res.why, 'Try again: the top-left corner first.']); return; }
   placePoster(res.center, res.quat, res.w, res.h);
   S.msg = res.note;
   saveAnchor = { pos: res.center, quat: res.quat, w: res.w, h: res.h };
-  hudFor(['Poster found', res.note || 'Pinch a glowing region, or touch a question on the paper. "Redo the corners" is under the poster.'], res.note ? 9000 : 4500);
+  hudFor(['Poster found', res.note || 'Point at the stack picture or a question: the laser brightens over things that open. Pinch (or pull the trigger), or touch the paper. The menu is on your left wrist (turn the palm to you) or above the left controller.'], res.note ? 9000 : 4500);
 }
 // two opposite corners of a vertical poster -> centre, orientation (x right, y up, z out of the wall), size
 export function solveCorners(a, b, head) {
@@ -525,13 +553,13 @@ function virtualPoster() {
   dropAnchor(); S.restoring = false;
   const head = new THREE.Vector3(), dir = new THREE.Vector3();
   camera.getWorldPosition(head); camera.getWorldDirection(dir); dir.y = 0; dir.normalize();
-  const c = head.clone().addScaledVector(dir, 1.5); c.y = Math.max(1.35, head.y - 0.05);
+  const c = head.clone().addScaledVector(dir, 1.2); c.y = Math.max(1.35, head.y - 0.05);
   const z = dir.clone().negate(), y = new THREE.Vector3(0, 1, 0), x = new THREE.Vector3().crossVectors(y, z);
   const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
   for (const m of cal.markers) scene.remove(m); cal.markers = [];
   placePoster(c, quat, DATA.size_m[0], DATA.size_m[1]);
   setCopy('full');
-  hudFor(['A virtual poster hangs in front of you', 'Point at a glowing region or a question and pinch (or pull the trigger).'], 4500);
+  hudFor(['A virtual poster hangs in front of you', 'Point at the stack picture or a question: the laser brightens over things that open. Pinch, or pull the trigger.'], 4500);
 }
 
 // ---------------------------------------------------------------- remember the poster (spatial anchors, where the browser has them)
@@ -566,7 +594,7 @@ function anchorFrame(frame, ref) {
     if (pose) {
       const p = pose.transform.position, o = pose.transform.orientation;
       poster.position.set(p.x, p.y, p.z); poster.quaternion.set(o.x, o.y, o.z, o.w);
-      if (S.restoring) { S.restoring = false; placePoster(poster.position.clone(), poster.quaternion.clone(), P.w, P.h); hudFor(['Welcome back: the poster is where you left it', 'Not lined up? "Redo the corners" is under the poster.'], 5000); }
+      if (S.restoring) { S.restoring = false; placePoster(poster.position.clone(), poster.quaternion.clone(), P.w, P.h); hudFor(['Welcome back: the poster is where you left it', 'Not lined up? "Redo the corners" is in the menu on your left wrist or above the left controller.'], 5000); }
     }
   }
 }
@@ -574,12 +602,13 @@ function anchorFrame(frame, ref) {
 // ================================================================ input: hands, controllers, mouse
 const pointers = [];
 const ray = new THREE.Raycaster();
+const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -0.5);   // spans z 0..-1
 function makeLine() {
-  const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]);
-  const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.6 }));
-  l.visible = false; scene.add(l);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.006, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); dot.visible = false; scene.add(dot);
-  return { l, dot };
+  const l = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  l.visible = false; l.renderOrder = 12; scene.add(l);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  dot.visible = false; dot.renderOrder = 12; scene.add(dot);
+  return { l, dot, glow: 0 };
 }
 for (let i = 0; i < 2; i++) {
   const c = renderer.xr.getController(i), g = renderer.xr.getControllerGrip(i), h = renderer.xr.getHand(i);
@@ -589,8 +618,8 @@ for (let i = 0; i < 2; i++) {
   c.addEventListener('disconnected', () => { p.src = null; endGrab(p); });
   c.addEventListener('selectstart', () => onDown(p, false));
   c.addEventListener('selectend', () => onUp(p));
-  c.addEventListener('squeezestart', () => onDown(p, true));
-  c.addEventListener('squeezeend', () => onUp(p));
+  c.addEventListener('squeezestart', () => { p.gripDown = true; onDown(p, true); });
+  c.addEventListener('squeezeend', () => { p.gripDown = false; onUp(p); });
   pointers.push(p);
 }
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _q = new THREE.Quaternion();
@@ -659,15 +688,43 @@ function onDown(p, squeeze) {
   scene.updateMatrixWorld(true);
   if (S.state === 'calib' && p.kind !== 'mouse') {
     const hitB = pressHit(p); if (hitB) { hitB.userData.press(); return; }
-    const hold = holdPose(p); calPoint(p.isHand ? new THREE.Vector3().setFromMatrixPosition(hold) : tipPos(p));
+    cal.who = p; const hold = holdPose(p); calPoint(p.isHand ? new THREE.Vector3().setFromMatrixPosition(hold) : tipPos(p));
     return;
   }
+  const other = pointers.find((q) => q !== p && q.kind === 'xr' && q.src);
+  if (squeeze && other && other.gripDown && startTwoHand(p, other)) return;
   const b = pressHit(p); if (b) { b.userData.press(); return; }
   const g = pickGrab(p, squeeze);
   if (g) { startGrab(p, g); return; }
+  if (other && other.down && other.grab && startTwoHand(p, other)) return;
   const reg = posterHit(p); if (reg) activate(reg.region);
 }
-function onUp(p) { p.down = false; endGrab(p); }
+function onUp(p) { p.down = false; endGrab(p); if (two && (two.a === p || two.b === p)) two = null; }
+// both hands on a structure: the point between them is the pivot; spreading the hands scales, turning them turns it
+let two = null;
+function handPoint(p) { return new THREE.Vector3().setFromMatrixPosition(holdPose(p)); }
+function startTwoHand(p, o) {
+  let V = (o.grab && o.grab.V) || (p.grab && p.grab.V);
+  const a = handPoint(o), b = handPoint(p), mid = a.clone().add(b).multiplyScalar(0.5);
+  if (!V) {                                                         // nothing held: the nearest structure that is out
+    let best = 1.5;
+    for (const W of Object.values(views)) { if (!W.open) continue; const d = W.root.getWorldPosition(new THREE.Vector3()).distanceTo(mid); if (d < best) { best = d; V = W; } }
+  }
+  if (!V) return false;
+  endGrab(o); endGrab(p);
+  two = { V, a: o, b: p, mid0: mid, v0: b.clone().sub(a), pos0: V.root.position.clone(), q0: V.root.quaternion.clone(), s0: V.stack.scale.x };
+  return true;
+}
+function twoHandUpdate() {
+  const T = two; if (!T) return;
+  if (!T.V.open || (T.a.kind === 'xr' && !T.a.src) || (T.b.kind === 'xr' && !T.b.src)) { two = null; return; }
+  const a = handPoint(T.a), b = handPoint(T.b), mid = a.clone().add(b).multiplyScalar(0.5), v = b.clone().sub(a);
+  const sNew = clamp(T.s0 * v.length() / Math.max(1e-3, T.v0.length()), T.V.S0 * 0.15, T.V.S0 * 8), k = sNew / T.s0;
+  const dq = new THREE.Quaternion().setFromUnitVectors(T.v0.clone().normalize(), v.clone().normalize());
+  T.V.root.quaternion.copy(dq).multiply(T.q0);
+  T.V.root.position.copy(T.pos0).sub(T.mid0).applyQuaternion(dq).multiplyScalar(k).add(mid);
+  T.V.setScale(sNew);
+}
 function startGrab(p, g) {
   const obj = g.kind === 'stack' ? g.V.root : g.L.g;
   obj.updateMatrixWorld(true);
@@ -771,14 +828,22 @@ function hover() {
     if (p.kind === 'xr' && (!p.src || !renderer.xr.isPresenting)) { if (p.vis) { p.vis.l.visible = p.vis.dot.visible = false; } continue; }
     const r = pointerRay(p); if (!r) continue;
     ray.ray.copy(r);
-    let end = null;
+    let end = null, hot = false;
     const b = pressHit(p);
-    if (b) { b.userData.hoverNow = true; const hh = ray.intersectObject(b, false)[0]; end = hh ? hh.point : null; }
-    else if (!p.grab) { const ph = posterHit(p); if (ph && ph.region) { ph.region.hoverNow = true; end = ph.point; } }
+    if (b) { b.userData.hoverNow = true; hot = true; const hh = ray.intersectObject(b, false)[0]; end = hh ? hh.point : null; }
+    else if (!p.grab && !two) {
+      const g = S.state === 'ready' ? pickGrab(p, false) : null;
+      if (g) { hot = true; if (g.d > 0) end = r.origin.clone().addScaledVector(r.direction, g.d); }
+      else { const ph = posterHit(p); if (ph) { end = ph.point; if (ph.region) { ph.region.hoverNow = true; hot = true; } } }
+    }
+    p.hot = hot;
     if (p.vis) {
-      const len = end ? end.distanceTo(r.origin) : 0.25;
-      p.vis.l.visible = !p.grab; p.vis.l.position.copy(r.origin); p.vis.l.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), r.direction); p.vis.l.scale.set(1, 1, len);
-      p.vis.dot.visible = !!end; if (end) p.vis.dot.position.copy(end);
+      const v = p.vis, len = end ? end.distanceTo(r.origin) : 0.35;
+      v.glow += ((hot ? 1 : 0) - v.glow) * 0.35;
+      const rad = 0.0007 + 0.0016 * v.glow;
+      v.l.visible = !p.grab && !two; v.l.position.copy(r.origin); v.l.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), r.direction); v.l.scale.set(rad, rad, len);
+      v.l.material.opacity = 0.28 + 0.62 * v.glow; v.l.material.color.setRGB(0.55 + 0.45 * v.glow, 0.85 + 0.15 * v.glow, 1);
+      v.dot.visible = !!end && v.l.visible; if (end) { v.dot.position.copy(end); v.dot.scale.setScalar(0.004 + 0.006 * v.glow); }
     }
   }
   for (const m of pressables) if (m.userData.draw && m.userData.hoverNow !== m.userData.hover) { m.userData.hover = m.userData.hoverNow; m.userData.draw(m.userData.hover); }
@@ -793,12 +858,7 @@ renderer.setAnimationLoop((time, frame) => {
   if (frame) anchorFrame(frame, renderer.xr.getReferenceSpace());
   scene.updateMatrixWorld(true);
   for (const p of pointers) { if (p.grab) updateGrab(p); if (p.kind === 'xr' && p.src && S.state === 'ready') pokePoster(p); }
-  const pulse = 0.35 + 0.25 * Math.sin(time * 0.004);
-  for (const r of regions) {
-    const m = r.frame.userData.mat;
-    m.opacity = r.hoverNow ? 0.95 : (r.kind === 'popout' ? pulse + 0.2 : (S.copy === 'off' ? 0.35 : 0.16));
-    if (r.frame.userData.tag) r.frame.userData.tag.visible = !(views[r.id] && views[r.id].open);
-  }
+  placeMenu(); twoHandUpdate(); calPreview();
   for (const V of Object.values(views)) V.update(camera, dt);
   hover();
   renderer.render(scene, camera);
@@ -820,7 +880,7 @@ async function enterXR(mode, how = 'corners') {
     await renderer.xr.setSession(session);
     $('ui').style.display = 'none';
     anchorTried = false; S.wantAnchor = how === 'corners';
-    session.addEventListener('end', () => { scene.background = DESK_BG; $('ui').style.display = ''; setHud(null); posterAnchor = null; S.restoring = false; for (const p of pointers) endGrab(p); });
+    session.addEventListener('end', () => { two = null; scene.background = DESK_BG; $('ui').style.display = ''; setHud(null); posterAnchor = null; S.restoring = false; for (const p of pointers) endGrab(p); });
     setTimeout(() => {
       if (how === 'virtual' || mode === 'immersive-vr') { S.state = 'ready'; virtualPoster(); return; }
       if (!S.restoring && !posterAnchor) startCalibration();
@@ -831,7 +891,7 @@ async function enterXR(mode, how = 'corners') {
 // ================================================================ boot
 (async () => {
   DATA = await (await fetch(DATA_URL)).json();
-  buildPoster(); buildToolbar();
+  buildPoster(); buildMenu();
   const pv = makeView('stack', Object.assign(posterStack({ L: 46, gap: 9, twist: 10 }), { make: (o) => posterStack(Object.assign({ L: 46, gap: 9, twist: 10 }, o)) }), { height: 0.5 });
   const cv = makeView('families', Object.assign(comboStack({ L: 23, gap: 3.3, twist: 10 }), { make: (o) => comboStack(Object.assign({ L: 23, gap: 3.3, twist: 10 }, o)) }), { height: 0.24 });
   pv.S0base = pv.S0; cv.S0base = cv.S0;
@@ -842,7 +902,7 @@ async function enterXR(mode, how = 'corners') {
       { text: about.q, size: 42, weight: 700, color: '#fff', gap: 12, chip: { text: ct, bg: cb } },
       ...(about.sub ? [{ text: about.sub, size: 32, color: '#aeb8c6', gap: 16 }] : []),
       { text: about.answer.join(' '), size: 34, color: '#eef2f7', gap: 16 },
-      { text: 'Grab a layer (pinch inside it) to pull it out or turn it; let go near its place and it clicks back in. Turn a BaTiO₃ layer and watch the moiré glow and its period change. The ring underneath moves the whole stack.', size: 30, color: '#9fe8ff', gap: 0 },
+      { text: 'Grab a layer (pinch inside it) to pull it out or turn it; let go near its place and it clicks back in. Turn a BaTiO₃ layer and watch the moiré glow and its period change. The ring underneath moves the whole stack. Both grips (or a pinch with the other hand while you hold it), pulled apart: bigger; together: smaller.', size: 30, color: '#9fe8ff', gap: 0 },
     ], { width: 0.3, px: 1300 }));
   }
   // desktop preview: a poster on a virtual wall
@@ -851,12 +911,12 @@ async function enterXR(mode, how = 'corners') {
   if (navigator.xr) {
     const ar = await navigator.xr.isSessionSupported('immersive-ar').catch(() => false);
     const vr = await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
-    $('arBtn').style.display = ar ? '' : 'none'; $('vrBtn').style.display = vr ? '' : 'none';
-    $('status').textContent = ar ? 'Ready. Put the headset on in front of the poster and press Start.' : (vr ? 'No see-through mode here: Start in VR shows a virtual poster.' : 'No headset found: this is the desktop preview.');
+    $('arBtn').style.display = ar ? '' : 'none'; $('vrBtn').style.display = (vr && !ar) ? '' : 'none';
+    $('status').textContent = ar ? 'Ready. Put the headset on in front of the poster and press Start.' : (vr ? 'No see-through mode here: Start in VR shows a virtual poster in a dark room.' : 'No headset found: this is the desktop preview.');
   } else $('status').textContent = 'No WebXR in this browser: this is the desktop preview.';
   $('arBtn').onclick = () => enterXR('immersive-ar', 'corners');
   $('virtBtn').onclick = () => enterXR('immersive-ar', 'virtual');
   $('virtBtn').style.display = $('arBtn').style.display;
   $('vrBtn').onclick = () => enterXR('immersive-vr');
-  window.__poster = { THREE, S, P, views, regions, poster, activate, solveCorners, placePoster, startCalibration, virtualPoster, calPoint, openAnswer, closeAnswer, pressables, view, camera, renderer, scene, setCopy, data: () => DATA, tilesLoaded: () => tilesLoaded, hud: () => hud.visible, pickGrab, startGrab, endGrab, onDown, onUp, pointers };
+  window.__poster = { two: () => two, startTwoHand, menu: () => menu, calRect, THREE, S, P, views, regions, poster, activate, solveCorners, placePoster, startCalibration, virtualPoster, calPoint, openAnswer, closeAnswer, pressables, view, camera, renderer, scene, setCopy, data: () => DATA, tilesLoaded: () => tilesLoaded, hud: () => hud.visible, pickGrab, startGrab, endGrab, onDown, onUp, pointers };
 })();
