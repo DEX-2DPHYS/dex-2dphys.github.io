@@ -614,7 +614,7 @@ function anchorFrame(frame, ref) {
     if (pose) {
       const p = pose.transform.position, o = pose.transform.orientation;
       poster.position.set(p.x, p.y, p.z); poster.quaternion.set(o.x, o.y, o.z, o.w);
-      if (S.restoring) { S.restoring = false; placePoster(poster.position.clone(), poster.quaternion.clone(), P.w, P.h); hudFor(['Welcome back: the poster is where you left it', 'Not lined up? "Move the poster" in the menu (above the left controller, or on your left wrist) places it again. above the left controller, or on your left wrist.'], 5000); }
+      if (S.restoring) { S.restoring = false; placePoster(poster.position.clone(), poster.quaternion.clone(), P.w, P.h); hudFor(['Welcome back: the poster is where you left it', 'Not lined up? "Move the poster" in the menu (above the left controller, or on your left wrist) places it again.'], 5000); }
     }
   }
 }
