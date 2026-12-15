@@ -200,7 +200,7 @@ function buildMenu() {
   menu = new THREE.Group(); scene.add(menu); menu.visible = false;
   const b1 = button('', 0.11, 0.034, () => setCopy({ full: 'faint', faint: 'off', off: 'full' }[S.copy]));
   b1.userData.label = () => ({ full: 'Digital copy: on', faint: 'Digital copy: faint', off: 'Digital copy: off' }[S.copy]);
-  const b2 = button('Move the poster', 0.11, 0.034, () => startCalibration());
+  const b2 = button('Put up poster', 0.11, 0.034, () => startCalibration());
   const b3 = button('Put all back', 0.11, 0.034, () => { for (const v of Object.values(views)) v.putBack(); closeAnswer(); });
   menu.add(b1, b2, b3); b1.position.y = 0.04; b3.position.y = -0.04;
   menu.userData.refresh = () => b1.userData.draw(b1.userData.hover);
@@ -559,7 +559,7 @@ export function solveCorners(a, b, head) {
   const quat = new THREE.Quaternion().setFromRotationMatrix(m);
   const aspect = DATA ? DATA.size_m[0] / DATA.size_m[1] : 0.7073;
   const r = w / h / aspect;
-  const note = Math.abs(r - 1) > 0.1 ? `The corners give ${(w * 100).toFixed(0)} × ${(h * 100).toFixed(0)} cm, not the poster’s shape: if the copy does not line up, use "Move the poster" in the menu.` : '';
+  const note = Math.abs(r - 1) > 0.1 ? `The corners give ${(w * 100).toFixed(0)} × ${(h * 100).toFixed(0)} cm, not the poster’s shape: if the copy does not line up, use "Put up poster" in the menu.` : '';
   return { ok: true, center: mid, quat, w, h, note };
 }
 function placePoster(center, quat, w, h) {
@@ -614,7 +614,7 @@ function anchorFrame(frame, ref) {
     if (pose) {
       const p = pose.transform.position, o = pose.transform.orientation;
       poster.position.set(p.x, p.y, p.z); poster.quaternion.set(o.x, o.y, o.z, o.w);
-      if (S.restoring) { S.restoring = false; placePoster(poster.position.clone(), poster.quaternion.clone(), P.w, P.h); hudFor(['Welcome back: the poster is where you left it', 'Not lined up? "Move the poster" in the menu (above the left controller, or on your left wrist) places it again.'], 5000); }
+      if (S.restoring) { S.restoring = false; placePoster(poster.position.clone(), poster.quaternion.clone(), P.w, P.h); hudFor(['Welcome back: the poster is where you left it', 'Not lined up? "Put up poster" in the menu (above the left controller, or on your left wrist) places it again.'], 5000); }
     }
   }
 }
