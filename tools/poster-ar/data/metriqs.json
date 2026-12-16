@@ -152,7 +152,7 @@
     "h": 0.0293
    },
    "text": "Can we induce new exciton states with hybrid heterostructures?",
-   "answer": null
+   "answer": "q21"
   },
   {
    "shape": "TextBox 132",
@@ -188,7 +188,7 @@
     "h": 0.0315
    },
    "text": "How will oxygen vacancies and dislocation networks influence the 2D properties",
-   "answer": null
+   "answer": "q18"
   },
   {
    "shape": "TextBox 14",
@@ -200,7 +200,7 @@
     "h": 0.0394
    },
    "text": "Can we use the ferroic switching to create better 2D memristors and memory devices",
-   "answer": null
+   "answer": "q20"
   },
   {
    "shape": "TextBox 114",
@@ -284,7 +284,7 @@
     "h": 0.0451
    },
    "text": "What are the conduction mechanisms in ultrathin TMO membranes, and how can we control them in a real device?",
-   "answer": null
+   "answer": "q19"
   },
   {
    "shape": "TextBox 18",
@@ -296,7 +296,7 @@
     "h": 0.0531
    },
    "text": "Can we predict conditions and materials stacks for raising the temperature where correlated phases exist for the hybrid metamaterials?",
-   "answer": null
+   "answer": "q23"
   },
   {
    "shape": "TextBox 184",
@@ -308,7 +308,7 @@
     "h": 0.0372
    },
    "text": "What do 2D materials and Transition Metal Oxides each bring to the hybrid metamaterials of METRIQS?",
-   "answer": null
+   "answer": "q22"
   },
   {
    "shape": "TextBox 20",
@@ -320,7 +320,7 @@
     "h": 0.0451
    },
    "text": "Which other crystals, materials and systems can be brought into the METRIQS hybrid heterostructure family?",
-   "answer": null
+   "answer": "q24"
   },
   {
    "shape": "TextBox 25",
@@ -332,7 +332,7 @@
     "h": 0.0451
    },
    "text": "Can we learn to predict and assemble arbitrary crystals to any thickness, with any properties, for any application?",
-   "answer": null
+   "answer": "q25"
   }
  ],
  "answers": {
@@ -347,7 +347,14 @@
    "thoughts": [
     "2D crystals twist so well because their surfaces have no dangling bonds and are atomically flat over large areas. Transition-metal-oxide (TMO) membranes are different. They are grown on a crystal, then released by dissolving a sacrificial layer, so their surfaces have chemically active terminations, adsorbates, and wrinkles or strain from the release.",
     "What decides it is the interface, not the bulk: how flat the membrane is, how clean, and which atomic layer ends the surface."
-   ]
+   ],
+   "refs": [
+    "Li et al. (incl. Pryds), Adv. Mater. 2022",
+    "Sánchez-Santolino et al. (incl. García-Hernández, Santamaría), Nature 2024",
+    "Harikrishnan et al., Adv. Mater. 2026",
+    "Pryds, Park, Jespersen & Yun, APL Mater. 2024"
+   ],
+   "draft": false
   },
   "q2": {
    "n": 2,
@@ -355,12 +362,17 @@
    "sub": "",
    "chip": "open",
    "answer": [
-    "We have shown using molecular dynamics with ML-potentials, trained by DFT data, that both 2D materials on TMO membranes as well as TMO on TMO can exhibit superlubricity. While we have not taken atomic steps into account computationally yet, we recently found experimentally by AFM manispulthat TMO membranes can indeed slide on TMO bulk materials, even without an intermediate 2D layer. (Dec 2026)"
+    "We have shown using molecular dynamics with ML-potentials, trained by DFT data, that both 2D materials on TMO membranes as well as TMO on TMO can exhibit superlubricity. While we have not taken atomic steps into account computationally yet, we recently found experimentally by AFM manipulation that TMO membranes can indeed slide on TMO bulk materials, even without an intermediate 2D layer. (Dec 2026)"
    ],
    "thoughts": [
     "Structural superlubricity appears when two crystalline surfaces are incommensurate: the lateral forces from the individual atoms cancel, and friction almost disappears. A square perovskite lattice on a hexagonal 2D lattice is incommensurate at almost any angle, which is promising.",
     "Working against it are chemical bonding to the oxide surface, atomic steps, edges and trapped contamination, all of which can pin the interface. Between two 3D oxides you would normally expect strong bonding, perhaps unless a 2D layer separates them."
-   ]
+   ],
+   "refs": [
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)",
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": false
   },
   "q3": {
    "n": 3,
@@ -368,12 +380,17 @@
    "sub": "",
    "chip": "open",
    "answer": [
-    "We originally hypnotized that two 2D layers are necessary to give similar freedom of sliding as for 2D materials - here the 2D materials act as \"skin\" for the more rough and chemically active TMO surfaces. Maybe we dont need 2 layers. Maybe not at all? Experiments are ongoing (Dec 2026)"
+    "We originally hypothesised that two 2D layers are necessary to give similar freedom of sliding as for 2D materials - here the 2D materials act as \"skin\" for the more rough and chemically active TMO surfaces. Maybe we dont need 2 layers. Maybe not at all? Experiments are ongoing (Dec 2026)"
    ],
    "thoughts": [
     "If friction is low enough, a 2D layer becomes a bearing, and an oxide membrane on top of it can be rotated after the device is built. Twist angle then becomes a knob you can turn in one sample, instead of being fixed at fabrication.",
     "The catches: friction torque grows with contact area, edges can pin, and stacks tend to relax towards commensurate “lock-in” angles."
-   ]
+   ],
+   "refs": [
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)",
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": false
   },
   "q4": {
    "n": 4,
@@ -386,7 +403,11 @@
    "thoughts": [
     "A thin spacer such as hBN or graphene between the oxide and the active 2D layer weakens their coupling, but not every type equally. Orbital hybridisation and tunnelling die off within one or two layers. An electrostatic moiré potential of period λ decays more gently, roughly as exp(−2πd/λ), so long-period potentials reach further.",
     "A 2D spacer also swaps a sticky oxide surface for an atomically flat, inert one, which should help sliding."
-   ]
+   ],
+   "refs": [
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": false
   },
   "q5": {
    "n": 5,
@@ -399,7 +420,11 @@
    "thoughts": [
     "Twisting moves the two layers’ Brillouin zones relative to each other. At large angles, electrons and phonons can no longer cross between the layers while conserving momentum, so the layers decouple. Twist is continuous, whereas spacer thickness comes in whole layers.",
     "Twist also sets the moiré period, though, so it changes what the coupling looks like as well as how strong it is."
-   ]
+   ],
+   "refs": [
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": false
   },
   "q6": {
    "n": 6,
@@ -407,12 +432,17 @@
    "sub": "",
    "chip": "yes",
    "answer": [
-    "Dual graphene gates give independent control of density and displacement field, a standard technique for 2D devices. What is new is calibrating that control through a high-k, nonlinear oxide, which we see as an opportunity as much as a complication."
+    "Dual graphene gates give independent control of density and displacement field, a standard technique for 2D devices. What is new is calibrating that control through a high-k, nonlinear oxide, which we see as an opportunity as much as a complication. Oxide membranes already work well as gate dielectrics for 2D channels: SrTiO₃ membranes on MoS₂ reach an equivalent oxide thickness below 1 nm."
    ],
    "thoughts": [
     "With a gate above and a gate below, you can set the carrier density and the displacement field independently. Graphene makes an excellent gate: it is atomically flat, nearly transparent, and can sit directly on an oxide.",
     "The twist here is the dielectric. Oxides such as SrTiO₃ have a huge dielectric constant (tens of thousands at low temperature), and it depends strongly on field and temperature. You get large fields from small voltages, but the response is nonlinear and can be hysteretic."
-   ]
+   ],
+   "refs": [
+    "Huang et al., Nature 2022",
+    "Puebla et al. (incl. García-Hernández, Santamaría), Nano Lett. 2022"
+   ],
+   "draft": false
   },
   "q7": {
    "n": 7,
@@ -425,20 +455,29 @@
    "thoughts": [
     "An imprinted potential matters most where the energy scales are small, which means flat or narrow bands, near-degenerate phases, and materials that respond strongly to charge or strain.",
     "Candidates: graphene multilayers (flat bands, correlated phases), semiconducting TMDs such as WSe₂ (strong interactions, excitons), 2D ferromagnets with strong spin–orbit coupling (skyrmions), and 2D superconductors."
-   ]
+   ],
+   "refs": [
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026",
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)"
+   ],
+   "draft": false
   },
   "q8": {
    "n": 8,
    "q": "Can we control Coulomb scattering separately from correlations, using high-k dielectric TMOs and graphene as screening layers?",
    "sub": "",
-   "chip": "open",
+   "chip": "partly",
    "answer": [
-    "In principle yes: screening affects disorder and interactions differently, and oxides add a tunable screening layer. Whether the two can be separated cleanly in a real device has not been tested yet."
+    "In principle yes: screening affects disorder and interactions differently, and oxides add a tunable screening layer. The first half has been shown: a thin freestanding BaTiO₃ dielectric screens the charged scatterers under monolayer MoS₂, giving mobilities comparable with hBN. Whether disorder and correlations can be tuned separately in a real device has not been tested yet."
    ],
    "thoughts": [
     "Charged-impurity scattering, which limits mobility, comes from the long-range Coulomb interaction. Correlated phases depend on the interaction at the scale of the electron spacing or the moiré cell.",
     "A high-k oxide screens long-range fields strongly, and its permittivity can be tuned with temperature and field. A graphene layer at a set distance d cuts the interaction off beyond roughly d. Together these are two different knobs acting on two different length scales."
-   ]
+   ],
+   "refs": [
+    "Puebla et al. (incl. García-Hernández, Santamaría), Nano Lett. 2022"
+   ],
+   "draft": false
   },
   "q9": {
    "n": 9,
@@ -446,12 +485,16 @@
    "sub": "",
    "chip": "open",
    "answer": [
-    "Superlattice symmetry is a new design knob that graphene/TMD moiré does not have. We expect strongly anisotropic transport for stripes and different correlated phases for square lattices, but this remains to be shown."
+    "Superlattice symmetry is a new design knob that graphene/TMD moiré does not have. We expect strongly anisotropic transport for stripes and different correlated phases for square lattices, but this remains to be shown. At certain twist angles a square-on-hexagonal pair gives a one-dimensional, stripe-like moiré, which could act as a “symmetry filter” for electrons, spins and phonons in the 2D layer."
    ],
    "thoughts": [
     "Almost all moiré physics so far happens on triangular or hexagonal superlattices, because the layers themselves are hexagonal. Perovskite oxides are square. Twisting square on square gives square moiré patterns, and square on hexagonal can give stripe-like, quasi-one-dimensional patterns.",
     "Changing the symmetry changes the band structure and van Hove singularities, and with them the correlated states."
-   ]
+   ],
+   "refs": [
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": false
   },
   "q10": {
    "n": 10,
@@ -464,7 +507,13 @@
    "thoughts": [
     "Thinning an oxide makes the surfaces dominate. Depolarising fields fight ferroelectricity, magnetic and metallic layers develop “dead layers”, and releasing the membrane changes its strain and oxygen content.",
     "Free-standing membranes have shown some properties to be surprisingly robust. Ferroelectricity, for example, survives down to a few unit cells."
-   ]
+   ],
+   "refs": [
+    "Ji et al., Nature 2019",
+    "Sun et al., Phys. Rev. Lett. 2023",
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)"
+   ],
+   "draft": false
   },
   "q11": {
    "n": 11,
@@ -472,12 +521,20 @@
    "sub": "…and can this be used to engineer the band structure and quantum phases?",
    "chip": "open",
    "answer": [
-    "This is the central bet of METRIQS. Electrostatic superlattices are known to create minibands in graphene. Making them with twisted ferroic oxides has not been demonstrated yet."
+    "This is the central bet of METRIQS. Electrostatic superlattices are known to create minibands in graphene. Making them with twisted ferroic oxides has not been demonstrated yet. The oxide side is progressing fast: twisted BaTiO₃ and SrTiO₃ membranes show polarisation vortex patterns, set either by the twist or by the dislocation network the interface relaxes into, and calculations predict flat bands in twisted BaTiO₃ and SrTiO₃ at angles near 20°. What remains is to show that such a pattern reaches into a 2D layer strongly enough, through screening and an imperfect interface."
    ],
    "thoughts": [
     "Twisted ferroelectric oxide layers form polarisation patterns, such as vortices, whose period is set by the twist. The bound charge in these patterns produces a periodic electrostatic potential in a 2D layer placed on top.",
     "Compared with lithographically patterned gates, the potential could be finer, stronger, switchable with an electric field, and stable at higher temperatures."
-   ]
+   ],
+   "refs": [
+    "Sánchez-Santolino et al. (incl. García-Hernández, Santamaría), Nature 2024",
+    "Tenreiro et al. (incl. García-Hernández, Santamaría), Adv. Mater. 2026",
+    "Sandholt et al. (incl. Pryds), arXiv 2026",
+    "Lee et al., Sci. Adv. 2024",
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": false
   },
   "q12": {
    "n": 12,
@@ -490,7 +547,12 @@
    "thoughts": [
     "A quantum twisting microscope (QTM) carries a 2D crystal on its tip and forms a tunnel junction with the sample. The relative twist is turned continuously in situ, and the tunnelling current maps momentum-resolved electronic structure.",
     "Mounting an oxide membrane on the tip, or rotating against an oxide, would need clean, low-friction interfaces, which brings us back to questions 1 and 2."
-   ]
+   ],
+   "refs": [
+    "Inbar et al., Nature 2023",
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)"
+   ],
+   "draft": false
   },
   "q13": {
    "n": 13,
@@ -502,7 +564,13 @@
    ],
    "thoughts": [
     "2D stacking is dry: flakes are picked up one by one with polymer stamps, so the interfaces stay clean. Oxide membranes are released by dissolving a water-soluble sacrificial layer, which leaves water and polymer residues where we least want them."
-   ]
+   ],
+   "refs": [
+    "Pizzocchero et al. (incl. Bøggild), Nat. Commun. 2016",
+    "Park & Pryds, J. Mater. Res. 2024",
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)"
+   ],
+   "draft": false
   },
   "q14": {
    "n": 14,
@@ -510,12 +578,17 @@
    "sub": "",
    "chip": "partly",
    "answer": [
-    "The individual steps can be automated. Closing the full loop for 2D/3D hybrids is an open goal of the project."
+    "The individual steps can be automated. Closing the full loop for 2D/3D hybrids is an open goal of the project. The roadmap on oxide membranes names automated, wafer-scale stacking with sub-degree twist control as the key near-term enabling technology: without it, twisted oxide stacks stay single-flake demonstrations."
    ],
    "thoughts": [
     "Parts of the 2D workflow are already automated, such as finding flakes with machine-vision and robotic assembly. A self-driving lab closes the loop: fabricate, characterise, update a model, and choose the next stack.",
     "The hard parts are yield, contamination, and the tacit know-how that experienced people carry in their hands."
-   ]
+   ],
+   "refs": [
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)",
+    "Pizzocchero et al. (incl. Bøggild), Nat. Commun. 2016"
+   ],
+   "draft": false
   },
   "q15": {
    "n": 15,
@@ -528,7 +601,11 @@
    "thoughts": [
     "Oxides resist standard reactive-ion etching. Ion milling works, but it damages the material, and in SrTiO₃ the oxygen vacancies it creates can even make the surface conducting.",
     "Alternatives: shape the oxide before release (patterned growth or patterned sacrificial layers), cut it mechanically or with a laser after release, or avoid etching it at all."
-   ]
+   ],
+   "refs": [
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)"
+   ],
+   "draft": false
   },
   "q16": {
    "n": 16,
@@ -540,7 +617,13 @@
    ],
    "thoughts": [
     "A twisted oxide/2D supercell easily contains tens of thousands of atoms or more, far beyond direct first-principles calculation. The answer is a chain: DFT for small cells and the interface chemistry; fitted tight-binding models and machine-learned potentials; large-scale relaxation of the real structure; and electronic-structure and transport calculations on the relaxed geometry."
-   ]
+   ],
+   "refs": [
+    "Calogero et al. (incl. Brandbyge), Nanoscale 2019",
+    "Rosendal, Pryds, Petersen & Brandbyge, Phys. Rev. B 2024",
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": false
   },
   "q17": {
    "n": 17,
@@ -548,12 +631,173 @@
    "sub": "",
    "chip": "partly",
    "answer": [
-    "Most likely yes. ML potentials are the most promising route, and the challenge is building good training data and checking the predictions against measured friction and relaxation (questions 2–4)."
+    "Most likely yes. ML potentials are the most promising route, and the challenge is building good training data and checking the predictions against measured friction and relaxation (questions 2–4). For polar oxides the potentials must also include long-range electrostatics, which standard ML potentials leave out; methods that add it are now appearing. An ML potential trained on DFT has already reproduced the dislocation network and polar vortices of twisted SrTiO₃."
    ],
    "thoughts": [
     "Classical force fields struggle with oxide/2D interfaces, which mix ionic, covalent and van der Waals bonding. Machine-learned interatomic potentials trained on DFT get close to DFT accuracy at a tiny fraction of the cost, which makes large-scale sliding and relaxation simulations possible.",
     "The risks are training data that misses the weak van der Waals forces, and simulations that run outside what the model was trained on."
-   ]
+   ],
+   "refs": [
+    "Sandholt et al. (incl. Pryds), arXiv 2026",
+    "Fan et al., J. Chem. Theory Comput. 2026",
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": false
+  },
+  "q18": {
+   "n": 18,
+   "q": "How will oxygen vacancies and dislocation networks influence the 2D properties?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "Both matter, in opposite ways. Randomly placed oxygen vacancies dope and charge the oxide, scatter carriers in a nearby 2D layer, and move under field and heat, which makes devices drift, or switch. Dislocation networks are ordered: their strain and polarisation pattern is periodic, so they may be what actually imprints a superlattice on the 2D layer. The aim is to suppress the first (oxygen annealing, clean dry transfer, a 2D spacer) and design the second through twist angle and surface termination. How far either reaches into a 2D layer has not been measured yet."
+   ],
+   "thoughts": [
+    "In SrTiO₃ and related oxides an oxygen vacancy is a donor: it gives off electrons and leaves a positive charge behind. First-principles transport calculations (DFT with non-equilibrium Green’s functions) show that how strongly a vacancy scatters electrons depends on the carrier density and on where it sits. In lightly doped SrTiO₃ the scattering cross-section grows from about 0.5–2.5 to more than 9 square lattice constants per vacancy, and vacancies at a TiO₂-terminated surface scatter more than six times more strongly than elsewhere. That surface is exactly the one a 2D layer touches.",
+    "Dislocation networks come from the twist itself. When two oxide membranes bond at an angle, the interface does not keep the geometric moiré: it reconstructs into a network of screw dislocations whose spacing is set by the angle. In twisted SrTiO₃ that network carries arrays of polar vortices and antivortices and an electronic superlattice with the period of the network, not of the geometric moiré. Oxygen annealing drives this reconstruction, and as-twisted interfaces are far from equilibrium."
+   ],
+   "refs": [
+    "Rosendal, Pryds, Petersen & Brandbyge, Phys. Rev. B 2024",
+    "Sandholt et al. (incl. Pryds), arXiv 2026",
+    "Tenreiro et al. (incl. García-Hernández, Santamaría), Adv. Mater. 2026",
+    "Schmidbauer et al., Appl. Phys. Lett. 2025"
+   ],
+   "draft": true
+  },
+  "q19": {
+   "n": 19,
+   "q": "What are the conduction mechanisms in ultrathin TMO membranes, and how can we control them in a real device?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "It depends on thickness, oxygen content and field, and in a real device several mechanisms usually act at once. They are controlled through oxygen stoichiometry (annealing, encapsulation), thickness, surface termination and the choice of electrodes. Graphene electrodes help because a gate tunes their work function, so they can probe the barrier itself. Modelling separates the mechanisms: first-principles calculations for individual defects, as in our work on vacancy scattering, and multiscale methods for device-sized systems."
+   ],
+   "thoughts": [
+    "In a membrane a few nanometres thick, current can flow in several ways: straight through by direct tunnelling; by field-assisted (Fowler–Nordheim) tunnelling at high fields; by hopping through defect states such as oxygen vacancies; or sideways along conducting surfaces and interfaces. They can be told apart by how the current depends on thickness, temperature and field. In a ferroelectric barrier the direction of the polarisation changes the barrier and so the current, which freestanding ferroelectric tunnel junctions on silicon use as a memory.",
+    "Because vacancy scattering depends so strongly on carrier density and position, the same membrane can be a good insulator or a leaky one depending on its oxygen content and doping. For a gate dielectric the goal is the opposite of conduction, and it is reachable: SrTiO₃ membranes gating MoS₂ reach an equivalent oxide thickness below 1 nm with low leakage, helped by the van der Waals gap."
+   ],
+   "refs": [
+    "Rosendal, Pryds, Petersen & Brandbyge, Phys. Rev. B 2024",
+    "Lu et al., Nano Lett. 2019",
+    "Huang et al., Nature 2022",
+    "Calogero et al. (incl. Brandbyge), Nanoscale 2019"
+   ],
+   "draft": true
+  },
+  "q20": {
+   "n": 20,
+   "q": "Can we use ferroic switching to create better 2D memristors and memory devices?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "The first steps have been shown: freestanding BaTiO₃ and SrTiO₃ membranes give 2D transistors non-volatile, multi-level memory. What remains is room-temperature operation at low voltage, long retention and endurance, and suppressing charge trapping. Our angle is to use twist and ferroic domain textures to write many stable states, and spatial doping patterns, rather than one bit per device."
+   ],
+   "thoughts": [
+    "A ferroelectric gate shifts the carrier density in a 2D channel when its polarisation flips, giving resistance states that stay without power. Freestanding BaTiO₃ under monolayer MoS₂ gives a robust hysteresis that disappears above the oxide’s ferroelectric transition, which shows that it comes from the polarisation. Freestanding SrTiO₃ gating MoS₂ has shown 10 ns switching, retention extrapolated to over ten years, 100 000 cycles and 32 conductance states, but only between 15 and 100 K.",
+    "Released membranes switch more easily than clamped films: domain walls move more freely and coercive fields approach those of single crystals, which promises low-voltage operation. The usual problem in ferroelectric-gated 2D transistors is charge trapping at the interface, which competes with the polarisation; clean dry-stacked interfaces should help. Twist adds something new: vortex patterns and domain walls whose density is set by the angle, a possible route to many-level and synapse-like behaviour. Moiré synaptic transistors already exist in all-2D stacks."
+   ],
+   "refs": [
+    "Puebla et al. (incl. García-Hernández, Santamaría), Nano Lett. 2022",
+    "Sen et al., Nat. Commun. 2024",
+    "Pucher et al. (incl. García-Hernández, Santamaría), Adv. Funct. Mater. 2024",
+    "Yan et al., Nature 2023"
+   ],
+   "draft": true
+  },
+  "q21": {
+   "n": 21,
+   "q": "Can we induce new exciton states with hybrid heterostructures?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "Partly. Electrostatic and ferroelectric control of excitons in a 2D semiconductor on an oxide membrane has been shown at room temperature. Truly new exciton states, trapped in an oxide-imprinted superlattice or switched by ferroic domain patterns, are predicted but not demonstrated. The risks are defects and charge transfer at the oxide surface that quench emission, and screening by the high-k oxide that weakens the very potential meant to trap the excitons."
+   ],
+   "thoughts": [
+    "Excitons in 2D semiconductors are bound by hundreds of meV because screening in 2D is weak, so the environment sets their energies. A freestanding ferroelectric oxide is a strong handle on them: on BaTiO₃, the exciton and trion emission of monolayer MoS₂ shifts strongly at small gate voltages, the trion binding energy can be tuned between 40 and 100 meV, and the ferroelectric switching leaves remanent states, all at room temperature.",
+    "The new step would be a periodic potential. A twisted oxide under a 2D semiconductor could trap excitons in a lattice, as in TMD moiré bilayers, but with square or stripe symmetry and switchable by the ferroelectric. Interlayer excitons in type-II heterobilayers carry an out-of-plane dipole, so polarisation patterns could steer them, and chiral phonons at twisted interfaces may couple to them."
+   ],
+   "refs": [
+    "Pucher et al. (incl. García-Hernández, Santamaría), Adv. Funct. Mater. 2024",
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": true
+  },
+  "q22": {
+   "n": 22,
+   "q": "What do 2D materials and transition metal oxides each bring to the hybrid metamaterials of METRIQS?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "2D materials bring clean, twistable interfaces, gating and a sensitive electronic layer; oxides bring strong, room-temperature ferroic and correlated orders and large, switchable fields. In METRIQS a twisted oxide pair acts as a “moiré template” that makes the potential, and the 2D layer is the electronically active layer that responds to it, so the potential and the electronic states can be tuned separately, which all-2D moiré systems cannot do. 2D layers also serve as slip layers between oxide membranes, as gates, and as sensors of buried interfaces."
+   ],
+   "thoughts": [
+    "2D materials bring atomically flat surfaces without dangling bonds, free combination without lattice matching, twist as a design knob, electrostatic gating, and many electronic phases: Dirac and flat bands, magnetism, superconductivity. Most of their exotic phases live at low temperature, though, and in an all-2D moiré the active layer is itself one of the layers that makes the moiré, so the knobs are entangled.",
+    "Transition-metal oxides bring correlated d-electrons: ferroelectricity, magnetism, a huge dielectric response, high-temperature superconductivity and multiferroicity, often robust to room temperature. Their weak points are reactive, termination-dependent surfaces, oxygen non-stoichiometry and growth tied to matching substrates, which freestanding membranes now remove."
+   ],
+   "refs": [
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026",
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)"
+   ],
+   "draft": true
+  },
+  "q23": {
+   "n": 23,
+   "q": "Can we predict conditions and material stacks that raise the temperature where correlated phases exist in hybrid metamaterials?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "This is a central modelling goal and not reached yet. The recipe we follow: look for stacks where the imprinted potential has a short period while the bands stay flat, and where the screening can be tuned, since the oxide’s permittivity changes strongly with temperature and field. Predicting this needs the multiscale chain of questions 16 and 17: ML potentials that include long-range electrostatics to relax large moiré cells, DFT-based tight-binding for the bands, and, because d-electrons matter, methods beyond DFT+U such as dynamical mean-field theory, which still need new ideas to reach moiré scale."
+   ],
+   "thoughts": [
+    "In twisted graphene the correlated phases appear at a few kelvin, because a moiré period of about 10 nm sets small energy scales. Both the interaction energy (roughly e²/4πε₀ελ) and the bandwidth grow as the period λ shrinks, so shorter periods raise the temperature scale, provided the bands stay flat compared with the interactions.",
+    "Oxides may change the picture in two ways. Their stronger interlayer bonding gives deeper electronic reconstructions: calculations predict flat bands in twisted BaTiO₃ and SrTiO₃ at angles near 20°, against 1–5° in layered materials, which means flat bands at much shorter periods. And the large ionic potentials in oxide unit cells could allow operation at higher temperatures than all-2D stacks. Against this, screening by a high-k oxide weakens the interactions, and the predictions so far are mean-field."
+   ],
+   "refs": [
+    "Lee et al., Sci. Adv. 2024",
+    "Shahed et al., Phys. Rev. B 2025",
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)",
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": true
+  },
+  "q24": {
+   "n": 24,
+   "q": "Which other crystals, materials and systems can be brought into the METRIQS hybrid heterostructure family?",
+   "sub": "",
+   "chip": "partly",
+   "answer": [
+    "In principle any crystal that can be released as a thin, clean, single-crystalline membrane. Today that includes most perovskite oxides and, through remote epitaxy, spinels, garnets, nitrides and Heusler alloys, along with the growing family of 2D materials. Particularly interesting next members are multiferroics (BiFeO₃, hexagonal manganites) for magnetoelectric imprints, magnetic insulators (garnets, spinels) for spin physics, and superconducting oxides. The limits are the available sacrificial layers, surface termination and cleanliness, and the bonding at each new interface."
+   ],
+   "thoughts": [
+    "Release from sacrificial layers now covers many oxides beyond SrTiO₃: ferroelectrics such as BaTiO₃, PZT and BiFeO₃, magnetic manganites and spinel ferrites, conducting and superconducting oxides, and binary oxides such as single-crystal HfO₂ and β-Ga₂O₃. Remote epitaxy through graphene extends this to structures without a matching sacrificial layer, such as spinels, garnets, nitrides and Heusler compounds.",
+    "Some oxides even match 2D lattices: Fe₃O₄(111) and the hexagonal manganites YMnO₃ and HoMnO₃ are within 2.5 % and 0.3 % of the √3×√3 surface cell of WTe₂, so they would form near-commensurate interfaces that can still be twisted. Beyond oxides, 2D magnets and multiferroics (such as CrI₃ and NiI₂) and molecular layers are natural partners."
+   ],
+   "refs": [
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)",
+    "Kum et al., Nature 2020",
+    "Garcia-Hernandez, Bøggild, Brandbyge, Santamaria & Pryds, Adv. Phys. Res. 2026"
+   ],
+   "draft": true
+  },
+  "q25": {
+   "n": 25,
+   "q": "Can we learn to predict and assemble arbitrary crystals to any thickness, with any properties, for any application?",
+   "sub": "",
+   "chip": "open",
+   "answer": [
+    "That is the long-term vision behind METRIQS: close the loop between prediction (multiscale modelling and machine learning) and automated assembly, so that a target property leads to a stack design and then to a fabricated stack. “Arbitrary” and “any” are aspirations: thickness, interface quality and yield set limits, and properties do not simply add up layer by layer. The near-term milestones are reproducible twisted oxide interfaces, automated stacking, and validated models of relaxation and electronic structure."
+   ],
+   "thoughts": [
+    "Assembly: stacking at room temperature avoids interdiffusion and lets otherwise incompatible materials meet, and a transferred membrane can even serve as a substrate for further growth (a “vector substrate”). But every interface adds risk, and today’s twisted oxide stacks are single flakes. Automated, wafer-scale stacking with sub-degree twist control is the key missing technology, building on batch assembly methods such as the hot pick-up technique for 2D heterostructures.",
+    "Prediction: machine-learned potentials trained on DFT now handle more than 100 000 atoms, DFT-parametrised tight-binding and multiscale transport methods reach device sizes, and inverse design, from a wanted property back to a stack, is where machine learning can help most, because the space of sequences and angles is far too large to search one device at a time."
+   ],
+   "refs": [
+    "Pizzocchero et al. (incl. Bøggild), Nat. Commun. 2016",
+    "Harbola et al., Adv. Funct. Mater. 2024",
+    "Calogero et al. (incl. Brandbyge), Nanoscale 2019",
+    "Pryds et al., J. Phys. Mater. 2026 (roadmap)"
+   ],
+   "draft": true
   }
  }
 }

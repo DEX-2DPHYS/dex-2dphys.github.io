@@ -5,6 +5,8 @@
 //   node tools/make-data.mjs [answers page: a file or a URL, default the live page]
 //
 // The answers are copied as written there: a question the page does not answer says so in the headset, it is never made up here.
+// An answer the page marks as suggested (<p class="draftnote">) is kept with draft: true; the headset shows those only with ?drafts.
+// Each answer's "Read more" line (<p class="refs">) is kept as refs: [link text, ...].
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
@@ -37,24 +39,26 @@ for (const m of html.matchAll(/<article class="qa" id="(q\d+)">([\s\S]*?)<\/arti
     chip: (a[1].match(/chip (yes|partly|open)/) || [])[1] || '',
     answer: paras(a[1]),
     thoughts: t ? paras(t[1]) : [],
+    refs: ((a[1].match(/<p class="refs">([\s\S]*?)<\/p>/) || [])[1] || '').match(/<a [^>]*>[\s\S]*?<\/a>/g)?.map(text) || [],
+    draft: /class="draftnote"/.test(a[1]),
   };
 }
 console.log('answers on the page:', Object.keys(answers).length);
 
 // ---------------------------------------------------------------- the poster's questions -> the page's answers
-// (matched by hand, 2026-12-14; null = the answers page has no answer to this question yet)
+// (matched by hand, 2026-12-14; q18-q25 added 2026-12-16; an id the page does not have (yet) counts as unanswered)
 const MAP = {
   'TextBox 83': 'q6', 'TextBox 50': 'q1', 'TextBox 69': 'q2', 'TextBox 71': 'q3', 'TextBox 59': 'q4', 'TextBox 85': 'q5',
-  'TextBox 123': 'q7', 'TextBox 122': 'q8', 'TextBox 10': null, 'TextBox 132': 'q9', 'TextBox 73': 'q10', 'TextBox 11': null,
-  'TextBox 14': null, 'TextBox 114': 'q12', 'TextBox 133': 'q13', 'TextBox 135': 'q14', 'TextBox 137': 'q15', 'TextBox 151': 'q16',
-  'TextBox 153': 'q17', 'TextBox 16': null, 'TextBox 18': null, 'TextBox 20': null, 'TextBox 25': null, 'TextBox 184': null,
+  'TextBox 123': 'q7', 'TextBox 122': 'q8', 'TextBox 10': 'q21', 'TextBox 132': 'q9', 'TextBox 73': 'q10', 'TextBox 11': 'q18',
+  'TextBox 14': 'q20', 'TextBox 114': 'q12', 'TextBox 133': 'q13', 'TextBox 135': 'q14', 'TextBox 137': 'q15', 'TextBox 151': 'q16',
+  'TextBox 153': 'q17', 'TextBox 16': 'q19', 'TextBox 18': 'q23', 'TextBox 20': 'q24', 'TextBox 25': 'q25', 'TextBox 184': 'q22',
 };
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 const box = (s, pad = 0) => ({ x: r4(s.x - pad), y: r4(s.y - pad * 0.7), w: r4(s.w + 2 * pad), h: r4(s.h + 1.4 * pad) });
 const questions = Object.entries(MAP).map(([name, id]) => {
   const s = byName[name];
   if (!s) throw new Error('no shape ' + name + ' on the poster');
-  if (id && !answers[id]) throw new Error('no answer ' + id + ' on the page');
+  if (id && !answers[id]) { console.log('  (no answer ' + id + ' on the page yet: ' + name + ' stays unanswered)'); id = null; }
   const side = s.x < 0.5 ? 'left' : 'right';
   // the coloured bar beside each question belongs to it: widen the box to the column edge
   const b = box(s, 0.004);
@@ -63,7 +67,7 @@ const questions = Object.entries(MAP).map(([name, id]) => {
 });
 questions.sort((a, b) => a.side.localeCompare(b.side) || a.box.y - b.box.y);
 const used = new Set(questions.map((q) => q.answer).filter(Boolean));
-console.log('poster questions:', questions.length, ' answered:', used.size, ' not on the poster:', Object.keys(answers).filter((k) => !used.has(k)).join(' '));
+console.log('poster questions:', questions.length, ' answered:', used.size, ' of them suggested (draft):', [...used].filter((k) => answers[k].draft).length, ' not on the poster:', Object.keys(answers).filter((k) => !used.has(k)).join(' '));
 
 const pic = byName['Picture 12'], fam = byName['Rectangle 154'];
 const data = {

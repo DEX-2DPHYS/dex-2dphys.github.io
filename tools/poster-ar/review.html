@@ -28,34 +28,35 @@
 <body>
 <main>
   <h1>METRIQS poster AR: illustrations and draft answers</h1>
-  <p class="lead">For review. Every question on the poster, in poster order, with the illustration its answer panel shows in the headset and the caption under it. Answers in blue are from <a style="color:#3fd0ff" href="https://metriqs.eu/poster-qa.html">metriqs.eu/poster-qa.html</a>. The eight open questions have <b style="color:#c9a7ff">suggested answers (drafts)</b>; the headset shows them only when the page is opened as <code>index.html?drafts</code>. Kind: render = Blender, computed = drawn from the formula or lattices, plot = curves from the formula named, diagram = schematic.</p>
-  <nav><a href="#answered">Answered</a><a href="#open">Open (drafts)</a><a href="index.html">The poster</a></nav>
+  <p class="lead">For review. Every question on the poster, in poster order, with the illustration its answer panel shows in the headset and the caption under it. Answers in blue are from <a style="color:#3fd0ff" href="https://metriqs.eu/poster-qa.html">metriqs.eu/poster-qa.html</a>. Answers in purple are <b style="color:#c9a7ff">suggested answers</b>, marked “to be checked” on the answers page; the headset shows them only when the page is opened as <code>index.html?drafts</code>. Each answer ends with its “Read more” references. Kind: render = Blender, computed = drawn from the formula or lattices, plot = curves from the formula named, diagram = schematic.</p>
+  <nav><a href="#answered">Answered</a><a href="#open">Suggested (to check)</a><a href="index.html">The poster</a></nav>
   <div id="list"></div>
 </main>
 <script>
 const CHIP = { yes: ['Yes', '#2e9d5b'], partly: ['Partly', '#c98a16'], open: ['Open', '#2f78c4'] };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-Promise.all(['data/metriqs.json', 'data/illus.json', 'data/drafts.json'].map((u) => fetch(u).then((r) => r.json()))).then(([D, I, R]) => {
+Promise.all(['data/metriqs.json', 'data/illus.json'].map((u) => fetch(u).then((r) => r.json()))).then(([D, I]) => {
   const out = [];
   const qs = D.questions.slice();
   const card = (q, n) => {
-    const a = q.answer ? D.answers[q.answer] : null, d = !a ? R[q.shape] : null, il = I[q.shape];
-    const [ct, cb] = a ? (CHIP[a.chip] || ['', '#555']) : d ? ['Draft', '#8a4fd6'] : ['', '#555'];
+    const a = q.answer ? D.answers[q.answer] : null, d = !!(a && a.draft), il = I[q.shape];
+    const [ct, cb] = d ? ['Suggested', '#8a4fd6'] : a ? (CHIP[a.chip] || ['', '#555']) : ['', '#555'];
     let h = `<div class="q${d ? ' draft' : ''}" id="${esc(q.shape.replace(/\s/g, ''))}"><h2>${ct ? `<span class="chip" style="background:${cb}">${ct}</span>` : ''}${esc(q.text)}</h2>`;
     h += `<div class="meta">${n}. ${q.side} column · poster box ${esc(q.shape)}${a ? ' · answer ' + a.n + ' on metriqs.eu' : ''}${il ? ' · illustration ' + esc(il.id) + ' (' + il.kind + ')' : ''}</div>`;
     if (il) h += `<img src="${il.file}" alt=""><div class="cap">${esc(il.caption)}</div>`;
-    const src = a || d;
+    const src = a;
     if (src) {
       if (src.sub) h += `<div class="cap">${esc(src.sub)}</div>`;
       h += `<div class="lab" style="color:${d ? '#c9a7ff' : '#3fd0ff'}">${d ? 'SUGGESTED ANSWER (DRAFT)' : 'ANSWER'}</div><div class="ans">${src.answer.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
       h += `<div class="lab" style="color:#ffd45a">THOUGHTS</div><div class="th">${src.thoughts.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+      if (src.refs && src.refs.length) h += `<div class="lab" style="color:#9aa6b6">READ MORE</div><div class="cap">${src.refs.map(esc).join(' · ')}</div>`;
     } else h += `<p class="none">No answer yet.</p>`;
     return h + '</div>';
   };
-  const ans = qs.filter((q) => q.answer), open = qs.filter((q) => !q.answer);
+  const ans = qs.filter((q) => q.answer && !D.answers[q.answer].draft), open = qs.filter((q) => !q.answer || D.answers[q.answer].draft);
   out.push('<h2 id="answered" style="margin-top:26px">Answered on metriqs.eu (' + ans.length + ')</h2>');
   ans.forEach((q) => out.push(card(q, qs.indexOf(q) + 1)));
-  out.push('<h2 id="open" style="margin-top:26px">Open questions, with suggested answers (' + open.length + ')</h2>');
+  out.push('<h2 id="open" style="margin-top:26px">Suggested answers, still to be checked (' + open.length + ')</h2>');
   open.forEach((q) => out.push(card(q, qs.indexOf(q) + 1)));
   document.getElementById('list').innerHTML = out.join('');
 });

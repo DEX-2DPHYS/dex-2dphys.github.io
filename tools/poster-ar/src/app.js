@@ -33,7 +33,7 @@ const rim = new THREE.DirectionalLight(0xc8d8ff, 0.7); rim.position.set(1.5, 1.5
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 const MAXANISO = renderer.capabilities.getMaxAnisotropy();
 
-let DATA = null, ILL = {}, DRAFTS = {};
+let DATA = null, ILL = {};
 const SHOW_DRAFTS = /[?&]drafts\b/.test(location.search);
 const S = { mode: 'desk', state: 'idle', copy: 'full', ar: false, msg: '' };
 const tweens = [];
@@ -415,25 +415,31 @@ function openAnswer(region) {
   const q = region.data;
   if (answerFor === region.id) { closeAnswer(); return; }
   closeAnswer();
-  const draft = !q.answer && SHOW_DRAFTS ? DRAFTS[q.shape] : null;
-  const a = q.answer ? DATA.answers[q.answer] : draft;
+  // an answer the page marks as suggested (still to be checked) shows only with ?drafts
+  const a0 = q.answer ? DATA.answers[q.answer] : null;
+  const draft = !!(a0 && a0.draft);
+  const a = a0 && (!draft || SHOW_DRAFTS) ? a0 : null;
   const ill = (a && ILL[q.shape] && ILL[q.shape].img) ? ILL[q.shape] : null;
   const blocks = [];
   if (a) {
-    const [ct, cb] = draft ? ['Draft', '#8a4fd6'] : (CHIP[a.chip] || ['', '#555']);
+    const [ct, cb] = draft ? ['Suggested', '#8a4fd6'] : (CHIP[a.chip] || ['', '#555']);
     blocks.push({ text: q.text, size: 46, weight: 700, color: '#ffffff', gap: 14, chip: ct ? { text: ct, bg: cb } : null });
     if (a.sub) blocks.push({ text: a.sub, size: 34, color: '#aeb8c6', gap: 22 });
     if (ill) { blocks.push({ img: ill.img, gap: 10 }); blocks.push({ text: ill.caption, size: 26, color: '#9aa6b6', gap: 24 }); }
-    if (draft) blocks.push({ text: 'SUGGESTED ANSWER, A DRAFT: NOT ON METRIQS.EU YET', size: 28, weight: 800, color: '#c9a7ff', gap: 12 });
+    if (draft) blocks.push({ text: 'SUGGESTED ANSWER · STILL TO BE CHECKED BY THE TEAM', size: 28, weight: 800, color: '#c9a7ff', gap: 12 });
     blocks.push({ text: 'ANSWER', size: 30, weight: 800, color: '#3fd0ff', gap: 8 });
     for (const p of a.answer) blocks.push({ text: p, size: 38, color: '#eef2f7', gap: 18 });
     blocks.push({ text: 'THOUGHTS', size: 30, weight: 800, color: '#ffd45a', gap: 8 });
     for (const p of a.thoughts) blocks.push({ text: p, size: 33, color: '#c9d1dc', gap: 16 });
+    if (a.refs && a.refs.length) {
+      blocks.push({ text: 'READ MORE', size: 26, weight: 800, color: '#9aa6b6', gap: 6 });
+      blocks.push({ text: a.refs.join(' · '), size: 26, color: '#9aa6b6', gap: 18 });
+    }
   } else {
     blocks.push({ text: q.text, size: 46, weight: 700, color: '#ffffff', gap: 22 });
     blocks.push({ text: 'Not answered yet. This one is still open on the answers page.', size: 38, color: '#eef2f7', gap: 18 });
   }
-  blocks.push({ text: (draft ? 'Draft answer for review, not from metriqs.eu' : 'From metriqs.eu/poster-qa.html') + ' · pinch the question again, or here, to close', size: 26, color: '#7f8a99', gap: 0 });
+  blocks.push({ text: (draft ? 'Suggested answer for review, metriqs.eu/poster-qa.html' : 'From metriqs.eu/poster-qa.html') + ' · pinch the question again, or here, to close', size: 26, color: '#7f8a99', gap: 0 });
   const panel = textPanel(blocks, { width: Math.min(0.4, Math.max(0.26, P.w * 0.46)), maxH: 3300, border: draft ? '#8a4fd6' : a ? (CHIP[a.chip] || ['', '#3fd0ff'])[1] : '#7f8a99' });
   const [w, h] = panel.userData.size;
   const r = region.rect, left = q.side === 'left';
@@ -926,7 +932,7 @@ async function enterXR(mode, how = 'corners') {
 (async () => {
   DATA = await (await fetch(DATA_URL)).json();
   const getJSON = (u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  [ILL, DRAFTS] = await Promise.all([getJSON('data/illus.json'), getJSON('data/drafts.json')]);
+  ILL = await getJSON('data/illus.json');
   for (const v of Object.values(ILL)) { const im = new Image(); im.onload = () => { v.img = im; }; im.src = v.file; }
   buildPoster(); buildMenu();
   const pv = makeView('stack', Object.assign(posterStack({ L: 46, gap: 9, twist: 10 }), { make: (o) => posterStack(Object.assign({ L: 46, gap: 9, twist: 10 }, o)) }), { height: 0.5 });
@@ -955,5 +961,5 @@ async function enterXR(mode, how = 'corners') {
   $('virtBtn').onclick = () => enterXR('immersive-ar', 'virtual');
   $('virtBtn').style.display = $('arBtn').style.display;
   $('vrBtn').onclick = () => enterXR('immersive-vr');
-  window.__poster = { ill: () => ILL, drafts: () => DRAFTS, two: () => two, startTwoHand, menu: () => menu, calRect, THREE, S, P, views, regions, poster, activate, solveCorners, placePoster, startCalibration, virtualPoster, calTrigger, openAnswer, closeAnswer, pressables, view, camera, renderer, scene, setCopy, data: () => DATA, tilesLoaded: () => tilesLoaded, hud: () => hud.visible, pickGrab, startGrab, endGrab, onDown, onUp, pointers };
+  window.__poster = { ill: () => ILL, two: () => two, startTwoHand, menu: () => menu, calRect, THREE, S, P, views, regions, poster, activate, solveCorners, placePoster, startCalibration, virtualPoster, calTrigger, openAnswer, closeAnswer, pressables, view, camera, renderer, scene, setCopy, data: () => DATA, tilesLoaded: () => tilesLoaded, hud: () => hud.visible, pickGrab, startGrab, endGrab, onDown, onUp, pointers };
 })();

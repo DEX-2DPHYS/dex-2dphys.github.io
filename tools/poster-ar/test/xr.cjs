@@ -55,7 +55,8 @@ let st;
   await ev(() => { const P = window.__poster; P.activate(P.regions.find((r) => r.data.answer === 'q2')); });
   await ev(() => { const P = window.__poster; P.view.dist = 0.95; P.view.target.set(-0.15, 1.5, -1.55); }); await wait(600); await shot('3-desktop-answer');
   ok('24 illustrations load for the answer panels', await ev(() => Object.values(window.__poster.ill()).filter((v) => v.img && v.img.naturalWidth > 0).length) === 24);
-  ok('an open question without ?drafts says it is not answered yet', await ev(() => { const P = window.__poster; P.closeAnswer(); P.activate(P.regions.find((r) => r.id === 'TextBox 10')); const p = P.poster.children.find((c) => c.userData && c.userData.press && c.geometry); return !!p && p.geometry.parameters.height < 0.25; }));
+  ok('every answer carries its Read more references, eight are marked as suggested', await ev(() => { const A = Object.values(window.__poster.data().answers); return A.every((x) => x.refs.length > 0) && A.filter((x) => x.draft).length === 8; }));
+  ok('a suggested (draft) answer without ?drafts says it is not answered yet', await ev(() => { const P = window.__poster; P.closeAnswer(); P.activate(P.regions.find((r) => r.id === 'TextBox 10')); const p = P.poster.children.find((c) => c.userData && c.userData.press && c.geometry); return !!p && p.geometry.parameters.height < 0.25; }));
   await ev(() => window.__poster.closeAnswer());
   // the drafts, only with ?drafts
   await p.goto(base + '?noxr&drafts', { waitUntil: 'load' });
