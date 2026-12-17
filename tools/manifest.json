@@ -42,6 +42,7 @@
     }
   ],
   "tools": [
+    "fremhaev",
     "sun",
     "periodic-table",
     "bloch-bandgap",

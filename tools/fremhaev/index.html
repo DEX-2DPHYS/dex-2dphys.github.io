@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Fremhæv">
+<meta name="theme-color" content="#111113">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Fremhæv</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:#111113;color:#f2f2f4;
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    overscroll-behavior:none;}
+  ::selection{background:transparent}
+
+  /* ---------- start screen ---------- */
+  #start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;gap:14px;padding:28px calc(28px + env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom));text-align:center}
+  #start h1{font-size:27px;font-weight:600;margin:0;letter-spacing:-.02em}
+  #start em{font-style:normal;background:linear-gradient(transparent 58%,#ffd60080 58%);padding:0 3px}
+  #start p{margin:0 0 10px;color:#9a9aa2;font-size:14.5px;max-width:19em}
+  .btn{appearance:none;border:0;border-radius:13px;padding:15px 24px;font-size:16.5px;
+    font-weight:600;font-family:inherit;color:#111113;background:#ffd600;min-width:230px;cursor:pointer}
+  .btn.ghost{background:#26262b;color:#e9e9ee;font-weight:500;font-size:15px;padding:12px 20px}
+  .hint{color:#6d6d76;font-size:12.5px;line-height:1.6;max-width:21em;margin-top:6px}
+
+  /* ---------- reader ---------- */
+  #app{position:fixed;inset:0;display:none;flex-direction:column}
+  #app.on{display:flex}
+  #bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;
+    padding:calc(env(safe-area-inset-top) + 5px) calc(env(safe-area-inset-right) + 8px) 5px calc(env(safe-area-inset-left) + 8px);
+    background:#111113;border-bottom:1px solid #232328;user-select:none}
+  #bar button{appearance:none;border:0;background:#26262b;color:#e9e9ee;border-radius:9px;
+    height:34px;padding:0 12px;font:500 14px/1 inherit;display:flex;align-items:center;gap:6px;cursor:pointer}
+  #bar button:active{opacity:.6}
+  #close{width:34px;padding:0;justify-content:center;font-size:17px}
+  #mark.on{background:#ffd600;color:#111113;font-weight:700}
+  #pg{flex:1;text-align:center;font-size:13px;color:#7d7d86;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+  #save[disabled]{opacity:.35}
+  #cnt{font-variant-numeric:tabular-nums}
+
+  #scroller{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    background:#191a1d;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+  .page{position:relative;margin:0 auto 9px;background:#fff;overflow:hidden}
+  .page canvas{display:block;position:relative;z-index:0}
+  .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#c9c9cf;font-size:12px;background:#fff;z-index:0}
+  .tl{position:absolute;inset:0;overflow:hidden;line-height:1;z-index:1;
+    -webkit-user-select:text;user-select:text;-webkit-touch-callout:none}
+  .tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
+  .hl{position:absolute;inset:0;pointer-events:none;z-index:2}
+  .hl i{position:absolute;display:block;background:#ffd600;opacity:.42;
+    mix-blend-mode:multiply;border-radius:1.5px}
+  .hl i.pv{opacity:.3}
+
+  #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%) translateY(14px);
+    background:#2e2e35;color:#f2f2f4;padding:10px 16px;border-radius:11px;font-size:14px;
+    opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:84vw;text-align:center}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #busy{position:fixed;inset:0;background:#111113cc;display:none;align-items:center;
+    justify-content:center;z-index:60;font-size:14.5px;color:#cfcfd6}
+  #busy.on{display:flex}
+</style>
+</head>
+<body>
+
+<div id="start">
+  <h1>Fremhæv</h1>
+  <p>PDF-læser til én ting: den gule <em>markerpen</em>.</p>
+  <button class="btn" id="pick">Åbn PDF</button>
+  <button class="btn ghost" id="resume" hidden></button>
+  <button class="btn ghost" id="demo">Prøv med eksempel</button>
+  <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+  <p class="hint">Åbn fra Dropbox via <b>Gennemse</b> i filvælgeren.<br>
+  <b>Gem</b> åbner iOS-delearket → <b>Arkiver i Filer</b> → Dropbox.</p>
+</div>
+
+<div id="app">
+  <div id="bar">
+    <button id="close" title="Luk">✕</button>
+    <button id="mark">🖍 Fremhæv</button>
+    <div id="pg">–</div>
+    <button id="save" disabled>Gem <span id="cnt"></span></button>
+  </div>
+  <div id="scroller"></div>
+</div>
+
+<div id="toast"></div>
+<div id="busy">Arbejder …</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script type="module">
+import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+
+const $ = s => document.querySelector(s);
+const startEl=$('#start'), appEl=$('#app'), scroller=$('#scroller'),
+      bMark=$('#mark'), bSave=$('#save'), bClose=$('#close'),
+      pgEl=$('#pg'), cntEl=$('#cnt'), busyEl=$('#busy'), toastEl=$('#toast');
+
+const S = { doc:null, name:'', bytes:null, pages:[], hl:[], mode:'read',
+            cur:1, blob:null, idc:0, raf:0, tmr:0, avail:0 };
+
+/* ---------------- small helpers ---------------- */
+let toastT;
+function toast(m, ms=1700){
+  toastEl.textContent=m; toastEl.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('on'), ms);
+}
+const busy = on => busyEl.classList.toggle('on', !!on);
+
+/* ---------------- persistence (survives Safari discarding the tab) --------- */
+function idb(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open('fremhaev',1);
+    r.onupgradeneeded=()=>{ try{r.result.createObjectStore('kv');}catch(e){} };
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
+}
+async function kvSet(k,v){ try{
+  const db=await idb();
+  await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');
+    t.objectStore('kv').put(v,k); t.oncomplete=res; t.onerror=()=>rej(t.error);});
+}catch(e){} }
+async function kvGet(k){ try{
+  const db=await idb();
+  return await new Promise(res=>{const t=db.transaction('kv','readonly');
+    const q=t.objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null);});
+}catch(e){ return null; } }
+
+function persist(){
+  if(!S.bytes) return;
+  kvSet('doc', {name:S.name, bytes:S.bytes, hl:S.hl, t:Date.now()});
+}
+
+/* ---------------- opening ---------------- */
+async function open(bytes, name){
+  busy(true);
+  try{
+    S.bytes = bytes; S.name = name || 'dokument.pdf';
+    S.doc = await pdfjsLib.getDocument({data: bytes.slice(), isEvalSupported:false}).promise;
+    startEl.style.display='none'; appEl.classList.add('on');
+    await layout();
+    persist(); refresh();
+  }catch(e){
+    toast('Kunne ikke åbne PDF: '+(e&&e.message||e), 4000);
+    appEl.classList.remove('on'); startEl.style.display='flex';
+  }finally{ busy(false); }
+}
+
+async function layout(){
+  scroller.textContent=''; S.pages=[];
+  S.avail = Math.max(240, scroller.clientWidth);
+  for(let n=1;n<=S.doc.numPages;n++){
+    const page = await S.doc.getPage(n);
+    const vp1 = page.getViewport({scale:1});
+    const scale = S.avail / vp1.width;
+    const vp = page.getViewport({scale});
+    const el = document.createElement('div');
+    el.className='page';
+    el.style.width = vp.width+'px';
+    el.style.height = vp.height+'px';
+    const ph=document.createElement('div'); ph.className='ph'; ph.textContent='side '+n;
+    const tl=document.createElement('div'); tl.className='tl';
+    const hl=document.createElement('div'); hl.className='hl';
+    el.append(ph,tl,hl); scroller.appendChild(el);
+    const rec={num:n, el, phEl:ph, tlEl:tl, hlEl:hl, scale, vp, canvasEl:null,
+               rendered:false, rendering:false, task:null};
+    tl.__rec = rec;
+    S.pages.push(rec);
+  }
+  updateWindow(true);
+}
+
+/* ---------------- rendering ---------------- */
+async function renderPage(rec){
+  if(rec.rendered || rec.rendering) return;
+  rec.rendering = true;
+  try{
+    const page = await S.doc.getPage(rec.num);
+    const vp = page.getViewport({scale: rec.scale});
+    rec.vp = vp;
+    const dpr = Math.min(window.devicePixelRatio||1, 2);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.floor(vp.width*dpr));
+    c.height = Math.max(1, Math.floor(vp.height*dpr));
+    c.style.width = vp.width+'px'; c.style.height = vp.height+'px';
+    rec.el.insertBefore(c, rec.el.firstChild);
+    rec.canvasEl = c;
+    rec.task = page.render({
+      canvasContext: c.getContext('2d', {alpha:false}),
+      viewport: vp,
+      transform: dpr!==1 ? [dpr,0,0,dpr,0,0] : null
+    });
+    await rec.task.promise;
+    rec.task=null;
+    rec.phEl.style.display='none';
+    await buildTextLayer(page, rec, vp);
+    rec.rendered = true;
+    drawHighlights(rec);
+  }catch(e){
+    if(!(e && e.name==='RenderingCancelledException')) rec.phEl.textContent='side '+rec.num+' – fejl';
+  }finally{ rec.rendering=false; }
+}
+
+function unrender(rec){
+  if(rec.rendering && rec.task){ try{rec.task.cancel();}catch(e){} rec.task=null; rec.rendering=false; }
+  if(!rec.rendered && !rec.canvasEl) return;
+  if(rec.canvasEl){ rec.canvasEl.width=0; rec.canvasEl.height=0; rec.canvasEl.remove(); rec.canvasEl=null; }
+  rec.tlEl.textContent='';
+  rec.phEl.style.display='';
+  rec.rendered=false;
+}
+
+async function buildTextLayer(page, rec, vp){
+  const tc = await page.getTextContent();
+  const frag = document.createDocumentFragment();
+  const spans = [];
+  for(const it of tc.items){
+    if(!it.str) continue;
+    const tx = pdfjsLib.Util.transform(vp.transform, it.transform);
+    const h = Math.hypot(tx[2], tx[3]);
+    if(!(h > 0.5)) continue;
+    const s = document.createElement('span');
+    s.textContent = it.str;
+    s.style.left = tx[4].toFixed(2)+'px';
+    s.style.top  = (tx[5]-h).toFixed(2)+'px';
+    s.style.fontSize = h.toFixed(2)+'px';
+    s.style.fontFamily = 'sans-serif';
+    s._w = (it.width||0) * vp.scale;
+    s._a = Math.atan2(tx[1], tx[0]);
+    frag.appendChild(s); spans.push(s);
+  }
+  rec.tlEl.textContent='';
+  rec.tlEl.appendChild(frag);
+  // one read pass, then one write pass -> 2 reflows instead of 2N
+  const pr = rec.el.getBoundingClientRect();
+  const zoom = pr.width>0 ? pr.width / vp.width : 1;
+  const widths = spans.map(s => s.getBoundingClientRect().width / (zoom||1));
+  spans.forEach((s,i)=>{
+    let t='';
+    if(s._a) t += 'rotate('+s._a.toFixed(4)+'rad) ';
+    if(widths[i] > 0 && s._w > 0) t += 'scaleX('+(s._w/widths[i]).toFixed(4)+')';
+    if(t) s.style.transform = t;
+  });
+}
+
+function drawHighlights(rec){
+  if(!rec.vp){ return; }
+  let html='';
+  for(const h of S.hl){
+    if(h.p !== rec.num) continue;
+    for(const r of h.r){
+      const q = rec.vp.convertToViewportRectangle([r.x1,r.y1,r.x2,r.y2]);
+      const x=Math.min(q[0],q[2]), y=Math.min(q[1],q[3]),
+            w=Math.abs(q[2]-q[0]), ht=Math.abs(q[3]-q[1]);
+      html += '<i data-id="'+h.id+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)
+            +'px;width:'+w.toFixed(1)+'px;height:'+ht.toFixed(1)+'px"></i>';
+    }
+  }
+  rec.hlEl.innerHTML = html;
+}
+const redrawAll = () => S.pages.forEach(drawHighlights);
+
+/* ---------------- scroll window ---------------- */
+function updateWindow(force){
+  const top = scroller.scrollTop;
+  let cur = S.pages.length ? S.pages[S.pages.length-1].num : 1;
+  for(const rec of S.pages){
+    if(rec.el.offsetTop + rec.el.offsetHeight*0.5 > top){ cur = rec.num; break; }
+  }
+  if(cur!==S.cur || force){ S.cur=cur; pgEl.textContent = cur+' / '+S.pages.length; }
+  for(const rec of S.pages){
+    if(Math.abs(rec.num - cur) <= 2) renderPage(rec); else unrender(rec);
+  }
+}
+scroller.addEventListener('scroll', ()=>{
+  if(S.raf) return;
+  S.raf = requestAnimationFrame(()=>{ S.raf=0; updateWindow(false); });
+}, {passive:true});
+
+let rsT;
+window.addEventListener('resize', ()=>{
+  if(!S.doc) return;
+  clearTimeout(rsT);
+  rsT = setTimeout(async ()=>{
+    if(Math.abs(scroller.clientWidth - S.avail) < 2) return;
+    const frac = scroller.scrollTop / Math.max(1, scroller.scrollHeight);
+    await layout(); redrawAll();
+    scroller.scrollTop = frac * scroller.scrollHeight;
+  }, 250);
+});
+
+/* ---------------- the marker ---------------- */
+let g = null;
+
+function caretFrom(x,y){
+  if(document.caretRangeFromPoint) return document.caretRangeFromPoint(x,y);
+  if(document.caretPositionFromPoint){
+    const p = document.caretPositionFromPoint(x,y);
+    if(p && p.offsetNode){ const r=document.createRange(); r.setStart(p.offsetNode,p.offset); r.collapse(true); return r; }
+  }
+  return null;
+}
+function recOf(node){
+  let n = node && node.nodeType===3 ? node.parentNode : node;
+  while(n && n!==document.body){ if(n.__rec) return n.__rec; n=n.parentNode; }
+  return null;
+}
+function hlAt(x,y){
+  for(const rec of S.pages){
+    if(!rec.rendered) continue;
+    for(const i of rec.hlEl.children){
+      if(i.classList.contains('pv')) continue;
+      const b=i.getBoundingClientRect();
+      if(x>=b.left-5 && x<=b.right+5 && y>=b.top-5 && y<=b.bottom+5) return i.dataset.id;
+    }
+  }
+  return null;
+}
+function clearPv(rec){ if(rec) rec.hlEl.querySelectorAll('.pv').forEach(n=>n.remove()); }
+
+function rangeOf(gg){
+  const a = gg.start, b = gg.end || gg.start;
+  let s=a, e=b;
+  try{ if(a.compareBoundaryPoints(Range.START_TO_START, b) > 0){ s=b; e=a; } }catch(err){ return null; }
+  const rg = document.createRange();
+  try{ rg.setStart(s.startContainer, s.startOffset); rg.setEnd(e.startContainer, e.startOffset); }
+  catch(err){ return null; }
+  return rg.collapsed ? null : rg;
+}
+
+function rectsOf(rg, rec){
+  const pr = rec.el.getBoundingClientRect();
+  const z = pr.width>0 ? pr.width / rec.vp.width : 1;
+  const out=[];
+  for(const cr of rg.getClientRects()){
+    if(cr.width<=0.5 || cr.height<=0.5) continue;
+    out.push({x:(cr.left-pr.left)/z, y:(cr.top-pr.top)/z, w:cr.width/z, h:cr.height/z});
+  }
+  return mergeLines(out);
+}
+
+function mergeLines(rs){
+  if(!rs.length) return [];
+  rs = rs.slice().sort((a,b)=> (a.y-b.y) || (a.x-b.x));
+  const out=[];
+  for(const r of rs){
+    const L = out[out.length-1];
+    if(L && Math.abs(r.y-L.y) < Math.max(3, L.h*0.55)
+         && Math.abs(r.h-L.h) < Math.max(4, L.h*0.7)
+         && r.x <= L.x+L.w + Math.max(5, L.h*0.9)){
+      const x2 = Math.max(L.x+L.w, r.x+r.w);
+      L.x = Math.min(L.x, r.x); L.w = x2 - L.x;
+      L.y = Math.min(L.y, r.y); L.h = Math.max(L.h, r.h);
+    } else out.push({x:r.x,y:r.y,w:r.w,h:r.h});
+  }
+  return out.map(r=>({x:r.x, y:r.y - r.h*0.06, w:r.w, h:r.h*1.12}));
+}
+
+function onStart(x,y){
+  if(S.mode!=='mark' || g) return;
+  const cand = hlAt(x,y);
+  const r = caretFrom(x,y);
+  const rec = r && recOf(r.startContainer);
+  if(!rec){ if(cand) g = {rec:null, cand, x0:x, y0:y, moved:false}; return; }
+  g = {rec, start:r, end:null, cand, x0:x, y0:y, moved:false};
+}
+function onMove(x,y){
+  if(!g || !g.rec) return;
+  if(!g.moved && Math.abs(x-g.x0)+Math.abs(y-g.y0) > 5) g.moved = true;
+  if(!g.moved) return;
+  const r2 = caretFrom(x,y);
+  if(r2 && recOf(r2.startContainer)===g.rec) g.end = r2;
+  const rg = rangeOf(g);
+  clearPv(g.rec);
+  if(!rg) return;
+  let html='';
+  for(const r of rectsOf(rg, g.rec))
+    html += '<i class="pv" style="left:'+r.x.toFixed(1)+'px;top:'+r.y.toFixed(1)
+         +'px;width:'+r.w.toFixed(1)+'px;height:'+r.h.toFixed(1)+'px"></i>';
+  g.rec.hlEl.insertAdjacentHTML('beforeend', html);
+}
+function onEnd(){
+  if(!g) return;
+  const gg=g; g=null;
+  clearPv(gg.rec);
+  try{ const sel=window.getSelection(); if(sel) sel.removeAllRanges(); }catch(e){}
+
+  if(!gg.moved){
+    if(gg.cand){ S.hl = S.hl.filter(h=>h.id!==gg.cand); redrawAll(); changed(); toast('Fremhævning fjernet'); }
+    return;
+  }
+  if(!gg.rec) return;
+  const rg = rangeOf(gg); if(!rg) return;
+  const rects = rectsOf(rg, gg.rec); if(!rects.length) return;
+  const pdfR = rects.map(r=>{
+    const p1 = gg.rec.vp.convertToPdfPoint(r.x, r.y);
+    const p2 = gg.rec.vp.convertToPdfPoint(r.x+r.w, r.y+r.h);
+    return {x1:Math.min(p1[0],p2[0]), y1:Math.min(p1[1],p2[1]),
+            x2:Math.max(p1[0],p2[0]), y2:Math.max(p1[1],p2[1])};
+  });
+  S.hl.push({id:'h'+(++S.idc), p:gg.rec.num, r:pdfR});
+  drawHighlights(gg.rec); changed();
+}
+function cancelG(){ if(g){ clearPv(g.rec); g=null; } }
+
+scroller.addEventListener('touchstart', e=>{
+  if(S.mode!=='mark' || e.touches.length!==1) return;
+  const t=e.touches[0]; onStart(t.clientX, t.clientY);
+  if(g) e.preventDefault();          // single finger on text -> marker, not scroll
+}, {passive:false});
+scroller.addEventListener('touchmove', e=>{
+  if(!g) return;
+  if(e.touches.length!==1){ cancelG(); return; }   // two fingers -> let it scroll/zoom
+  e.preventDefault();
+  const t=e.touches[0]; onMove(t.clientX, t.clientY);
+}, {passive:false});
+scroller.addEventListener('touchend', e=>{ if(g){ e.preventDefault(); onEnd(); } }, {passive:false});
+scroller.addEventListener('touchcancel', cancelG, {passive:true});
+
+scroller.addEventListener('mousedown', e=>{
+  if(S.mode!=='mark' || e.button!==0) return;
+  onStart(e.clientX, e.clientY); if(g) e.preventDefault();
+});
+window.addEventListener('mousemove', e=>{ if(g) onMove(e.clientX, e.clientY); });
+window.addEventListener('mouseup', ()=>{ if(g) onEnd(); });
+
+/* ---------------- writing the PDF ---------------- */
+function changed(){
+  S.blob = null;
+  bSave.disabled = S.hl.length===0;
+  cntEl.textContent = S.hl.length ? '('+S.hl.length+')' : '';
+  persist();
+  clearTimeout(S.tmr);
+  if(S.hl.length) S.tmr = setTimeout(()=>{ buildPdf().then(b=>{S.blob=b;}).catch(()=>{}); }, 600);
+}
+const refresh = changed;
+
+async function buildPdf(){
+  const {PDFDocument, PDFName, PDFArray, PDFString} = PDFLib;
+  const doc = await PDFDocument.load(S.bytes.slice(), {ignoreEncryption:true, updateMetadata:false});
+  const pages = doc.getPages();
+  const ctx = doc.context;
+  const d=new Date(), z=n=>String(n).padStart(2,'0');
+  const stamp = 'D:'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())
+              + z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'Z';
+
+  for(const h of S.hl){
+    const page = pages[h.p-1]; if(!page) continue;
+    const quads=[], ops=[];
+    let minx=Infinity, miny=Infinity, maxx=-Infinity, maxy=-Infinity;
+    for(const r of h.r){
+      quads.push(r.x1,r.y2, r.x2,r.y2, r.x1,r.y1, r.x2,r.y1);
+      minx=Math.min(minx,r.x1); miny=Math.min(miny,r.y1);
+      maxx=Math.max(maxx,r.x2); maxy=Math.max(maxy,r.y2);
+      ops.push([r.x1, r.y1, r.x2-r.x1, r.y2-r.y1].map(v=>v.toFixed(2)).join(' ')+' re');
+    }
+    if(!quads.length) continue;
+    const rect=[minx,miny,maxx,maxy];
+    const gsRef = ctx.register(ctx.obj({Type:'ExtGState', BM:'Multiply', ca:1, CA:1}));
+    // appearance stream, so every viewer shows it (not just ones that synthesise from QuadPoints)
+    const apRef = ctx.register(ctx.stream(
+      '/GS gs\n1 0.839 0 rg\n'+ops.join('\n')+'\nf\n',
+      {Type:'XObject', Subtype:'Form', FormType:1, BBox:rect,
+       Resources:{ExtGState:{GS:gsRef}}}
+    ));
+    const annotRef = ctx.register(ctx.obj({
+      Type:'Annot', Subtype:'Highlight',
+      Rect:rect, QuadPoints:quads,
+      C:[1,0.839,0], CA:1, F:4, Border:[0,0,0],
+      T:PDFString.of('PB'), M:PDFString.of(stamp),
+      AP:{N:apRef}
+    }));
+    const key = PDFName.of('Annots');
+    let arr = null;
+    try{ arr = page.node.lookup(key, PDFArray); }catch(e){ arr = null; }
+    if(!arr){ arr = ctx.obj([]); page.node.set(key, arr); }
+    arr.push(annotRef);
+  }
+  const bytes = await doc.save({useObjectStreams:false});
+  return new Blob([bytes], {type:'application/pdf'});
+}
+
+function outName(){
+  const b = S.name.replace(/\.pdf$/i,'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim() || 'dokument';
+  return b.slice(0,80)+' - fremhaevet.pdf';
+}
+
+/* delivery: the iOS share sheet (where Dropbox lives), or a plain download */
+let DL = null;   // only set when running inside the Claude app
+(async ()=>{
+  try{ DL = (window.claude && claude.use) ? await claude.use('downloads') : null; }
+  catch(e){ DL = null; }
+})();
+
+function fallbackDownload(blob){
+  const u=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=u; a.download=outName(); document.body.appendChild(a); a.click();
+  setTimeout(()=>{ a.remove(); URL.revokeObjectURL(u); }, 4000);
+  toast('Hentet');
+}
+
+function deliver(blob){
+  const name = outName();
+  // no await before share(): iOS only allows it inside the tap
+  if(!DL){
+    let f = null;
+    try{ f = new File([blob], name, {type:'application/pdf'}); }catch(e){}
+    if(f && navigator.canShare && navigator.canShare({files:[f]})){
+      navigator.share({files:[f]}).then(()=>toast('Vælg "Arkiver i Filer" → Dropbox', 3200))
+        .catch(err=>{ if(!err || err.name!=='AbortError') fallbackDownload(blob); });
+      return;
+    }
+    fallbackDownload(blob);
+    return;
+  }
+  DL.save({filename:name, data:blob})
+    .then(()=>toast('Vælg "Arkiver i Filer" → Dropbox', 3200))
+    .catch(err=>{
+      const c = err && err.code;
+      if(c === 'declined') return;
+      if(c === 'too_large')             toast('Filen er for stor til at gemme herfra.', 4000);
+      else if(c === 'rate_limited')     toast('Prøv igen om et øjeblik.', 3000);
+      else if(c === 'host_unavailable') toast('Denne app kan ikke gemme filer — åbn siden i en browser.', 5000);
+      else toast('Kunne ikke gemme ('+(c||'fejl')+')', 4000);
+    });
+}
+
+bSave.addEventListener('click', ()=>{
+  if(!S.hl.length) return;
+  if(S.blob){ deliver(S.blob); return; }   // pre-built -> stays inside the tap
+  busy(true);
+  buildPdf().then(b=>{ S.blob=b; busy(false); return deliver(b); })
+            .catch(e=>{ busy(false); toast('Kunne ikke gemme: '+(e&&e.message||e), 4000); });
+});
+
+bMark.addEventListener('click', ()=>{
+  S.mode = S.mode==='mark' ? 'read' : 'mark';
+  const on = S.mode==='mark';
+  bMark.classList.toggle('on', on);
+  bMark.textContent = on ? '🖍 Fremhæv' : '📖 Læs';
+  toast(on ? 'Markerpen til — træk hen over tekst' : 'Læsetilstand — rul frit');
+});
+bClose.addEventListener('click', ()=>{
+  cancelG();
+  appEl.classList.remove('on'); startEl.style.display='flex';
+  showResume();
+});
+
+/* ---------------- start screen wiring ---------------- */
+$('#pick').addEventListener('click', ()=>$('#file').click());
+$('#file').addEventListener('change', async e=>{
+  const f = e.target.files && e.target.files[0];
+  e.target.value='';
+  if(!f) return;
+  S.hl=[]; S.idc=0;
+  open(new Uint8Array(await f.arrayBuffer()), f.name);
+});
+
+async function showResume(){
+  const d = await kvGet('doc');
+  const b = $('#resume');
+  if(d && d.bytes && d.bytes.length){
+    b.hidden=false;
+    b.textContent = 'Fortsæt: '+d.name.replace(/\.pdf$/i,'').slice(0,26)
+                  + (d.hl&&d.hl.length ? ' ('+d.hl.length+')' : '');
+    b.onclick = ()=>{
+      S.hl = d.hl||[]; S.idc = S.hl.length;
+      open(new Uint8Array(d.bytes), d.name);
+    };
+  } else b.hidden=true;
+}
+
+$('#demo').addEventListener('click', async ()=>{
+  busy(true);
+  try{
+    const {PDFDocument, StandardFonts, rgb} = PDFLib;
+    const doc = await PDFDocument.create();
+    const f = await doc.embedFont(StandardFonts.Helvetica);
+    const fb = await doc.embedFont(StandardFonts.HelveticaBold);
+    const para = ('Moire superlattices in twisted van der Waals heterostructures host flat '
+      +'electronic bands whose filling can be tuned continuously by electrostatic gating. '
+      +'Lithographic band structure engineering offers an independent handle on the same '
+      +'physics, imposing an artificial periodic potential on a pristine graphene channel '
+      +'without the disorder introduced by edge roughness in antidot lattices.').split(' ');
+    for(let p=0;p<2;p++){
+      const pg = doc.addPage([595.28, 841.89]);
+      pg.drawText(p===0?'Programmable moire potentials':'Discussion', {x:56,y:770,size:19,font:fb});
+      let y=726, line='';
+      const push=()=>{ if(line){ pg.drawText(line,{x:56,y,size:11.5,font:f,color:rgb(.12,.12,.14)}); y-=19; line=''; } };
+      for(let k=0;k<5;k++) for(const w of para){
+        const t = line? line+' '+w : w;
+        if(f.widthOfTextAtSize(t,11.5) > 483){ push(); line=w; } else line=t;
+        if(y<70) break;
+      }
+      push();
+    }
+    const bytes = await doc.save();
+    S.hl=[]; S.idc=0;
+    await open(new Uint8Array(bytes), 'eksempel.pdf');
+  }catch(e){ toast('Fejl: '+(e&&e.message||e),4000); }
+  finally{ busy(false); }
+});
+
+window.addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(); });
+
+showResume();
+window.__open = open;   // handy for testing
+</script>
+</body>
+</html>
