@@ -15,12 +15,12 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;background:#111113;color:#f2f2f4;
     font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-    overscroll-behavior:none;}
-  ::selection{background:transparent}
+    overscroll-behavior:none}
 
-  /* ---------- start screen ---------- */
+  /* ---------- start ---------- */
   #start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;
-    align-items:center;gap:14px;padding:28px calc(28px + env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom));text-align:center}
+    align-items:center;gap:14px;text-align:center;
+    padding:28px calc(28px + env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom))}
   #start h1{font-size:27px;font-weight:600;margin:0;letter-spacing:-.02em}
   #start em{font-style:normal;background:linear-gradient(transparent 58%,#ffd60080 58%);padding:0 3px}
   #start p{margin:0 0 10px;color:#9a9aa2;font-size:14.5px;max-width:19em}
@@ -32,15 +32,15 @@
   /* ---------- reader ---------- */
   #app{position:fixed;inset:0;display:none;flex-direction:column}
   #app.on{display:flex}
-  #bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  #bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;user-select:none;
     padding:calc(env(safe-area-inset-top) + 5px) calc(env(safe-area-inset-right) + 8px) 5px calc(env(safe-area-inset-left) + 8px);
-    background:#111113;border-bottom:1px solid #232328;user-select:none}
+    background:#111113;border-bottom:1px solid #232328}
   #bar button{appearance:none;border:0;background:#26262b;color:#e9e9ee;border-radius:9px;
-    height:34px;padding:0 12px;font:500 14px/1 inherit;display:flex;align-items:center;gap:6px;cursor:pointer}
+    height:34px;padding:0 13px;font:500 14px/1 inherit;display:flex;align-items:center;gap:6px;cursor:pointer}
   #bar button:active{opacity:.6}
   #close{width:34px;padding:0;justify-content:center;font-size:17px}
-  #mark.on{background:#ffd600;color:#111113;font-weight:700}
-  #pg{flex:1;text-align:center;font-size:13px;color:#7d7d86;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+  #pg{flex:1;text-align:center;font-size:13px;color:#7d7d86;font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden}
   #save[disabled]{opacity:.35}
   #cnt{font-variant-numeric:tabular-nums}
 
@@ -50,21 +50,43 @@
   .page canvas{display:block;position:relative;z-index:0}
   .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     color:#c9c9cf;font-size:12px;background:#fff;z-index:0}
-  .tl{position:absolute;inset:0;overflow:hidden;line-height:1;z-index:1;
-    -webkit-user-select:text;user-select:text;-webkit-touch-callout:none}
+  /* the selectable layer: invisible text sitting exactly over the rendered page */
+  .tl{position:absolute;inset:0;overflow:hidden;line-height:1;z-index:2;
+    -webkit-user-select:text;user-select:text}
   .tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
-  .hl{position:absolute;inset:0;pointer-events:none;z-index:2}
-  .hl i{position:absolute;display:block;background:#ffd600;opacity:.42;
+  .tl ::selection{background:rgba(0,122,255,.3)}
+  .hl{position:absolute;inset:0;pointer-events:none;z-index:1}
+  .hl i{position:absolute;display:block;background:#ffd600;opacity:.45;
     mix-blend-mode:multiply;border-radius:1.5px}
-  .hl i.pv{opacity:.3}
+  .hl b{position:absolute;display:block;width:9px;height:9px;border-radius:50%;
+    background:#e8a000;box-shadow:0 0 0 1.5px #fff}
 
-  #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%) translateY(14px);
-    background:#2e2e35;color:#f2f2f4;padding:10px 16px;border-radius:11px;font-size:14px;
-    opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:84vw;text-align:center}
+  /* ---------- comment sheet ---------- */
+  #sheet{position:fixed;inset:0;z-index:40;display:none;background:rgba(0,0,0,.45)}
+  #sheet.on{display:block}
+  #box{position:absolute;left:0;right:0;bottom:0;background:#1f1f24;
+    border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+  #quote{color:#8b8b94;font-size:12.5px;margin:0 2px 9px;max-height:3em;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #note{width:100%;min-height:84px;resize:none;border-radius:11px;border:1px solid #35353d;
+    background:#16161a;color:#f2f2f4;font:15px/1.4 inherit;padding:11px 12px;outline:none}
+  #note:focus{border-color:#ffd600}
+  #row{display:flex;gap:9px;margin-top:11px}
+  #row button{appearance:none;border:0;border-radius:11px;height:44px;flex:1;
+    font:600 15px/1 inherit;cursor:pointer}
+  #del{background:#2e2026;color:#ff6b6b;flex:0 0 96px}
+  #done{background:#ffd600;color:#111113}
+
+  #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);
+    transform:translateX(-50%) translateY(14px);background:#2e2e35;color:#f2f2f4;
+    padding:10px 16px;border-radius:11px;font-size:14px;opacity:0;transition:.2s;
+    pointer-events:none;z-index:50;max-width:84vw;text-align:center}
   #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   #busy{position:fixed;inset:0;background:#111113cc;display:none;align-items:center;
     justify-content:center;z-index:60;font-size:14.5px;color:#cfcfd6}
   #busy.on{display:flex}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
@@ -76,18 +98,28 @@
   <button class="btn ghost" id="resume" hidden></button>
   <button class="btn ghost" id="demo">Prøv med eksempel</button>
   <input type="file" id="file" accept="application/pdf,.pdf" hidden>
-  <p class="hint">Åbn fra Dropbox via <b>Gennemse</b> i filvælgeren.<br>
-  <b>Gem</b> åbner iOS-delearket → <b>Arkiver i Filer</b> → Dropbox.</p>
+  <p class="hint">Marker tekst og tryk på den — så bliver den gul og du kan skrive en kommentar.<br>
+  Åbn fra Dropbox via <b>Gennemse</b>. <b>Del</b> sender den færdige PDF til Besked, Mail eller Dropbox.</p>
 </div>
 
 <div id="app">
   <div id="bar">
     <button id="close" title="Luk">✕</button>
-    <button id="mark">🖍 Fremhæv</button>
     <div id="pg">–</div>
-    <button id="save" disabled>Gem <span id="cnt"></span></button>
+    <button id="save" disabled>Del <span id="cnt"></span></button>
   </div>
   <div id="scroller"></div>
+</div>
+
+<div id="sheet">
+  <div id="box">
+    <p id="quote"></p>
+    <textarea id="note" placeholder="Kommentar (kan stå tom)" rows="3"></textarea>
+    <div id="row">
+      <button id="del">Slet</button>
+      <button id="done">Færdig</button>
+    </div>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -100,21 +132,21 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dis
 
 const $ = s => document.querySelector(s);
 const startEl=$('#start'), appEl=$('#app'), scroller=$('#scroller'),
-      bMark=$('#mark'), bSave=$('#save'), bClose=$('#close'),
-      pgEl=$('#pg'), cntEl=$('#cnt'), busyEl=$('#busy'), toastEl=$('#toast');
+      bSave=$('#save'), bClose=$('#close'), pgEl=$('#pg'), cntEl=$('#cnt'),
+      busyEl=$('#busy'), toastEl=$('#toast'),
+      sheetEl=$('#sheet'), boxEl=$('#box'), noteEl=$('#note'), quoteEl=$('#quote');
 
-const S = { doc:null, name:'', bytes:null, pages:[], hl:[], mode:'read',
-            cur:1, blob:null, idc:0, raf:0, tmr:0, avail:0 };
+const S = { doc:null, name:'', bytes:null, pages:[], hl:[],
+            cur:1, blob:null, idc:0, raf:0, tmr:0, avail:0, hinted:false };
 
-/* ---------------- small helpers ---------------- */
 let toastT;
-function toast(m, ms=1700){
+function toast(m, ms=1900){
   toastEl.textContent=m; toastEl.classList.add('on');
   clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('on'), ms);
 }
 const busy = on => busyEl.classList.toggle('on', !!on);
 
-/* ---------------- persistence (survives Safari discarding the tab) --------- */
+/* ---------------- local persistence ---------------- */
 function idb(){
   return new Promise((res,rej)=>{
     const r=indexedDB.open('fremhaev',1);
@@ -132,11 +164,7 @@ async function kvGet(k){ try{
   return await new Promise(res=>{const t=db.transaction('kv','readonly');
     const q=t.objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null);});
 }catch(e){ return null; } }
-
-function persist(){
-  if(!S.bytes) return;
-  kvSet('doc', {name:S.name, bytes:S.bytes, hl:S.hl, t:Date.now()});
-}
+function persist(){ if(S.bytes) kvSet('doc',{name:S.name, bytes:S.bytes, hl:S.hl, t:Date.now()}); }
 
 /* ---------------- opening ---------------- */
 async function open(bytes, name){
@@ -146,7 +174,8 @@ async function open(bytes, name){
     S.doc = await pdfjsLib.getDocument({data: bytes.slice(), isEvalSupported:false}).promise;
     startEl.style.display='none'; appEl.classList.add('on');
     await layout();
-    persist(); refresh();
+    persist(); changed();
+    if(!S.hl.length) setTimeout(()=>toast('Marker tekst og tryk på den', 2600), 500);
   }catch(e){
     toast('Kunne ikke åbne PDF: '+(e&&e.message||e), 4000);
     appEl.classList.remove('on'); startEl.style.display='flex';
@@ -162,15 +191,13 @@ async function layout(){
     const scale = S.avail / vp1.width;
     const vp = page.getViewport({scale});
     const el = document.createElement('div');
-    el.className='page';
-    el.style.width = vp.width+'px';
-    el.style.height = vp.height+'px';
+    el.className='page'; el.style.width=vp.width+'px'; el.style.height=vp.height+'px';
     const ph=document.createElement('div'); ph.className='ph'; ph.textContent='side '+n;
-    const tl=document.createElement('div'); tl.className='tl';
     const hl=document.createElement('div'); hl.className='hl';
-    el.append(ph,tl,hl); scroller.appendChild(el);
-    const rec={num:n, el, phEl:ph, tlEl:tl, hlEl:hl, scale, vp, canvasEl:null,
-               rendered:false, rendering:false, task:null};
+    const tl=document.createElement('div'); tl.className='tl';
+    el.append(ph,hl,tl); scroller.appendChild(el);
+    const rec={num:n, el, phEl:ph, tlEl:tl, hlEl:hl, scale, vp,
+               canvasEl:null, rendered:false, rendering:false, task:null};
     tl.__rec = rec;
     S.pages.push(rec);
   }
@@ -192,14 +219,10 @@ async function renderPage(rec){
     c.style.width = vp.width+'px'; c.style.height = vp.height+'px';
     rec.el.insertBefore(c, rec.el.firstChild);
     rec.canvasEl = c;
-    rec.task = page.render({
-      canvasContext: c.getContext('2d', {alpha:false}),
-      viewport: vp,
-      transform: dpr!==1 ? [dpr,0,0,dpr,0,0] : null
-    });
+    rec.task = page.render({canvasContext: c.getContext('2d',{alpha:false}), viewport: vp,
+                            transform: dpr!==1 ? [dpr,0,0,dpr,0,0] : null});
     await rec.task.promise;
-    rec.task=null;
-    rec.phEl.style.display='none';
+    rec.task=null; rec.phEl.style.display='none';
     await buildTextLayer(page, rec, vp);
     rec.rendered = true;
     drawHighlights(rec);
@@ -219,8 +242,7 @@ function unrender(rec){
 
 async function buildTextLayer(page, rec, vp){
   const tc = await page.getTextContent();
-  const frag = document.createDocumentFragment();
-  const spans = [];
+  const frag = document.createDocumentFragment(), spans = [];
   for(const it of tc.items){
     if(!it.str) continue;
     const tx = pdfjsLib.Util.transform(vp.transform, it.transform);
@@ -238,9 +260,8 @@ async function buildTextLayer(page, rec, vp){
   }
   rec.tlEl.textContent='';
   rec.tlEl.appendChild(frag);
-  // one read pass, then one write pass -> 2 reflows instead of 2N
   const pr = rec.el.getBoundingClientRect();
-  const zoom = pr.width>0 ? pr.width / vp.width : 1;
+  const zoom = pr.width>0 ? pr.width/vp.width : 1;
   const widths = spans.map(s => s.getBoundingClientRect().width / (zoom||1));
   spans.forEach((s,i)=>{
     let t='';
@@ -251,17 +272,21 @@ async function buildTextLayer(page, rec, vp){
 }
 
 function drawHighlights(rec){
-  if(!rec.vp){ return; }
+  if(!rec.vp) return;
   let html='';
   for(const h of S.hl){
     if(h.p !== rec.num) continue;
+    let topY=1e9, rightX=-1e9;
     for(const r of h.r){
       const q = rec.vp.convertToViewportRectangle([r.x1,r.y1,r.x2,r.y2]);
       const x=Math.min(q[0],q[2]), y=Math.min(q[1],q[3]),
             w=Math.abs(q[2]-q[0]), ht=Math.abs(q[3]-q[1]);
       html += '<i data-id="'+h.id+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)
             +'px;width:'+w.toFixed(1)+'px;height:'+ht.toFixed(1)+'px"></i>';
+      if(y<topY){ topY=y; rightX=x+w; }
     }
+    if(h.c && topY<1e9)   // a dot marks a highlight that carries a note
+      html += '<b style="left:'+(rightX-3).toFixed(1)+'px;top:'+(topY-4).toFixed(1)+'px"></b>';
   }
   rec.hlEl.innerHTML = html;
 }
@@ -286,7 +311,7 @@ scroller.addEventListener('scroll', ()=>{
 
 let rsT;
 window.addEventListener('resize', ()=>{
-  if(!S.doc) return;
+  if(!S.doc || sheetEl.classList.contains('on')) return;   // keyboard resize is not a layout change
   clearTimeout(rsT);
   rsT = setTimeout(async ()=>{
     if(Math.abs(scroller.clientWidth - S.avail) < 2) return;
@@ -296,56 +321,12 @@ window.addEventListener('resize', ()=>{
   }, 250);
 });
 
-/* ---------------- the marker ---------------- */
-let g = null;
-
-function caretFrom(x,y){
-  if(document.caretRangeFromPoint) return document.caretRangeFromPoint(x,y);
-  if(document.caretPositionFromPoint){
-    const p = document.caretPositionFromPoint(x,y);
-    if(p && p.offsetNode){ const r=document.createRange(); r.setStart(p.offsetNode,p.offset); r.collapse(true); return r; }
-  }
-  return null;
-}
+/* ================= select -> tap -> mark + comment ================= */
 function recOf(node){
   let n = node && node.nodeType===3 ? node.parentNode : node;
   while(n && n!==document.body){ if(n.__rec) return n.__rec; n=n.parentNode; }
   return null;
 }
-function hlAt(x,y){
-  for(const rec of S.pages){
-    if(!rec.rendered) continue;
-    for(const i of rec.hlEl.children){
-      if(i.classList.contains('pv')) continue;
-      const b=i.getBoundingClientRect();
-      if(x>=b.left-5 && x<=b.right+5 && y>=b.top-5 && y<=b.bottom+5) return i.dataset.id;
-    }
-  }
-  return null;
-}
-function clearPv(rec){ if(rec) rec.hlEl.querySelectorAll('.pv').forEach(n=>n.remove()); }
-
-function rangeOf(gg){
-  const a = gg.start, b = gg.end || gg.start;
-  let s=a, e=b;
-  try{ if(a.compareBoundaryPoints(Range.START_TO_START, b) > 0){ s=b; e=a; } }catch(err){ return null; }
-  const rg = document.createRange();
-  try{ rg.setStart(s.startContainer, s.startOffset); rg.setEnd(e.startContainer, e.startOffset); }
-  catch(err){ return null; }
-  return rg.collapsed ? null : rg;
-}
-
-function rectsOf(rg, rec){
-  const pr = rec.el.getBoundingClientRect();
-  const z = pr.width>0 ? pr.width / rec.vp.width : 1;
-  const out=[];
-  for(const cr of rg.getClientRects()){
-    if(cr.width<=0.5 || cr.height<=0.5) continue;
-    out.push({x:(cr.left-pr.left)/z, y:(cr.top-pr.top)/z, w:cr.width/z, h:cr.height/z});
-  }
-  return mergeLines(out);
-}
-
 function mergeLines(rs){
   if(!rs.length) return [];
   rs = rs.slice().sort((a,b)=> (a.y-b.y) || (a.x-b.x));
@@ -356,80 +337,140 @@ function mergeLines(rs){
          && Math.abs(r.h-L.h) < Math.max(4, L.h*0.7)
          && r.x <= L.x+L.w + Math.max(5, L.h*0.9)){
       const x2 = Math.max(L.x+L.w, r.x+r.w);
-      L.x = Math.min(L.x, r.x); L.w = x2 - L.x;
-      L.y = Math.min(L.y, r.y); L.h = Math.max(L.h, r.h);
+      L.x=Math.min(L.x,r.x); L.w=x2-L.x;
+      L.y=Math.min(L.y,r.y); L.h=Math.max(L.h,r.h);
     } else out.push({x:r.x,y:r.y,w:r.w,h:r.h});
   }
-  return out.map(r=>({x:r.x, y:r.y - r.h*0.06, w:r.w, h:r.h*1.12}));
+  return out.map(r=>({x:r.x, y:r.y-r.h*0.06, w:r.w, h:r.h*1.12}));
 }
-
-function onStart(x,y){
-  if(S.mode!=='mark' || g) return;
-  const cand = hlAt(x,y);
-  const r = caretFrom(x,y);
-  const rec = r && recOf(r.startContainer);
-  if(!rec){ if(cand) g = {rec:null, cand, x0:x, y0:y, moved:false}; return; }
-  g = {rec, start:r, end:null, cand, x0:x, y0:y, moved:false};
-}
-function onMove(x,y){
-  if(!g || !g.rec) return;
-  if(!g.moved && Math.abs(x-g.x0)+Math.abs(y-g.y0) > 5) g.moved = true;
-  if(!g.moved) return;
-  const r2 = caretFrom(x,y);
-  if(r2 && recOf(r2.startContainer)===g.rec) g.end = r2;
-  const rg = rangeOf(g);
-  clearPv(g.rec);
-  if(!rg) return;
-  let html='';
-  for(const r of rectsOf(rg, g.rec))
-    html += '<i class="pv" style="left:'+r.x.toFixed(1)+'px;top:'+r.y.toFixed(1)
-         +'px;width:'+r.w.toFixed(1)+'px;height:'+r.h.toFixed(1)+'px"></i>';
-  g.rec.hlEl.insertAdjacentHTML('beforeend', html);
-}
-function onEnd(){
-  if(!g) return;
-  const gg=g; g=null;
-  clearPv(gg.rec);
-  try{ const sel=window.getSelection(); if(sel) sel.removeAllRanges(); }catch(e){}
-
-  if(!gg.moved){
-    if(gg.cand){ S.hl = S.hl.filter(h=>h.id!==gg.cand); redrawAll(); changed(); toast('Fremhævning fjernet'); }
-    return;
+/* client rects of a range, in page coordinates, clipped to that one page */
+function localRects(rg, rec){
+  const pr = rec.el.getBoundingClientRect();
+  const z = pr.width>0 ? pr.width/rec.vp.width : 1;
+  const out=[];
+  for(const cr of rg.getClientRects()){
+    if(cr.width<=0.5 || cr.height<=0.5) continue;
+    const cx=cr.left+cr.width/2, cy=cr.top+cr.height/2;
+    if(cx<pr.left||cx>pr.right||cy<pr.top||cy>pr.bottom) continue;  // other page
+    out.push({x:(cr.left-pr.left)/z, y:(cr.top-pr.top)/z, w:cr.width/z, h:cr.height/z});
   }
-  if(!gg.rec) return;
-  const rg = rangeOf(gg); if(!rg) return;
-  const rects = rectsOf(rg, gg.rec); if(!rects.length) return;
-  const pdfR = rects.map(r=>{
-    const p1 = gg.rec.vp.convertToPdfPoint(r.x, r.y);
-    const p2 = gg.rec.vp.convertToPdfPoint(r.x+r.w, r.y+r.h);
-    return {x1:Math.min(p1[0],p2[0]), y1:Math.min(p1[1],p2[1]),
-            x2:Math.max(p1[0],p2[0]), y2:Math.max(p1[1],p2[1])};
-  });
-  S.hl.push({id:'h'+(++S.idc), p:gg.rec.num, r:pdfR});
-  drawHighlights(gg.rec); changed();
+  return mergeLines(out);
 }
-function cancelG(){ if(g){ clearPv(g.rec); g=null; } }
+function hitLocal(rec, local, x, y){
+  const pr = rec.el.getBoundingClientRect();
+  const z = pr.width>0 ? pr.width/rec.vp.width : 1;
+  for(const r of local){
+    const L=pr.left+r.x*z, T=pr.top+r.y*z;
+    if(x>=L-7 && x<=L+r.w*z+7 && y>=T-5 && y<=T+r.h*z+5) return true;
+  }
+  return false;
+}
+function toPdf(rec, local){
+  return local.map(r=>{
+    const a = rec.vp.convertToPdfPoint(r.x, r.y);
+    const b = rec.vp.convertToPdfPoint(r.x+r.w, r.y+r.h);
+    return {x1:Math.min(a[0],b[0]), y1:Math.min(a[1],b[1]),
+            x2:Math.max(a[0],b[0]), y2:Math.max(a[1],b[1])};
+  });
+}
 
-scroller.addEventListener('touchstart', e=>{
-  if(S.mode!=='mark' || e.touches.length!==1) return;
-  const t=e.touches[0]; onStart(t.clientX, t.clientY);
-  if(g) e.preventDefault();          // single finger on text -> marker, not scroll
-}, {passive:false});
-scroller.addEventListener('touchmove', e=>{
-  if(!g) return;
-  if(e.touches.length!==1){ cancelG(); return; }   // two fingers -> let it scroll/zoom
-  e.preventDefault();
-  const t=e.touches[0]; onMove(t.clientX, t.clientY);
-}, {passive:false});
-scroller.addEventListener('touchend', e=>{ if(g){ e.preventDefault(); onEnd(); } }, {passive:false});
-scroller.addEventListener('touchcancel', cancelG, {passive:true});
-
-scroller.addEventListener('mousedown', e=>{
-  if(S.mode!=='mark' || e.button!==0) return;
-  onStart(e.clientX, e.clientY); if(g) e.preventDefault();
+let pend = null;   // the live selection, waiting for a confirming tap
+document.addEventListener('selectionchange', ()=>{
+  const sel = window.getSelection();
+  if(!sel || sel.isCollapsed || !sel.rangeCount) return;   // keep the last one; the tap clears it
+  const rg = sel.getRangeAt(0);
+  const rec = recOf(rg.startContainer);
+  if(!rec || !rec.vp) return;
+  const local = localRects(rg, rec);
+  if(!local.length) return;
+  pend = {rec, local, text:(sel.toString()||'').trim(), at:Date.now()};
 });
-window.addEventListener('mousemove', e=>{ if(g) onMove(e.clientX, e.clientY); });
-window.addEventListener('mouseup', ()=>{ if(g) onEnd(); });
+
+function hlAt(x,y){
+  for(const rec of S.pages){
+    if(!rec.rendered) continue;
+    for(const i of rec.hlEl.querySelectorAll('i')){
+      const b=i.getBoundingClientRect();
+      if(x>=b.left-5&&x<=b.right+5&&y>=b.top-5&&y<=b.bottom+5) return i.dataset.id;
+    }
+  }
+  return null;
+}
+
+function onTap(x, y, downAt){
+  if(sheetEl.classList.contains('on')) return;
+  const id = hlAt(x,y);
+  if(id){ openSheet(id); return; }                 // tap a mark -> its note
+  // only a tap that STARTED after the selection settled counts: this rejects the
+  // long-press and handle-drag that made the selection in the first place
+  if(!pend || downAt <= pend.at) return;
+  if(!hitLocal(pend.rec, pend.local, x, y)) return;
+  const h = {id:'h'+(++S.idc), p:pend.rec.num, r:toPdf(pend.rec, pend.local),
+             c:'', q:pend.text.slice(0,300)};
+  S.hl.push(h);
+  drawHighlights(pend.rec);
+  changed();
+  try{ window.getSelection().removeAllRanges(); }catch(e){}
+  pend = null;
+  openSheet(h.id);
+}
+
+let downAt=0, downX=0, downY=0, multi=false;
+scroller.addEventListener('touchstart', e=>{
+  multi = e.touches.length>1;
+  const t=e.touches[0]; downAt=Date.now(); downX=t.clientX; downY=t.clientY;
+}, {passive:true});
+scroller.addEventListener('touchend', e=>{
+  if(multi || e.changedTouches.length!==1) return;
+  const t=e.changedTouches[0];
+  if(Date.now()-downAt > 700) return;                                   // long press
+  if(Math.abs(t.clientX-downX)+Math.abs(t.clientY-downY) > 12) return;  // a scroll
+  onTap(t.clientX, t.clientY, downAt);
+}, {passive:true});
+scroller.addEventListener('mousedown', e=>{ downAt=Date.now(); downX=e.clientX; downY=e.clientY; });
+scroller.addEventListener('mouseup', e=>{
+  if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY) > 12) return;
+  onTap(e.clientX, e.clientY, downAt);
+});
+
+/* ---------------- the comment sheet ---------------- */
+let editing = null;
+function openSheet(id){
+  const h = S.hl.find(x=>x.id===id); if(!h) return;
+  editing = id;
+  quoteEl.textContent = h.q || '';
+  noteEl.value = h.c || '';
+  sheetEl.classList.add('on');
+  setTimeout(()=>noteEl.focus(), 60);
+}
+function closeSheet(save){
+  if(!sheetEl.classList.contains('on')) return;
+  const h = editing && S.hl.find(x=>x.id===editing);
+  if(save && h){
+    const v = noteEl.value.trim();
+    if(v !== (h.c||'')){ h.c = v; changed(); redrawAll(); }   // empty is fine: the mark stays
+  }
+  editing = null;
+  sheetEl.classList.remove('on');
+  noteEl.blur();
+}
+$('#done').addEventListener('click', ()=>closeSheet(true));
+$('#del').addEventListener('click', ()=>{
+  const id = editing;
+  closeSheet(false);
+  if(!id) return;
+  S.hl = S.hl.filter(x=>x.id!==id);
+  redrawAll(); changed(); toast('Fremhævning slettet');
+});
+sheetEl.addEventListener('click', e=>{ if(e.target===sheetEl) closeSheet(true); });
+boxEl.addEventListener('click', e=>e.stopPropagation());
+// keep the sheet above the on-screen keyboard
+if(window.visualViewport){
+  const vv = window.visualViewport;
+  const fit = ()=>{ boxEl.style.bottom =
+      Math.max(0, window.innerHeight - vv.height - vv.offsetTop) + 'px'; };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+}
 
 /* ---------------- writing the PDF ---------------- */
 function changed(){
@@ -438,12 +479,11 @@ function changed(){
   cntEl.textContent = S.hl.length ? '('+S.hl.length+')' : '';
   persist();
   clearTimeout(S.tmr);
-  if(S.hl.length) S.tmr = setTimeout(()=>{ buildPdf().then(b=>{S.blob=b;}).catch(()=>{}); }, 600);
+  if(S.hl.length) S.tmr = setTimeout(()=>{ buildPdf().then(b=>{S.blob=b;}).catch(()=>{}); }, 700);
 }
-const refresh = changed;
 
 async function buildPdf(){
-  const {PDFDocument, PDFName, PDFArray, PDFString} = PDFLib;
+  const {PDFDocument, PDFName, PDFArray, PDFString, PDFHexString} = PDFLib;
   const doc = await PDFDocument.load(S.bytes.slice(), {ignoreEncryption:true, updateMetadata:false});
   const pages = doc.getPages();
   const ctx = doc.context;
@@ -464,19 +504,22 @@ async function buildPdf(){
     if(!quads.length) continue;
     const rect=[minx,miny,maxx,maxy];
     const gsRef = ctx.register(ctx.obj({Type:'ExtGState', BM:'Multiply', ca:1, CA:1}));
-    // appearance stream, so every viewer shows it (not just ones that synthesise from QuadPoints)
+    // an appearance stream, so the mark shows in viewers that don't synthesise one
     const apRef = ctx.register(ctx.stream(
       '/GS gs\n1 0.839 0 rg\n'+ops.join('\n')+'\nf\n',
       {Type:'XObject', Subtype:'Form', FormType:1, BBox:rect,
        Resources:{ExtGState:{GS:gsRef}}}
     ));
-    const annotRef = ctx.register(ctx.obj({
+    const annot = {
       Type:'Annot', Subtype:'Highlight',
       Rect:rect, QuadPoints:quads,
       C:[1,0.839,0], CA:1, F:4, Border:[0,0,0],
-      T:PDFString.of('PB'), M:PDFString.of(stamp),
+      T:PDFHexString.fromText('PB'), M:PDFString.of(stamp),
       AP:{N:apRef}
-    }));
+    };
+    // the note becomes the annotation's own text, so it lands in the comment pane
+    if(h.c) annot.Contents = PDFHexString.fromText(h.c);
+    const annotRef = ctx.register(ctx.obj(annot));
     const key = PDFName.of('Annots');
     let arr = null;
     try{ arr = page.node.lookup(key, PDFArray); }catch(e){ arr = null; }
@@ -493,27 +536,25 @@ function outName(){
 }
 
 /* delivery: the iOS share sheet (where Dropbox lives), or a plain download */
-let DL = null;   // only set when running inside the Claude app
+let DL = null;
 (async ()=>{
   try{ DL = (window.claude && claude.use) ? await claude.use('downloads') : null; }
   catch(e){ DL = null; }
 })();
-
 function fallbackDownload(blob){
   const u=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=u; a.download=outName(); document.body.appendChild(a); a.click();
   setTimeout(()=>{ a.remove(); URL.revokeObjectURL(u); }, 4000);
   toast('Hentet');
 }
-
 function deliver(blob){
   const name = outName();
-  // no await before share(): iOS only allows it inside the tap
   if(!DL){
-    let f = null;
+    let f=null;
     try{ f = new File([blob], name, {type:'application/pdf'}); }catch(e){}
     if(f && navigator.canShare && navigator.canShare({files:[f]})){
-      navigator.share({files:[f]}).then(()=>toast('Vælg "Arkiver i Filer" → Dropbox', 3200))
+      navigator.share({files:[f]})
+        .then(()=>toast('Sendt', 1600))
         .catch(err=>{ if(!err || err.name!=='AbortError') fallbackDownload(blob); });
       return;
     }
@@ -521,7 +562,7 @@ function deliver(blob){
     return;
   }
   DL.save({filename:name, data:blob})
-    .then(()=>toast('Vælg "Arkiver i Filer" → Dropbox', 3200))
+    .then(()=>toast('Sendt', 1600))
     .catch(err=>{
       const c = err && err.code;
       if(c === 'declined') return;
@@ -534,26 +575,19 @@ function deliver(blob){
 
 bSave.addEventListener('click', ()=>{
   if(!S.hl.length) return;
-  if(S.blob){ deliver(S.blob); return; }   // pre-built -> stays inside the tap
+  if(S.blob){ deliver(S.blob); return; }
   busy(true);
-  buildPdf().then(b=>{ S.blob=b; busy(false); return deliver(b); })
+  buildPdf().then(b=>{ S.blob=b; busy(false); deliver(b); })
             .catch(e=>{ busy(false); toast('Kunne ikke gemme: '+(e&&e.message||e), 4000); });
 });
 
-bMark.addEventListener('click', ()=>{
-  S.mode = S.mode==='mark' ? 'read' : 'mark';
-  const on = S.mode==='mark';
-  bMark.classList.toggle('on', on);
-  bMark.textContent = on ? '🖍 Fremhæv' : '📖 Læs';
-  toast(on ? 'Markerpen til — træk hen over tekst' : 'Læsetilstand — rul frit');
-});
 bClose.addEventListener('click', ()=>{
-  cancelG();
+  closeSheet(true);
   appEl.classList.remove('on'); startEl.style.display='flex';
   showResume();
 });
 
-/* ---------------- start screen wiring ---------------- */
+/* ---------------- start screen ---------------- */
 $('#pick').addEventListener('click', ()=>$('#file').click());
 $('#file').addEventListener('change', async e=>{
   const f = e.target.files && e.target.files[0];
@@ -570,10 +604,8 @@ async function showResume(){
     b.hidden=false;
     b.textContent = 'Fortsæt: '+d.name.replace(/\.pdf$/i,'').slice(0,26)
                   + (d.hl&&d.hl.length ? ' ('+d.hl.length+')' : '');
-    b.onclick = ()=>{
-      S.hl = d.hl||[]; S.idc = S.hl.length;
-      open(new Uint8Array(d.bytes), d.name);
-    };
+    b.onclick = ()=>{ S.hl = d.hl||[]; S.idc = S.hl.length;
+                      open(new Uint8Array(d.bytes), d.name); };
   } else b.hidden=true;
 }
 
@@ -591,9 +623,11 @@ $('#demo').addEventListener('click', async ()=>{
       +'without the disorder introduced by edge roughness in antidot lattices.').split(' ');
     for(let p=0;p<2;p++){
       const pg = doc.addPage([595.28, 841.89]);
-      pg.drawText(p===0?'Programmable moire potentials':'Discussion', {x:56,y:770,size:19,font:fb});
+      pg.drawText(p===0?'Programmable moire potentials':'Discussion',
+                  {x:56,y:770,size:19,font:fb});
       let y=726, line='';
-      const push=()=>{ if(line){ pg.drawText(line,{x:56,y,size:11.5,font:f,color:rgb(.12,.12,.14)}); y-=19; line=''; } };
+      const push=()=>{ if(line){ pg.drawText(line,{x:56,y,size:11.5,font:f,
+                        color:rgb(.12,.12,.14)}); y-=19; line=''; } };
       for(let k=0;k<5;k++) for(const w of para){
         const t = line? line+' '+w : w;
         if(f.widthOfTextAtSize(t,11.5) > 483){ push(); line=w; } else line=t;
@@ -612,7 +646,7 @@ window.addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(); });
 
 showResume();
-window.__open = open;   // handy for testing
+window.__open = open;
 </script>
 </body>
 </html>

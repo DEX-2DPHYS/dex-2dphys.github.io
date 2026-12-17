@@ -1,7 +1,7 @@
 {
   "slug": "fremhaev",
   "name": "Fremhæv",
-  "description": "Full-screen PDF reader built for one thing: dragging a yellow marker across text. Saves the marks into the PDF as real highlight annotations. Add it to your Home Screen and it runs like an app.",
+  "description": "Full-screen PDF reader for marking up papers. Select a passage, tap it, and it turns yellow with a comment box; the notes are written into the PDF as real highlight annotations you can send on from the share sheet. Add to Home Screen to run it as an app.",
   "status": "live",
   "url": "tools/fremhaev/index.html",
   "icon": "book",
