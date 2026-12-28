@@ -1,4 +1,4 @@
-/* One Todo Tree — Electron main process. */
+/* MindPlanner (DTU Planner until 2026-12-28, One Todo Tree until 2026-11-25) — Electron main process. */
 'use strict';
 const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, shell, dialog, globalShortcut, Notification, nativeTheme, screen, clipboard } = require('electron');
 const path = require('path');
@@ -14,16 +14,24 @@ const { PhoneSync, detectPhoneDir } = require('./phonesync.js');
 // the phone app (web page); Dropbox sends the phone back here after login
 const PHONE_PAGE = 'https://dex-2dphys.github.io/tools/dtu-planner/phone/';
 
-// packaged flavour (e.g. the generic "DTU Planner" build): product name, app id, starting categories
+// packaged flavour (e.g. the generic build): product name, app id, starting categories
 let FLAVOR = null;
 try { FLAVOR = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'flavor.json'), 'utf8')); } catch (_) { /* normal build: no flavour file */ }
-const NAME = (FLAVOR && FLAVOR.productName) || 'DTU Planner';
+const NAME = (FLAVOR && FLAVOR.productName) || 'MindPlanner';
 M.setAppName(NAME);
+// files and folders that other programs or the phone know by name keep the old name (calendar file, phone PDF,
+// Dropbox app folder: the Dropbox app is registered as "DTU Planner")
+const FILE_NAME = (FLAVOR && (FLAVOR.fileName || FLAVOR.productName)) || 'DTU Planner';
+M.setFileName(FILE_NAME);
 if (FLAVOR && FLAVOR.categories) M.setStartCategories(FLAVOR.categories);
 app.setName(NAME);
 const APP_ID = (FLAVOR && FLAVOR.appId) || 'dk.dtu.dtuplanner';
-// the program was called "One Todo Tree" until 2026-11-25; its settings, autostart and morning task are moved over once
-const LEGACY = { name: 'One Todo Tree', appId: 'dk.dtu.onetodotree' };
+// earlier names, newest first: the settings, autostart and morning task of the newest one found are moved over once.
+// DTU Planner shares the app id (so installed copies update into MindPlanner); One Todo Tree had its own.
+const LEGACY = [
+  { name: 'DTU Planner', appId: 'dk.dtu.dtuplanner' },     // until 2026-12-28
+  { name: 'One Todo Tree', appId: 'dk.dtu.onetodotree' },  // until 2026-11-25
+].filter(l => l.name !== NAME && !(FLAVOR && FLAVOR.productName));   // a flavour with its own name never takes over these
 // installed copies look here for new versions (written by the release workflow on the DEX site repo)
 const UPDATE_URL = ((i) => (i >= 0 ? process.argv[i + 1] : null))(process.argv.indexOf('--update-url')) || process.env.DTUPLANNER_UPDATE_URL || (FLAVOR && FLAVOR.updateUrl) || 'https://github.com/DEX-2DPHYS/dex-2dphys.github.io/releases/download/dtu-planner/latest.json';
 const DOWNLOAD_PAGE = 'https://dex-2dphys.github.io/tools/dtu-planner/';
@@ -43,7 +51,9 @@ const ICON_ICO = path.join(ROOT, 'assets', 'icon.ico');
 /** Running from source: give our Desktop/Start-menu shortcuts the app id + icon, so the taskbar matches them. */
 function tagShortcuts() {
   if (app.isPackaged || process.platform !== 'win32') return;
-  const places = [path.join(app.getPath('desktop'), NAME + '.lnk'), path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', NAME + '.lnk')];
+  // shortcuts made under an earlier name (e.g. "DTU Planner.lnk") start the same source folder, so they are tagged too
+  const places = [];
+  for (const nm of [NAME].concat(LEGACY.filter(l => l.appId === APP_ID).map(l => l.name))) places.push(path.join(app.getPath('desktop'), nm + '.lnk'), path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', nm + '.lnk'));
   for (const lnk of places) {
     try {
       if (!fs.existsSync(lnk)) continue;
@@ -78,7 +88,7 @@ function defaultDataDir() {
   const dbx = require('./store.js').detectDropboxRoot(os.homedir());
   const act = dbx && path.join(dbx, 'ACTIVITIES');
   const bases = [act && fs.existsSync(act) ? act : null, dbx, app.getPath('documents')].filter(Boolean);
-  for (const b of bases) { const old = path.join(b, LEGACY.name + ' Data'); if (fs.existsSync(path.join(old, 'editions'))) return old; }
+  for (const b of bases) for (const l of LEGACY) { const old = path.join(b, l.name + ' Data'); if (fs.existsSync(path.join(old, 'editions'))) return old; }
   return path.join(bases[0], NAME + ' Data');
 }
 
@@ -105,20 +115,23 @@ async function ensureDataDir() {
   return true;
 }
 
-// ---------- one-time move from "One Todo Tree" ----------
-function legacyUserData() { return argVal('--legacy-userdata') || path.join(app.getPath('appData'), LEGACY.name); }
+// ---------- one-time move from an earlier name (DTU Planner, One Todo Tree) ----------
+/** Settings folder of an earlier name. Test mode: --legacy-userdata <dir> stands in for the newest earlier name. */
+function legacyUserData(l) { return (argVal('--legacy-userdata') && l === LEGACY[0]) ? argVal('--legacy-userdata') : path.join(app.getPath('appData'), l.name); }
 /** Before loadConfig: copy the old settings (data folder, view, theme, window) if this name has none yet. */
 function migrateLegacySettings() {
-  if (APP_ID === LEGACY.appId || (TEST && !argVal('--legacy-userdata'))) return;
-  const oldDir = legacyUserData(), newDir = app.getPath('userData');
-  if (fs.existsSync(configFile()) || !fs.existsSync(path.join(oldDir, 'config.json'))) return;
+  if (TEST && !argVal('--legacy-userdata')) return;
+  if (fs.existsSync(configFile())) return;
+  const legacy = (TEST ? LEGACY.slice(0, 1) : LEGACY).find(l => fs.existsSync(path.join(legacyUserData(l), 'config.json')));
+  if (!legacy) return;
+  const oldDir = legacyUserData(legacy), newDir = app.getPath('userData');
   try {
     fs.mkdirSync(newDir, { recursive: true });
     for (const f of ['config.json', 'window.json', 'notified.json']) {
       if (fs.existsSync(path.join(oldDir, f))) fs.copyFileSync(path.join(oldDir, f), path.join(newDir, f));
     }
     const c = JSON.parse(fs.readFileSync(configFile(), 'utf8'));
-    c.migratedFrom = LEGACY.name; c.legacyStartupPending = true;
+    c.migratedFrom = legacy.name; c.legacyStartupPending = legacy.name;
     atomicWrite(configFile(), JSON.stringify(c, null, 1));
     log('settings moved over from', oldDir);
   } catch (e) { log('settings move failed', e.message); }
@@ -128,10 +141,15 @@ async function moveLegacyStartup() {
   if (TEST || !config.legacyStartupPending) return;
   const run = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
   const sh = (cmd, args) => new Promise(res => execFile(cmd, args, (err, so) => res(err ? null : String(so))));
-  const hadAutostart = (await sh('reg', ['query', run, '/v', LEGACY.appId])) != null;
-  const hadMorning = (await sh('schtasks', ['/Query', '/TN', LEGACY.name + ' morning summary'])) != null;
-  if (hadAutostart) { setAutostart(true); await sh('reg', ['delete', run, '/v', LEGACY.appId, '/f']); }
-  if (hadMorning) { await setMorningTask(true, config.morningTime || '08:00'); await sh('schtasks', ['/Delete', '/TN', LEGACY.name + ' morning summary', '/F']); }
+  // older configs say only `true`: that was the move from One Todo Tree
+  const legacy = LEGACY.find(l => l.name === config.legacyStartupPending) || LEGACY.find(l => l.name === 'One Todo Tree');
+  if (!legacy) { delete config.legacyStartupPending; saveConfig(); return; }
+  const hadAutostart = (await sh('reg', ['query', run, '/v', legacy.appId])) != null;
+  const oldTask = legacy.name + ' morning summary';
+  const hadMorning = oldTask !== TASK_NAME && (await sh('schtasks', ['/Query', '/TN', oldTask])) != null;
+  // same app id: the entry is ours already, but it starts the old program file, so it is written again (new path)
+  if (hadAutostart) { setAutostart(true); if (legacy.appId !== APP_ID) await sh('reg', ['delete', run, '/v', legacy.appId, '/f']); }
+  if (hadMorning) { await setMorningTask(true, config.morningTime || '08:00'); await sh('schtasks', ['/Delete', '/TN', oldTask, '/F']); }
   config.autostartDefaulted = true; config.morningDefaulted = true;
   delete config.legacyStartupPending; saveConfig();
   log('startup moved over', 'autostart=' + hadAutostart, 'morning=' + hadMorning);
@@ -163,7 +181,7 @@ async function checkForUpdate() {
     const buf = Buffer.from(await res.arrayBuffer());
     const sha = crypto.createHash('sha512').update(buf).digest('base64');
     if (info.setup.sha512 && sha !== info.setup.sha512) { log('update rejected: checksum differs'); return; }
-    const exe = path.join(app.getPath('temp'), 'DTUPlanner-' + info.version + '-setup.exe');
+    const exe = path.join(app.getPath('temp'), NAME.replace(/\s+/g, '') + '-' + info.version + '-setup.exe');
     fs.writeFileSync(exe, buf);
     pendingInstaller = { exe, version: info.version };
     log('update ready', info.version);
@@ -352,12 +370,12 @@ function schedulePdf(delay) {
 }
 /** The edition open on this PC (what the calendar file and the phone app show). */
 function activeEditionId() { return currentEditionId || config.lastEdition || null; }
-/** Phone folder: set in Settings, or Dropbox/Apps/DTU Planner once the phone has logged in. Test mode: only --phone-dir. */
+/** Phone folder: set in Settings, or Dropbox/Apps/DTU Planner (FILE_NAME) once the phone has logged in. Test mode: only --phone-dir. */
 function phoneDir() {
   if (argVal('--phone-dir')) return path.resolve(argVal('--phone-dir'));
   if (TEST) return null;
   if (config.phoneDir && fs.existsSync(config.phoneDir)) return config.phoneDir;
-  return detectPhoneDir(store && store.dropboxRoot, NAME);
+  return detectPhoneDir(store && store.dropboxRoot, FILE_NAME);
 }
 function runExports() {
   try { const r = ics.writeIcs(store, log, activeEditionId()); if (r && r.ok === false) log('ics', r.error); } catch (e) { log('ics failed', e.message); }
@@ -594,13 +612,13 @@ function setupIpc() {
   h('ics:reveal', () => { const f = ics.icsPath(store); if (fs.existsSync(f)) shell.showItemInFolder(f); return { ok: true }; });
   h('ics:links', (link) => ics.subscribeLinks(link));
   // phone app
-  h('phone:status', () => ({ dir: phoneSync.dir(), configured: config.phoneDir || null, detected: TEST ? null : detectPhoneDir(store.dropboxRoot, NAME), page: PHONE_PAGE, counts: phoneSync.counts() }));
+  h('phone:status', () => ({ dir: phoneSync.dir(), configured: config.phoneDir || null, detected: TEST ? null : detectPhoneDir(store.dropboxRoot, FILE_NAME), page: PHONE_PAGE, counts: phoneSync.counts() }));
   h('phone:list', () => phoneSync.list());
   h('phone:media', (id) => phoneSync.media(id));
   h('phone:import', (id, ctx, name) => phoneSync.importMedia(id, ctx, name));
   h('phone:finish', (id, result) => { const r = phoneSync.finish(id, result); if (phoneCheck) setTimeout(phoneCheck, 200); return r; });
   h('phone:choose', async () => {
-    const r = await dialog.showOpenDialog(win, { title: 'Phone app folder (Dropbox › Apps › ' + NAME + ')', defaultPath: store.dropboxRoot ? path.join(store.dropboxRoot, 'Apps') : undefined, properties: ['openDirectory'] });
+    const r = await dialog.showOpenDialog(win, { title: 'Phone app folder (Dropbox › Apps › ' + FILE_NAME + ')', defaultPath: store.dropboxRoot ? path.join(store.dropboxRoot, 'Apps') : undefined, properties: ['openDirectory'] });
     if (r.canceled || !r.filePaths[0]) return { canceled: true };
     config.phoneDir = r.filePaths[0]; saveConfig();
     scheduleExports(200); if (phoneCheck) setTimeout(phoneCheck, 300);

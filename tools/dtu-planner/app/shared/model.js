@@ -40,10 +40,15 @@
   ];
   // a packaged flavour (flavor.json, e.g. the generic "Topic 1–4" build) can replace the starting categories
   let startCategories = DEFAULT_CATEGORIES;
-  // product name: 'DTU Planner' (called One Todo Tree until 2026-11-25), or a flavour's productName
-  let appName = 'DTU Planner';
+  // product name: 'MindPlanner' (DTU Planner until 2026-12-28, One Todo Tree until 2026-11-25), or a flavour's productName
+  let appName = 'MindPlanner';
   function setAppName(n) { if (n) appName = String(n); }
   function getAppName() { return appName; }
+  // name of the files and folders other programs link to (calendar subscription, phone PDF, Dropbox app folder):
+  // kept as 'DTU Planner' after the rename so subscriptions, bookmarks and the phone keep working
+  let fileName = 'DTU Planner';
+  function setFileName(n) { if (n) fileName = String(n); }
+  function getFileName() { return fileName; }
   function setStartCategories(list) {
     if (!Array.isArray(list) || !list.length) return;
     const cats = list.filter(c => c && c.key && c.name).map(c => ({ key: String(c.key), name: String(c.name), color: c.color || '#7b8794', ...(c.groups ? { groups: c.groups } : {}) }));
@@ -706,6 +711,6 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  const api = { FORMAT, STAGES, STAGE_MAX, DEFAULT_LEAD, FINAL_DAYS, DEFAULT_CATEGORIES, PEOPLE_CAT, setStartCategories, setAppName, getAppName, addGroups, childKind, inPeople, isTask, isProject, isDate, projectEnd, projectLabel, projectHealth, STEP_TYPES, makeEdition, extractStructure, countStructure, applyStructure, uid, nowIso, defaultSettings, newNode, newEdition, syncCategories, validate, todayStr, daysUntil, addDays, sortSteps, parseStep, parseTodo, parseSteps, stepTitle, easter, dkDays, dkDay, isoWeek, DTU_PERIODS, derive, pathTitles, isAncestor, subtreeIds, dueItems, escapeHtml };
+  const api = { FORMAT, STAGES, STAGE_MAX, DEFAULT_LEAD, FINAL_DAYS, DEFAULT_CATEGORIES, PEOPLE_CAT, setStartCategories, setAppName, getAppName, setFileName, getFileName, addGroups, childKind, inPeople, isTask, isProject, isDate, projectEnd, projectLabel, projectHealth, STEP_TYPES, makeEdition, extractStructure, countStructure, applyStructure, uid, nowIso, defaultSettings, newNode, newEdition, syncCategories, validate, todayStr, daysUntil, addDays, sortSteps, parseStep, parseTodo, parseSteps, stepTitle, easter, dkDays, dkDay, isoWeek, DTU_PERIODS, derive, pathTitles, isAncestor, subtreeIds, dueItems, escapeHtml };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OTTModel = api;
 })(typeof self !== 'undefined' ? self : this);

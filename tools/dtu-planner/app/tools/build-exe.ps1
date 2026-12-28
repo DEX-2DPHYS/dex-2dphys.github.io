@@ -1,4 +1,4 @@
-# Build the shareable Windows programs (portable .exe + installer) for One Todo Tree.
+# Build the shareable Windows programs (portable .exe + installer) for MindPlanner (DTU Planner, One Todo Tree before).
 # node_modules and the build live outside Dropbox; only the finished .exe files are copied to dist\.
 #   .\build-exe.ps1                  -> your own build (your categories)
 #   .\build-exe.ps1 -Flavor generic  -> for colleagues: starts with Topic 1–4 + People (tools\flavors\generic.json)
@@ -25,7 +25,7 @@ if ($Flavor) {
   $pkg.build.files += 'flavor.json'
   $fl = Get-Content $flavorFile -Raw | ConvertFrom-Json
   if ($fl.productName) {
-    # own product (e.g. "DTU Planner"): own name, app id and settings folder, so it never mixes with One Todo Tree
+    # own product: own name, app id and settings folder, so it never mixes with the main build
     $pkg.productName = $fl.productName
     $pkg.build.productName = $fl.productName
     $pkg.name = ($fl.productName.ToLower() -replace '[^a-z0-9]+', '-')

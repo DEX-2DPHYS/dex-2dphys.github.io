@@ -1,4 +1,4 @@
-/* DTU Planner — requests and notes from the phone app: the bar, the toolbar badge and the review window.
+/* MindPlanner — requests and notes from the phone app: the bar, the toolbar badge and the review window.
    Nothing from the phone changes the tree until it is approved here; approving = a normal undoable edit. */
 (function () {
   'use strict';

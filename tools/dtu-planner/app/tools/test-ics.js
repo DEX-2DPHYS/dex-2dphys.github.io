@@ -53,4 +53,15 @@ test('a project without dates adds no span event and does not break the file', (
   assert.ok(/^BEGIN:VCALENDAR/.test(r.text) && /END:VCALENDAR\r\n$/.test(r.text));
 });
 
+test('after the rename to MindPlanner: the calendar shows the new name, the file and the event ids keep the old ones', () => {
+  assert.strictEqual(M.getAppName(), 'MindPlanner');
+  assert.strictEqual(M.getFileName(), 'DTU Planner');     // calendar/DTU Planner.ics, phone/DTU Planner.pdf, Dropbox Apps folder
+  const { s, ed } = fixture({ start: '2026-10-01', end: '2029-09-30' });
+  const r = buildIcs(ed, s, opts());
+  assert.ok(lines(r, 'X-WR-CALNAME:').join('').includes('MindPlanner'));
+  assert.ok(lines(r, 'UID:').length && lines(r, 'UID:').every(l => /@dtuplanner$/.test(l)), 'UIDs stay …@dtuplanner so subscribed calendars update in place');
+  const { icsPath } = require('../main/ics.js');
+  if (icsPath) assert.ok(/DTU Planner\.ics$/.test(icsPath({ p: (...a) => a.join('/') })));
+});
+
 console.log(n + ' passed' + (process.exitCode ? ', with failures' : ''));

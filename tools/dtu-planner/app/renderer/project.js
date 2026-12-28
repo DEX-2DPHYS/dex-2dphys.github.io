@@ -1,4 +1,4 @@
-/* DTU Planner — projects. A project is an ordinary subcategory (kind 'group') that carries a `project` block
+/* MindPlanner — projects. A project is an ordinary subcategory (kind 'group') that carries a `project` block
    {start, end, status, funder, grantNo, home, logo}; its dates live there, never in deadline/end (see shared/model.js).
    This file holds the commands (Make project / Not a project), the project part of the inspector, and the small
    helpers the map and the inspector use. Dates, urgency and reminders are computed in shared/model.js. */

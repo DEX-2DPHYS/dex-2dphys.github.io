@@ -1,16 +1,17 @@
-# DTU Planner
+# MindPlanner
 
 Desktop planning tree (Electron, Windows): categories, tasks, people, deadlines, timelines, a calendar
-and an Urgent × Critical matrix. Called *One Todo Tree* until 2026-11-25. Design decisions:
+and an Urgent × Critical matrix. Called *DTU Planner* until 2026-12-28 and *One Todo Tree* until 2026-11-25.
+What kept the old name, and why: DESIGN.md › "Renamed 2026-12-28 — MindPlanner". Design decisions:
 [DESIGN.md](DESIGN.md). Licence: MIT ([LICENSE](LICENSE)).
 
 Download page: https://dex-2dphys.github.io/tools/dtu-planner/
 
 ## Run
-- **Installed** (`DTUPlanner-<version>-setup.exe`, per user, no admin): updates itself. It checks
+- **Installed** (`MindPlanner-<version>-setup.exe`, per user, no admin): updates itself. It checks
   `releases/download/dtu-planner/latest.json` on the DEX repository at start and every 6 h, downloads the
   new installer, verifies its SHA-512 and offers *Restart now*; the update installs silently.
-- **Portable** (`DTUPlanner-<version>-portable.exe`): no install; tells you when a new version is out.
+- **Portable** (`MindPlanner-<version>-portable.exe`): no install; tells you when a new version is out.
 - **From source** (development): `%LOCALAPPDATA%\one-todo-tree-build\node_modules\electron\dist\electron.exe "<this folder>"`.
   Edits take effect on the next start (the app offers a restart when the source changes).
   From a VS Code terminal, clear `ELECTRON_RUN_AS_NODE` first (VS Code sets it, and Electron then
@@ -20,16 +21,17 @@ On first start it asks where to keep its data (suggests a Dropbox folder if ther
 Documents). A synced folder keeps the tree on all your PCs; two PCs may use the same folder (locks
 warn when an edition is open elsewhere, conflicts are detected instead of overwritten).
 
-Moving from One Todo Tree: the first start of DTU Planner copies the old settings
-(`%APPDATA%\One Todo Tree\config.json`: data folder, view, theme, window) and replaces the old autostart
-entry and morning task with DTU Planner ones. An existing `One Todo Tree Data` folder is used as it is.
+Moving from DTU Planner (or One Todo Tree): the first start of MindPlanner copies the old settings
+(`%APPDATA%\DTU Planner\config.json`, else `%APPDATA%\One Todo Tree\config.json`: data folder, view, theme, window),
+writes the autostart entry again (it pointed at the old program file) and replaces the morning task with a MindPlanner
+one. The data folder is used as it is, whatever it is called.
 
 ## Data
 `editions/*.json` (one per edition) · `people.json` · `settings.json` · `journal/` (every save,
 ≤1 per 2 min, last 300) · `snapshots/` (one per day, forever) · `files/` (copied attachments) ·
-`phone/DTU Planner.pdf` · `calendar/` (incl. `DTU Planner.ics`, the calendar file for Outlook/iPhone) · `templates/` · `locks/`.
+`phone/DTU Planner.pdf` · `calendar/` (incl. `DTU Planner.ics`, the calendar file for Outlook/iPhone; both keep the old name) · `templates/` · `locks/`.
 The phone app's folder is `DropboxAppsDTU Planner` (`tree/` = copy for the phone, `requests/` = from the phone). A mirror of every save is kept in
-`%APPDATA%\DTU Planner\mirror` (outside the synced folder). App settings: `%APPDATA%\DTU Planner\config.json`.
+`%APPDATA%\MindPlanner\mirror` (outside the synced folder). App settings: `%APPDATA%\MindPlanner\config.json`.
 A new data folder starts with the categories Topic 1–4 + People; rename them via right-click › Edit category…
 
 ## Code
@@ -63,7 +65,7 @@ without restarting.
 
 ## Build and release
 - Local: `powershell -File tools\build-exe.ps1` (electron-builder in `%LOCALAPPDATA%\one-todo-tree-build`,
-  outside Dropbox) → `dist\DTUPlanner-<version>-setup.exe` and `-portable.exe`.
+  outside Dropbox) → `dist\MindPlanner-<version>-setup.exe` and `-portable.exe`.
 - Changes waiting for a release are listed in `NEXT-RELEASE.md`; small changes are collected there and released
   together.
 - Release: copy this folder to `tools/dtu-planner/app/` in the DEX repository

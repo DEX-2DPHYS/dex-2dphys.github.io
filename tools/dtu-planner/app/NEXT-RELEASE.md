@@ -1,4 +1,4 @@
-# DTU Planner — changes waiting for the next release
+# MindPlanner (was DTU Planner) — changes waiting for the next release
 
 Small changes go into the source here (the laptop runs the source, so it gets them at once) and are listed
 below. They reach installed copies (stationary PC, other users) only with the next release. Release when the list is
@@ -10,7 +10,23 @@ updates it for everyone at once.
 
 Last release: **0.5.0** (2026-12-06, tag `dtu-planner-v0.5.0`, built by the workflow's *publish* button). Still open from its steps: install on every PC, and the phone page (step 4 below).
 
-## Waiting (next: 0.5.1 or 0.6.0)
+## Waiting (next: 0.6.0)
+
+- **Renamed to MindPlanner** (2026-12-28; DESIGN.md › "Renamed 2026-12-28"). Installed DTU Planner copies update into
+  MindPlanner by themselves: same app id and update channel. Settings move once to `%APPDATA%\MindPlanner`; autostart
+  and the morning task are written again under the new program. The calendar file, the phone PDF and the Dropbox app
+  folder keep the name *DTU Planner*, so Outlook/iPhone subscriptions and the phone app keep working.
+  - **Before tagging:** on one PC, install DTU Planner 0.5.0, then build this version (`tools\build-exe.ps1`) and run its
+    installer over it. Check: it starts with your plan and settings; Start menu says MindPlanner; autostart and the
+    morning summary still work (Settings shows them on); the calendar file is still `calendar\DTU Planner.ics`;
+    the phone still connects. Then set `version` to 0.6.0.
+  - **Laptop source:** this change was made in the DEX copy (branch `claude/mindplanner-rename`). Copy
+    `tools/dtu-planner/app` back into the laptop source folder before the next `publish-dex.ps1`, which would
+    otherwise overwrite it.
+  - **Phone page 1.9** (title MindPlanner, nothing else): publish with `-PhoneOnly` after the desktop release. A phone
+    that already has the app on its home screen keeps the old icon name until it is added again.
+  - Next: several trees (one main monthly tree + separate trees with or without editions; categories per tree).
+
 
 - **Build the project in the chart** (Charts view, Gantt and the other types):
   - Toolbar **+ WP** (adds a work package to the project, named WP<n> and opened for its name), **+ Task** (in the selected work

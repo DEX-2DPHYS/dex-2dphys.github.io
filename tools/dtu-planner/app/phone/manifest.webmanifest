@@ -1,7 +1,7 @@
 {
-  "name": "DTU Planner",
-  "short_name": "DTU Planner",
-  "description": "Your DTU Planner tree on the phone: read it, suggest changes, send notes, photos and voice memos for approval on the PC.",
+  "name": "MindPlanner",
+  "short_name": "MindPlanner",
+  "description": "Your MindPlanner tree on the phone: read it, suggest changes, send notes, photos and voice memos for approval on the PC.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

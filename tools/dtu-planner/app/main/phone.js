@@ -8,7 +8,7 @@ const { atomicWrite } = require('./store.js');
 
 let busy = false;
 
-function pdfPath(store) { return store.p('phone', M.getAppName() + '.pdf'); }
+function pdfPath(store) { return store.p('phone', M.getFileName() + '.pdf'); }   // kept after renames (bookmarked in the Dropbox app)
 
 async function writePdf(store, log) {
   if (busy) return;

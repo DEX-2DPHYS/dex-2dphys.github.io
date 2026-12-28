@@ -1,4 +1,4 @@
-# Copy DTU Planner into a DEX repository checkout:
+# Copy MindPlanner (DTU Planner until 2026-12-28; the DEX folder keeps the name dtu-planner) into a DEX repository checkout:
 #   tools/dtu-planner/app    the desktop source (mirroring deletions)
 #   tools/dtu-planner/phone  the phone app (phone/ + shared/model.js), served as a web page
 # Use a clean worktree of origin/main, not the Dropbox checkout (that one may sit on another branch):
@@ -28,6 +28,6 @@ New-Item -ItemType Directory (Join-Path $dst 'tools') -Force | Out-Null
 foreach ($f in 'build-exe.ps1', 'publish-dex.ps1', 'phone-dev-server.js', 'make-phone-icons.js') { Copy-Item (Join-Path $src "tools\$f") (Join-Path $dst 'tools') -Force }
 foreach ($f in 'package.json', 'LICENSE', 'README.md', 'DESIGN.md', 'NEXT-RELEASE.md') { Copy-Item (Join-Path $src $f) (Join-Path $dst $f) -Force }
 $v = (Get-Content (Join-Path $src 'package.json') -Raw | ConvertFrom-Json).version
-"copied DTU Planner $v to $dst"
+"copied MindPlanner $v to $dst"
 "next: commit, push to main, then: git tag dtu-planner-v$v; git push origin dtu-planner-v$v"
 $global:LASTEXITCODE = 0

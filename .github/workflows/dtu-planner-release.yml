@@ -1,15 +1,18 @@
-# Builds DTU Planner (Electron, Windows) from tools/dtu-planner/app and publishes it.
+# Builds MindPlanner (Electron, Windows; called DTU Planner until 2026-12-28) from tools/dtu-planner/app and publishes it.
+# The tag prefix, the rolling release "dtu-planner" and its latest.json keep the old name: installed DTU Planner copies
+# look there for updates, and that is how they become MindPlanner.
 #
 # Push a tag dtu-planner-v<version> (matching "version" in tools/dtu-planner/app/package.json) to:
 #   1. publish the versioned release dtu-planner-v<version> with the installer and the portable .exe
 #      (--latest=false: the repository's "latest release" stays DSW's, whose download links rely on it);
-#   2. refresh the rolling pre-release "dtu-planner": stable names DTUPlanner-setup.exe /
-#      DTUPlanner-portable.exe for the download page, and latest.json, which installed copies read
+#   2. refresh the rolling pre-release "dtu-planner": stable names MindPlanner-setup.exe /
+#      MindPlanner-portable.exe for the download page (plus copies under the old names DTUPlanner-setup.exe /
+#      DTUPlanner-portable.exe, so links shared before the rename keep working), and latest.json, which installed copies read
 #      to update themselves (version, download URL, SHA-512).
 # Run it from the Actions tab (Run workflow) to only build and keep the files as a workflow artifact;
 # tick "publish" there to release without pushing a tag (the release creates the tag dtu-planner-v<version> on the chosen branch).
 
-name: DTU Planner release
+name: MindPlanner release
 
 on:
   push:
@@ -66,17 +69,20 @@ jobs:
             $s = [IO.File]::OpenRead((Resolve-Path $f))
             try { [Convert]::ToBase64String([Security.Cryptography.SHA512]::Create().ComputeHash($s)) } finally { $s.Dispose() }
           }
-          $setup = "dist/DTUPlanner-$v-setup.exe"
-          $portable = "dist/DTUPlanner-$v-portable.exe"
+          $setup = "dist/MindPlanner-$v-setup.exe"
+          $portable = "dist/MindPlanner-$v-portable.exe"
           $base = "https://github.com/$repo/releases/download/dtu-planner-v$v"
           $latest = [ordered]@{
             version   = $v
             published = (Get-Date).ToUniversalTime().ToString('o')
             page      = 'https://dex-2dphys.github.io/tools/dtu-planner/'
-            setup     = [ordered]@{ url = "$base/DTUPlanner-$v-setup.exe"; sha512 = (Get-Sha512 $setup); size = (Get-Item $setup).Length }
-            portable  = [ordered]@{ url = "$base/DTUPlanner-$v-portable.exe"; sha512 = (Get-Sha512 $portable); size = (Get-Item $portable).Length }
+            setup     = [ordered]@{ url = "$base/MindPlanner-$v-setup.exe"; sha512 = (Get-Sha512 $setup); size = (Get-Item $setup).Length }
+            portable  = [ordered]@{ url = "$base/MindPlanner-$v-portable.exe"; sha512 = (Get-Sha512 $portable); size = (Get-Item $portable).Length }
           }
           [IO.File]::WriteAllText((Join-Path $PWD 'dist/latest.json'), ($latest | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
+          Copy-Item $setup dist/MindPlanner-setup.exe
+          Copy-Item $portable dist/MindPlanner-portable.exe
+          # old stable names, for links made before the rename
           Copy-Item $setup dist/DTUPlanner-setup.exe
           Copy-Item $portable dist/DTUPlanner-portable.exe
           Get-Content dist/latest.json
@@ -87,8 +93,8 @@ jobs:
         with:
           name: dtu-planner-${{ steps.v.outputs.version }}
           path: |
-            tools/dtu-planner/app/dist/DTUPlanner-*-setup.exe
-            tools/dtu-planner/app/dist/DTUPlanner-*-portable.exe
+            tools/dtu-planner/app/dist/MindPlanner-*-setup.exe
+            tools/dtu-planner/app/dist/MindPlanner-*-portable.exe
             tools/dtu-planner/app/dist/latest.json
 
       - name: Publish releases
@@ -98,10 +104,10 @@ jobs:
         run: |
           $v = '${{ steps.v.outputs.version }}'
           $notes = @"
-          DTU Planner $v for Windows 10/11 (64-bit).
+          MindPlanner $v for Windows 10/11 (64-bit). Called DTU Planner until version 0.5; installed DTU Planner copies update to it by themselves.
 
-          - **DTUPlanner-$v-setup.exe**: installs for your user (no admin) and updates itself.
-          - **DTUPlanner-$v-portable.exe**: runs without installing; tells you when a new version is out.
+          - **MindPlanner-$v-setup.exe**: installs for your user (no admin) and updates itself.
+          - **MindPlanner-$v-portable.exe**: runs without installing; tells you when a new version is out.
 
           The programs are not code-signed, so Windows shows "Windows protected your PC" the first time: click **More info** and then **Run anyway**.
 
@@ -110,10 +116,10 @@ jobs:
           # a re-run after a half-finished run finds the versioned release already there: replace its files instead of failing
           gh release view "dtu-planner-v$v" *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload "dtu-planner-v$v" "dist/DTUPlanner-$v-setup.exe" "dist/DTUPlanner-$v-portable.exe" --clobber
+            gh release upload "dtu-planner-v$v" "dist/MindPlanner-$v-setup.exe" "dist/MindPlanner-$v-portable.exe" --clobber
             if ($LASTEXITCODE -ne 0) { throw 'updating the versioned release failed' }
           } else {
-            gh release create "dtu-planner-v$v" "dist/DTUPlanner-$v-setup.exe" "dist/DTUPlanner-$v-portable.exe" --target '${{ github.sha }}' --title "DTU Planner $v" --notes $notes --latest=false
+            gh release create "dtu-planner-v$v" "dist/MindPlanner-$v-setup.exe" "dist/MindPlanner-$v-portable.exe" --target '${{ github.sha }}' --title "MindPlanner $v" --notes $notes --latest=false
             if ($LASTEXITCODE -ne 0) { throw 'creating the versioned release failed' }
           }
 
@@ -121,12 +127,12 @@ jobs:
           # installed copy never sees a version whose files are not there yet
           gh release view dtu-planner *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create dtu-planner --prerelease --latest=false --target '${{ github.sha }}' --title 'DTU Planner (current version)' --notes 'Always the current DTU Planner. Download page: https://dex-2dphys.github.io/tools/dtu-planner/'
+            gh release create dtu-planner --prerelease --latest=false --target '${{ github.sha }}' --title 'MindPlanner (current version)' --notes 'Always the current MindPlanner (was DTU Planner). Download page: https://dex-2dphys.github.io/tools/dtu-planner/'
             if ($LASTEXITCODE -ne 0) { throw 'creating the rolling release failed' }
           }
-          gh release upload dtu-planner dist/DTUPlanner-setup.exe dist/DTUPlanner-portable.exe --clobber
+          gh release upload dtu-planner dist/MindPlanner-setup.exe dist/MindPlanner-portable.exe dist/DTUPlanner-setup.exe dist/DTUPlanner-portable.exe --clobber
           if ($LASTEXITCODE -ne 0) { throw 'uploading the programs failed' }
           gh release upload dtu-planner dist/latest.json --clobber
           if ($LASTEXITCODE -ne 0) { throw 'uploading latest.json failed' }
-          gh release edit dtu-planner --notes "Always the current DTU Planner (now $v). Download page: https://dex-2dphys.github.io/tools/dtu-planner/ - installed copies read latest.json here to update themselves."
+          gh release edit dtu-planner --title 'MindPlanner (current version)' --notes "Always the current MindPlanner, was DTU Planner (now $v). Download page: https://dex-2dphys.github.io/tools/dtu-planner/ - installed copies read latest.json here to update themselves."
           $global:LASTEXITCODE = 0

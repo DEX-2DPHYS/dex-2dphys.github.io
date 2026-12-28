@@ -1,4 +1,4 @@
-/* DTU Planner — Sticky notes: the open tasks you should do next, as notes pinned on a cork board.
+/* MindPlanner — Sticky notes: the open tasks you should do next, as notes pinned on a cork board.
    Order: late tasks first (most days late first), then criticality + urgency (deadlines lift urgency automatically), then nearest deadline, then criticality.
    Note colour = that same priority (Critical × Urgent scale); pin colour = category. */
 (function () {

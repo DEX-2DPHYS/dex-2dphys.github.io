@@ -1,4 +1,4 @@
-/* DTU Planner — project charts as SVG text. Pure functions: a schedule (shared/project.js) + options in, one SVG string out.
+/* MindPlanner — project charts as SVG text. Pure functions: a schedule (shared/project.js) + options in, one SVG string out.
    The Gantt view shows the string and adds dragging on top; the export (SVG / PNG / PDF / clipboard) uses the very same string,
    so what you see is what you export. No DOM, no CSS variables: every colour is written into the SVG.
    Types: gantt · swimlane · milestones · grid (month grid) · list.  Styles: dtu · ocean · pastel · mono · dark. */

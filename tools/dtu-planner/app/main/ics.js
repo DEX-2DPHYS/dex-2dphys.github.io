@@ -1,4 +1,4 @@
-/* DTU Planner — calendar file (.ics) for Outlook, the iPhone calendar, Google etc.
+/* MindPlanner — calendar file (.ics) for Outlook, the iPhone calendar, Google etc.
    Deadlines, periods and open timeline steps of the newest edition become all-day events.
    Outlook / the iPhone subscribe to the file through a Dropbox link (see Settings › Calendar file). */
 'use strict';
@@ -13,7 +13,7 @@ function icsOptions(settings) {
   return { on: o.on !== false, skip: Array.isArray(o.skip) ? o.skip : [], done: !!o.done, steps: o.steps !== false, link: o.link || '' };
 }
 
-function icsPath(store) { return store.p('calendar', safeName(M.getAppName()) + '.ics'); }
+function icsPath(store) { return store.p('calendar', safeName(M.getFileName()) + '.ics'); }   // file name kept after renames: Outlook/iPhone subscribe to it
 
 // ---------- RFC 5545 text helpers ----------
 const esc = (s) => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');

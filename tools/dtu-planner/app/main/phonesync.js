@@ -1,5 +1,5 @@
-/* DTU Planner — link to the phone app (a web page on the DEX site, see phone/).
-   The phone app logs in to Dropbox with access to its own app folder only (Dropbox\Apps\DTU Planner).
+/* MindPlanner — link to the phone app (a web page on the DEX site, see phone/).
+   The phone app logs in to Dropbox with access to its own app folder only (Dropbox\Apps\DTU Planner: the Dropbox app keeps its registered name after the rename).
    - The desktop keeps a copy of the open edition there (tree/), which the phone reads and draws itself.
    - The phone never writes the tree. It leaves requests (progress, ticked steps, suggested nodes) and
      captures (note, photo, voice memo) as one file each in requests/. The desktop lists them for review;

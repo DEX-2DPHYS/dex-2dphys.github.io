@@ -190,7 +190,7 @@
     const b = await ott.boot();
     if (b.error) { document.body.innerHTML = '<p style="padding:40px">Could not start: ' + E(b.error) + '</p>'; return; }
     S.boot = b; S.settings = b.settings; S.people = b.people; S.editions = b.editions;
-    if (b.appName && b.appName !== M.getAppName()) {   // flavour build, e.g. "DTU Planner"
+    if (b.appName && b.appName !== M.getAppName()) {   // flavour build with its own product name
       M.setAppName(b.appName);
       document.title = b.appName;
       const brand = document.querySelector('#titlebar .brand span'); if (brand) brand.textContent = b.appName;

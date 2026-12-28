@@ -25,7 +25,7 @@ const checks = []; const ok = (name, cond, extra) => { checks.push([cond ? 'PASS
   add({ id: 'sub', parent: 'cat-topic2', kind: 'group', title: 'A subcategory' });
   add({ id: 'tk', parent: 'cat-topic2', title: 'Plain task' });
   add({ id: 'deep', parent: 'tk', title: 'Task under a task' });
-  const boot = { settings, people: { people: {} }, editions: [{ id: '2026-12', title: 'December' }], lastEdition: '2026-12', ui: { view: 'map' }, appName: 'DTU Planner', test: true };
+  const boot = { settings, people: { people: {} }, editions: [{ id: '2026-12', title: 'December' }], lastEdition: '2026-12', ui: { view: 'map' }, appName: 'MindPlanner', test: true };
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
   const errors = []; const saved = [];

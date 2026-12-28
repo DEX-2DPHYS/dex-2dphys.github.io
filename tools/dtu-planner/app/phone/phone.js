@@ -1,5 +1,5 @@
-/* DTU Planner — phone app.
-   Reads the copy of the tree that DTU Planner on the PC keeps in Dropbox › Apps › DTU Planner › tree, and draws it here.
+/* MindPlanner — phone app.
+   Reads the copy of the tree that MindPlanner on the PC keeps in Dropbox › Apps › DTU Planner › tree, and draws it here.
    It never writes the tree: every change (progress, ticked step, suggested task) and every note, photo or voice
    memo goes to requests/ as one file, and appears on the PC for approval. Unsent items wait on the phone. */
 (function () {
@@ -7,7 +7,7 @@
   const M = window.OTTModel;
   // Dropbox app key (public — the login uses PKCE, so there is no secret). Can also be set under Settings › Advanced.
   const DROPBOX_APP_KEY = '3glond2jy4nknsk';
-  const VERSION = '1.8';
+  const VERSION = '1.9';
 
   // ---------- small helpers ----------
   const LS = {
@@ -393,7 +393,7 @@
     if (st.tab === 'sent') { keepScroll(() => { v.innerHTML = sentHtml(); }); return; }
     if (!st.tree) {
       v.innerHTML = `<div class="empty">${st.noTree
-        ? `${I('tree', 'big')}<h2>Connected — waiting for the PC</h2>${st.error && st.error !== 'offline' ? `<p class="bad">${E(st.error)}</p>` : ''}<p>Open DTU Planner on your PC (restart it if it was open). Within a minute or two it finds the folder Dropbox › Apps › DTU Planner and puts a copy of your tree there; then tap ↻ here.</p><p class="hint">You can already send notes, photos and voice memos with the + button.</p><p class="diag">Version ${VERSION} · checked ${E(fmtWhen(st.lastSync) || 'not yet')}<br>Step: <span id="diagstep">${E(st.step || '—')}</span><br>In your Dropbox folder Apps › DTU Planner: ${E((st.rootSeen || []).join(', ') || '(nothing yet)')}</p>`
+        ? `${I('tree', 'big')}<h2>Connected — waiting for the PC</h2>${st.error && st.error !== 'offline' ? `<p class="bad">${E(st.error)}</p>` : ''}<p>Open MindPlanner on your PC (restart it if it was open). Within a minute or two it finds the folder Dropbox › Apps › DTU Planner and puts a copy of your tree there; then tap ↻ here.</p><p class="hint">You can already send notes, photos and voice memos with the + button.</p><p class="diag">Version ${VERSION} · checked ${E(fmtWhen(st.lastSync) || 'not yet')}<br>Step: <span id="diagstep">${E(st.step || '—')}</span><br>In your Dropbox folder Apps › DTU Planner: ${E((st.rootSeen || []).join(', ') || '(nothing yet)')}</p>`
         : st.error && st.error !== 'offline'
           ? `${I('x', 'big')}<h2>Could not reach your Dropbox folder</h2><p class="bad">${E(st.error)}</p><p>Tap ↻ to try again. If it keeps failing: Settings (⚙) › Log out, then connect again.</p><p class="diag">Version ${VERSION}<br>Step: <span id="diagstep">${E(st.step || '—')}</span></p>`
           : `<span class="spinner"></span><p>${st.error === 'offline' ? 'No network — waiting…' : 'Loading your tree…'}</p><p class="diag">Version ${VERSION}<br>Step: <span id="diagstep">${E(st.step || 'starting')}</span></p>`}</div>`;
@@ -758,7 +758,7 @@
   function sentHtml() {
     const loc = st.outbox, up = [...st.pending.values()];
     const line = (r, state) => `<div class="row sentrow"><span class="kicon">${I(r.kind === 'capture' ? (r.capture === 'photo' ? 'camera' : r.capture === 'voice' ? 'mic' : 'note') : r.kind === 'node' ? 'plus' : 'check')}</span><span class="tt"><b>${E(describe(r))}</b><small>${state} · ${E(fmtWhen(r.created))}</small></span><button class="lnk" data-withdraw="${E(r.id)}">Take back</button></div>`;
-    let h = `<p class="intro">What you change or send here goes to the PC as a suggestion. It is in the tree only after you approve it there (the bar “From your phone” in DTU Planner).</p>`;
+    let h = `<p class="intro">What you change or send here goes to the PC as a suggestion. It is in the tree only after you approve it there (the bar “From your phone” in MindPlanner).</p>`;
     if (loc.length) h += `<h3>Not sent yet<span>${loc.length}</span></h3><div class="card">${loc.map(x => line(x.req, x.err ? 'waiting for network' : 'sending…')).join('')}</div><button class="wide" data-act="flush">${I('sync')} Send now</button>`;
     h += `<h3>Waiting for approval on the PC<span>${up.length}</span></h3><div class="card">${up.map(r => line(r, 'sent')).join('') || '<div class="none">Nothing waiting</div>'}</div>`;
     if (st.done.length) h += `<h3>Handled on the PC</h3><div class="card">${st.done.map(d => `<div class="row sentrow"><span class="kicon st-${E(d.status)}">${I(d.status === 'approved' ? 'check' : 'x')}</span><span class="tt"><b>${E(d.text)}</b><small>${E(d.status)} · ${E(fmtWhen(d.at))}</small></span></div>`).join('')}</div>`;
@@ -1011,8 +1011,8 @@
     modal(`<div class="mh"><span></span><b>Settings</b><button class="lnk strong" data-act="mclose">Done</button></div><div class="mb">
       <div class="card"><div class="row"><span class="tt"><b>${DEV ? 'Test folder on this computer' : a ? 'Connected to Dropbox' : 'Not connected'}</b><small>${DEV ? 'developer mode' : 'Folder: Dropbox › Apps › DTU Planner'}</small></span>${!DEV && a ? '<button class="lnk danger" data-act="logout">Log out</button>' : ''}</div>
       <label class="row"><span class="tt"><b>Show finished tasks</b><small>in the tree</small></span><span class="sw"><input type="checkbox" id="sdone" ${st.showDone ? 'checked' : ''}><span></span></span></label></div>
-      ${st.tree ? `<p class="hint">Showing <b>${E(st.tree.info.title || st.tree.ed.title)}</b> — the edition open in DTU Planner on ${E(st.tree.info.machine || 'the PC')}, saved ${E(fmtWhen(st.tree.info.editionModified))}.</p>` : ''}
-      <h4>How it works</h4><p class="hint">The PC keeps a copy of your tree in your Dropbox for this app; the app only reads it. What you change here — progress, ticked steps, new tasks, notes, photos, voice memos — goes back to the PC as a suggestion, and DTU Planner there asks you to approve it. Unsent items wait on the phone until there is network.</p>
+      ${st.tree ? `<p class="hint">Showing <b>${E(st.tree.info.title || st.tree.ed.title)}</b> — the edition open in MindPlanner on ${E(st.tree.info.machine || 'the PC')}, saved ${E(fmtWhen(st.tree.info.editionModified))}.</p>` : ''}
+      <h4>How it works</h4><p class="hint">The PC keeps a copy of your tree in your Dropbox for this app; the app only reads it. What you change here — progress, ticked steps, new tasks, notes, photos, voice memos — goes back to the PC as a suggestion, and MindPlanner there asks you to approve it. Unsent items wait on the phone until there is network.</p>
       <details><summary>Advanced</summary><label class="fl">Dropbox app key<input id="skey" value="${E(LS.get('appkey', '') || DROPBOX_APP_KEY)}" autocomplete="off" spellcheck="false"></label><p class="hint">Only needed if you run your own copy of this page. Version ${VERSION}.</p></details>
     </div>`);
   }
@@ -1021,11 +1021,11 @@
   function loginHtml() {
     const key = Dbx.key();
     const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-    return `<div class="login"><img src="icon-192.png" alt="" class="logo"><h2>DTU Planner on your phone</h2>
+    return `<div class="login"><img src="icon-192.png" alt="" class="logo"><h2>MindPlanner on your phone</h2>
       <p>Read your planning tree, tick things off and send notes, photos and voice memos to your PC — where you approve them before anything changes.</p>
       ${!standalone && /iPhone|iPad/.test(navigator.userAgent) ? `<div class="tip">${I('plus')} <span>First add it to the Home Screen: tap <b>Share</b> › <b>Add to Home Screen</b>, then open it from the new icon and connect there (the icon keeps its own login).</span></div>` : ''}
       ${key ? `<button class="primary big" data-act="login">Connect to Dropbox</button>
-      <p class="hint">DTU Planner gets its own folder in your Dropbox (Apps › DTU Planner) and cannot see anything else.</p>
+      <p class="hint">MindPlanner gets its own folder in your Dropbox (Apps › DTU Planner) and cannot see anything else.</p>
       <details class="code"><summary>Trouble connecting? Use a code instead</summary><p class="hint">Tap “Get a code”, allow access, copy the code Dropbox shows, come back here and paste it.</p><button data-act="logincode">Get a code</button><input id="lcode" placeholder="Paste the code" autocomplete="off"><button class="primary" data-act="codeok">Connect</button></details>`
       : `<p class="bad">This page is not linked to a Dropbox app yet. Add the app key under Settings (⚙) › Advanced.</p>`}
     </div>`;

@@ -477,7 +477,7 @@
       <p class="hint"><b>Outlook:</b> Calendar › Add calendar › Subscribe from web › paste the Outlook link, name it “${E(M.getAppName())}”. <b>iPhone:</b> tap the iPhone link in a mail or note to yourself, or Settings › Calendar › Accounts › Add Account › Other › Add Subscribed Calendar. Anyone with the link can read the calendar, so leave out categories you would rather keep private. Outlook fetches changes on its own schedule (usually every few hours).</p>
       <h4>Phone app</h4>
       <div class="kv"><span>Phone folder</span><b class="path">${E(phSt.dir || 'not found yet')}</b></div>
-      <p class="hint">On the iPhone open <b>${E(phSt.page)}</b> in Safari, log in to Dropbox, then Share › Add to Home Screen. Dropbox then makes the folder Dropbox › Apps › ${E(M.getAppName())}; this PC finds it by itself and keeps a copy of the open edition there for the phone. The phone only reads it — what you change on the phone comes back here as suggestions to approve.</p>
+      <p class="hint">On the iPhone open <b>${E(phSt.page)}</b> in Safari, log in to Dropbox, then Share › Add to Home Screen. Dropbox then makes the folder Dropbox › Apps › ${E(M.getFileName())}; this PC finds it by itself and keeps a copy of the open edition there for the phone. The phone only reads it — what you change on the phone comes back here as suggestions to approve.</p>
       <div class="irow btns"><button id="phcopy">${ICON('copy')} Copy the phone page link</button><button id="phchoose">Choose the folder…</button>${phSt.configured ? '<button id="phauto">Find it automatically</button>' : ''}<button id="phrev">${ICON('phone')} Review from phone${phSt.counts.total ? ' (' + phSt.counts.total + ')' : ''}</button></div>
       <h4>Data</h4><div class="kv"><span>Data folder</span><b class="path">${E(S.boot.dataDir)}</b><span>Dropbox root</span><b class="path">${E(S.boot.dropboxRoot || '—')}</b><span>This PC</span><b>${E(S.boot.machine)}</b></div>
       <div class="irow btns"><button id="sopen">${ICON('folder')} Open data folder</button><button id="smove">Use another data folder…</button><button id="ssync">How to use your plan on several PCs and your phone</button><button id="spdf">${ICON('phone')} Update phone PDF now</button><button id="spdfo">Open phone PDF</button></div>
@@ -604,7 +604,7 @@
       <h4>Reading the map</h4><p><b>Ring</b> = progress. <b>Bold, coloured border</b> = more critical. <b>Amber / red glow</b> = urgent / very urgent (deadlines raise urgency automatically ${S.settings.defaultLead || 14} and ${M.FINAL_DAYS} days ahead). <b>Red border</b> = overdue. Dashed curves link related tasks across categories.</p>`;
   };
 
-  // several PCs and the phone: the same guide as on the DTU Planner page on DEX (keep the two in step)
+  // several PCs and the phone: the same guide as on the MindPlanner page on DEX (keep the two in step)
   const helpSync = () => {
     const app = E(M.getAppName()), b = S.boot || {};
     const by = b.syncedBy;
@@ -617,7 +617,7 @@
       <h4>With OneDrive (your DTU account)</h4>
       <ol class="hsteps">
         <li><b>Every PC: sign in to OneDrive with your DTU account.</b> At DTU this is usually done already. At home: OneDrive icon in the taskbar › Settings › Account › Add an account. A folder called <i>OneDrive - Danmarks Tekniske Universitet</i> then appears in Explorer.</li>
-        <li><b>First PC: move your plan into OneDrive.</b> Settings › Data › <i>Use another data folder…</i>, make a new folder inside the OneDrive folder (for example <i>DTU Planner Data</i>), select it and choose <b>Copy my plan there</b>. ${app} copies everything, checks the copy and restarts. The old folder is left untouched as a backup.</li>
+        <li><b>First PC: move your plan into OneDrive.</b> Settings › Data › <i>Use another data folder…</i>, make a new folder inside the OneDrive folder (for example <i>${app} Data</i>), select it and choose <b>Copy my plan there</b>. ${app} copies everything, checks the copy and restarts. The old folder is left untouched as a backup.</li>
         <li><b>OneDrive: keep it on the PC.</b> In Explorer, right-click the new folder › <i>Always keep on this device</i>, so ${app} never waits for files that exist only online.</li>
         <li><b>Other PCs:</b> install ${app} from the DEX page, wait until the folder (with an <i>editions</i> folder inside) has arrived through OneDrive, then Settings › Data › <i>Use another data folder…</i>, pick that folder and choose <b>Use this plan</b>.</li>
       </ol>
@@ -626,7 +626,7 @@
       <h4>Your phone</h4>
       <ul class="hsteps">
         <li><b>Read your plan anywhere:</b> ${app} writes a phone-sized PDF of the open edition to <i>phone\\${app}.pdf</i> in the data folder (Settings › Data › <i>Update phone PDF now</i>). Open it from the OneDrive or Dropbox app on the phone.</li>
-        <li><b>Change things from the phone</b> (progress, steps, new tasks, notes, photos, voice memos): the phone app at <b>${E(b.phonePage || '')}</b>. It uses a Dropbox account (the free one is enough) and only its own folder, Dropbox › Apps › ${app}, so <b>your plan itself can stay in OneDrive</b>. You need the Dropbox desktop program on at least one PC that runs ${app}. On the iPhone: open the page in Safari, log in to Dropbox, then Share › <i>Add to Home Screen</i>. What you change on the phone comes back to the PC as suggestions to approve. Details: Settings › Phone app.</li>
+        <li><b>Change things from the phone</b> (progress, steps, new tasks, notes, photos, voice memos): the phone app at <b>${E(b.phonePage || '')}</b>. It uses a Dropbox account (the free one is enough) and only its own folder, Dropbox › Apps › ${E(M.getFileName())}, so <b>your plan itself can stay in OneDrive</b>. You need the Dropbox desktop program on at least one PC that runs ${app}. On the iPhone: open the page in Safari, log in to Dropbox, then Share › <i>Add to Home Screen</i>. What you change on the phone comes back to the PC as suggestions to approve. Details: Settings › Phone app.</li>
       </ul>
       <h4>Good habits</h4>
       <ul class="hsteps">

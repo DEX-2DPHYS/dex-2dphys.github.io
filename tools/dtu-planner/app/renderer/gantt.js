@@ -1,4 +1,4 @@
-/* DTU Planner — project charts view. The picture itself is an SVG string made by shared/chart.js (five chart types, five
+/* MindPlanner — project charts view. The picture itself is an SVG string made by shared/chart.js (five chart types, five
    styles); this file puts it on screen, handles editing on top of it and exports it:
      drag a bar to move it, pull an end to resize, drag across an empty row to give a task its dates,
      drag from a bar's dot to another bar to link them (finish → start), double-click empty space in a row to add a milestone

@@ -1,6 +1,6 @@
-# DTU Planner — design
+# MindPlanner — design
 
-*Called One Todo Tree until 2026-11-25. Renamed so there is one program for everyone: the same build for the author and colleagues, published on DEX with self-update. Personal categories live in the data folder only; a new data folder starts with Topic 1–4 + People.*
+*Called DTU Planner until 2026-12-28 (see "Renamed 2026-12-28" below), and One Todo Tree until 2026-11-25. Renamed so there is one program for everyone: the same build for the author and colleagues, published on DEX with self-update. Personal categories live in the data folder only; a new data folder starts with Topic 1–4 + People.*
 
 Planning tool for project "atoms": a mind-map of tasks → subtasks → … under fixed
 categories, with progress, criticality, urgency, deadlines, people, budget and
@@ -66,6 +66,32 @@ Node: `id` (stable across editions), `parent`, `children[]`, `title`, `notes`,
 - Relates-to links: dashed curves in the map.
 - People dialog: by name, or grouped by project.
 - New edition: from scratch / selected branches / full copy (option: drop finished leaves).
+
+## Renamed 2026-12-28 — MindPlanner
+DTU Planner becomes **MindPlanner**: the first step towards several trees (a monthly planning tree plus separate trees
+for other activities), so the name is no longer tied to DTU. Decisions agreed with Peter, 2026-12-28.
+- **Changed:** product name (window, tray, Start menu, help, dialogs, PDF/chart footers, calendar display name), program
+  and installer files (`MindPlanner.exe`, `MindPlanner-<ver>-setup.exe` / `-portable.exe`), settings folder
+  `%APPDATA%\MindPlanner`, morning task `MindPlanner morning summary`, default name of a NEW data folder
+  (`MindPlanner Data`), DEX page and tool card text, phone page title (phone 1.9).
+- **Kept, on purpose:**
+  - app id `dk.dtu.dtuplanner`, so Windows and the installer treat MindPlanner as an upgrade of DTU Planner (same
+    uninstall entry, taskbar identity, autostart value);
+  - the update channel: tag prefix `dtu-planner-v`, rolling release `dtu-planner` and its `latest.json`. Installed DTU
+    Planner copies read it and update themselves into MindPlanner. The release also uploads `DTUPlanner-setup.exe` /
+    `-portable.exe` copies so old links keep working;
+  - **files and folders others know by name** (`M.getFileName()`, main `FILE_NAME`, default `'DTU Planner'`; a flavour
+    may set `fileName`): `calendar/DTU Planner.ics` (Outlook/iPhone subscriptions), `phone/DTU Planner.pdf`, and the
+    Dropbox app folder `Apps/DTU Planner` (the Dropbox app is registered under that name; renaming it means a new
+    Dropbox app and logging in again on the phone);
+  - `.ics` UIDs (`…@dtuplanner`), the phone request type `dtuplanner-request`, the backup type `onetodotree-backup`, the
+    DEX folder and URL `tools/dtu-planner/`, the npm package name;
+  - an existing data folder, whatever its name.
+- **Move from the old name** (`main.js`, `LEGACY` = DTU Planner, then One Todo Tree): when `%APPDATA%\MindPlanner`
+  has no config, the newest earlier settings folder found is copied (config, window, notified) and
+  `legacyStartupPending` set to its name. After start: the autostart entry is written again (same value name, new
+  program path), the old morning task is replaced by `MindPlanner morning summary`. `--legacy-userdata <dir>` stands in
+  for the DTU Planner folder in test mode. Running from source, `DTU Planner.lnk` shortcuts are tagged like new ones.
 
 ## Added 2026-12-05 — projects
 A **project** is an ordinary subcategory (`kind: 'group'`) that carries a `project` block; an older build simply shows a

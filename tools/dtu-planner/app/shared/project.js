@@ -1,4 +1,4 @@
-/* DTU Planner — project schedule (pure functions, no DOM). Turns the subtree of a project into the rows and bars of a
+/* MindPlanner — project schedule (pure functions, no DOM). Turns the subtree of a project into the rows and bars of a
    Gantt chart; renderer/gantt.js only draws what this returns. Needs shared/model.js (OTTModel) and its derive() result. */
 (function (root) {
   'use strict';
